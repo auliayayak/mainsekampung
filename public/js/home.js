@@ -9,7 +9,7 @@ const PILOT = { aim: 0.26, rest: [0.35, 1.1], aggr: 0.7, smart: true };
 const box = $('#langit'), cv = $('canvas', box), scene = new Scene(cv, { calm, maxPixels: 1.8e6 });
 let game, last = 0, seen = true, mine = 0, lag = 0;
 const fresh = () => { game = new Game({ width: scene.W, daily: true, seed: Math.floor(Math.random() * 1e9) }); game.t = 25; game.lives = 99; scene.clear(); };
-const size = () => { const w = scene.W, r = box.getBoundingClientRect(); scene.resize(r.width, r.height); if (!game || w !== scene.W) fresh(); };
+const size = () => { const w = scene.W, r = box.getBoundingClientRect(); scene.ruang = r.width <= 860 ? $('.ajak').getBoundingClientRect().bottom - r.top : 0; /* di HP tulisannya selebar layar, jadi layangan terbang di bawahnya */ scene.resize(r.width, r.height); if (!game || w !== scene.W) fresh(); };
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
@@ -26,7 +26,7 @@ cv.addEventListener('pointerdown', e => { if (e.button) return; try { cv.setPoin
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, () => { if (mine > 0) hold(false); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 if (calm) { for (let i = 0; i < 200; i++) game.step(); game.events.length = 0; }
-document.fonts.load('40px Chango').finally(() => requestAnimationFrame(frame));
+document.fonts.ready.then(size); document.fonts.load('40px Chango').finally(() => requestAnimationFrame(frame));
 
 /* tiga warga di ajakan GitHub; yang di tengah mengangkat bintang */
 {
@@ -38,6 +38,19 @@ document.fonts.load('40px Chango').finally(() => requestAnimationFrame(frame));
 /* bintang yang sudah dikumpulkan di browser ini */
 for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem(a.dataset.game + ':bintang')) || {}).reduce((x, y) => x + y, 0); } catch {} if (n) { const s = document.createElement('span'); s.textContent = `Bintangmu ${n} dari 21`; a.querySelector('.info').append(s); } }
 
+/* main beruntun: hanya tampil kalau hitungannya masih berjalan */
+{
+  let c = null; try { c = JSON.parse(localStorage.getItem('mainsekampung:beruntun')); } catch {}
+  const hari = Alat.tanggal(), n = c?.jumlah | 0, sudah = c?.hari === hari;
+  if (n && (sudah || c.hari === Alat.kemarin(hari))) {
+    $('#sore span').innerHTML = Alat.matahari(n); $('#sore').hidden = false;
+    $('#sore strong').textContent = sudah ? (n > 1 ? `${n} sore berturut-turut. Sampai besok!` : 'Kamu sudah main hari ini. Sampai besok!') : n > 1 ? `${n} sore berturut-turut. Main hari ini supaya jadi ${n + 1}.` : 'Kemarin kamu main. Main hari ini supaya jadi 2 sore berturut-turut.';
+  }
+}
+
+/* memasang di layar HP: tombolnya hanya muncul kalau browser mengizinkan */
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('#pasang').hidden = false; $('#pasang button').onclick = async () => { $('#pasang').hidden = true; await e.prompt(); }; });
+
 /* papan skor: menyusul setelah halaman tampil, supaya halaman depan tidak menunggu server */
 const ribu = n => n.toLocaleString('id-ID'), buat = (tag, isi, kelas = '') => Object.assign(document.createElement(tag), { textContent: isi, className: kelas });
 const kotak = all('[data-isi]'), isi = (d, el) => $('.kosong', d).replaceWith(el);
@@ -48,7 +61,7 @@ fetch('/api/papan').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(p
     const ol = buat('ol', '', 'papan'); for (const b of baris) { const li = document.createElement('li'); li.append(buat('b', b.rank), buat('span', b.name), buat('strong', ribu(b.score))); ol.append(li); } isi(d, ol);
     if (jenis === 'hari') $(`[data-game="${d.dataset.isi}"] .jenis`).after(buat('span', `${baris[0].name} memimpin hari ini, ${ribu(baris[0].score)}`, 'rekor'));
   }
-}).catch(() => { for (const d of kotak) if ($('.kosong', d)) isi(d, buat('p', 'Papan skor sedang tidak bisa dibuka. Muat ulang halaman ini sebentar lagi.', 'kosong')); });
+}).catch(() => { for (const d of kotak) if ($('.kosong', d)) isi(d, buat('p', navigator.onLine ? 'Papan skor sedang tidak bisa dibuka. Muat ulang halaman ini sebentar lagi.' : 'Papan skor butuh internet. Semua gamenya tetap bisa dimainkan.', 'kosong')); });
 
 /* pilihan game di papan skor */
 const buttons = all('[data-papan]'); for (const b of buttons) b.addEventListener('click', () => { for (const o of buttons) o.setAttribute('aria-pressed', o === b); for (const d of all('[data-isi]')) d.hidden = d.dataset.isi !== b.dataset.papan; });

@@ -9,7 +9,7 @@ const slug = Astro.params.game, game = games[slug], semua = Object.keys(games), 
 const lain = [...semua.slice(i + 1), ...semua.slice(0, i)].map(s => ({ slug: s, name: games[s].name, url: `/main/${s}` }));
 const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
 ---
-<Page title={`${game.name}: ${game.kind} di Main Sekampung`} description={game.description} image={`img/${slug}.jpg`} kelas="main" gaya={['inti/main.css']}
+<Page title={`${game.name}: ${game.kind} di Main Sekampung`} description={game.description} image={`img/${slug}.jpg`} kelas="main" data={{ '@type': 'VideoGame', name: game.name, description: game.description, genre: game.kind, url: new URL(`/main/${slug}`, Astro.site), image: new URL(`/img/${slug}.jpg`, Astro.site), inLanguage: 'id', gamePlatform: 'Web browser', playMode: 'SinglePlayer', isAccessibleForFree: true }} gaya={['inti/main.css']}
   skrip={['inti/alat.js', `${slug}/sim.js`, 'inti/kampung.js', `${slug}/scene.js`, 'inti/suara.js', 'inti/kartu.js', 'inti/main.js', `${slug}/game.js`]}>
 <main id="game" data-slug={slug} data-api={`/api/${slug}`} data-url={`/main/${slug}`} data-seni={berkas(`img/${slug}.jpg`)} data-lain={JSON.stringify(lain)}>
   <canvas id="langit" aria-label={`Arena ${game.name}`}></canvas>
@@ -44,12 +44,14 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
     <h2>Pilih hari</h2>
     <ol id="pilih"></ol>
     <p id="syarat"></p>
+    <a class="asal" href={`/cerita/${slug}`}><span>Aturan dan cerita {game.name}</span></a>
   </section>
 
   <section id="panel" role="dialog" aria-labelledby="judul" aria-describedby="kata" hidden>
     <h2 id="judul" tabindex="-1"></h2>
     <div id="bintang" role="img" hidden></div>
     <p id="kata"></p>
+    <div id="sore" class="sore" hidden><span aria-hidden="true"></span><strong></strong></div>
     <ul id="aturan" hidden></ul>
     <form id="kirim" hidden novalidate>
       <label for="nama">Nama di papan skor</label>

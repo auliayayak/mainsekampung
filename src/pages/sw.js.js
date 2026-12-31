@@ -1,0 +1,41 @@
+// Service worker: menyimpan semua game di HP pemain supaya bisa dimainkan tanpa internet.
+// Daftarnya disusun saat build. Kalau ada berkas yang berubah, sidiknya berubah dan browser menyimpan ulang yang berubah saja.
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
+import games from '../games.js';
+import { berkas } from '../versi.js';
+
+const kunci = Object.keys(games);
+const halaman = ['/', ...kunci.map(k => `/main/${k}`), ...kunci.map(k => `/cerita/${k}`)];
+const tetap = ['/img/ikon.svg', '/fonts/chango.woff2', '/fonts/gabarito.woff2'];
+const isi = folder => readdirSync(`public/${folder}`).filter(f => /\.(js|css)$/.test(f)).map(f => `${folder}/${f}`);
+const bersidik = [...['css', 'js', 'inti', ...kunci].flatMap(isi), ...kunci.map(k => `img/${k}-640.webp`)].map(berkas);
+
+const sumber = folder => readdirSync(folder, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => `${f.parentPath}/${f.name}`).sort();
+const sidik = createHash('sha256').update(bersidik.join()); for (const f of [...tetap.map(t => `public${t}`), ...sumber('src')]) sidik.update(readFileSync(f));
+
+const kode = `const SIMPANAN = 'sekampung-${sidik.digest('hex').slice(0, 10)}', ISI = ${JSON.stringify([...halaman, ...tetap, ...bersidik])};
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const c = await caches.open(SIMPANAN), baru = [];
+  for (const u of ISI) { const lama = u.includes('?v=') && await caches.match(u); if (lama) await c.put(u, lama); else baru.push(u); }
+  await c.addAll(baru); await self.skipWaiting();
+})()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('sekampung-') && n !== SIMPANAN).map(n => caches.delete(n))))));
+
+// Halaman: dari internet dulu supaya selalu terbaru; kalau tidak ada jawaban dalam empat detik, dari simpanan.
+async function halaman(r) {
+  const alamat = new URL(r.url).pathname.replace(/(.)\\/$/, '$1'), simpan = await caches.match(alamat), jaringan = fetch(r);
+  if (!simpan) return jaringan.catch(async () => (await caches.match('/')) || Response.error());
+  return Promise.race([jaringan, new Promise(ok => setTimeout(ok, 4000, simpan))]).catch(() => simpan);
+}
+// Berkas: dari simpanan dulu, karena alamatnya berubah kalau isinya berubah.
+async function berkas(r) {
+  const ada = await caches.match(r); if (ada) return ada;
+  try { return await fetch(r); } catch (e) { const kecil = await caches.match(r.url.replace('-1200.webp', '-640.webp'), { ignoreSearch: true }); if (kecil) return kecil; throw e; }
+}
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
+  e.respondWith(r.mode === 'navigate' ? halaman(r) : berkas(r));
+});
+`;
+export const GET = () => new Response(kode, { headers: { 'Content-Type': 'text/javascript; charset=utf-8' } });

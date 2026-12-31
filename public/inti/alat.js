@@ -46,5 +46,10 @@ const tanggal = (waktu = Date.now()) => new Date(waktu + WIB).toISOString().slic
 const gameHariIni = (kunci, waktu = Date.now()) => [...kunci].sort()[Math.floor((waktu + WIB) / SEHARI) % kunci.length];
 /** Jam penuh yang tersisa sampai tengah malam WIB. */
 const sisaJam = (waktu = Date.now()) => Math.floor((SEHARI - (waktu + WIB) % SEHARI) / 36e5);
-root.Alat = { STEP, random, clamp, HARI, Dasar, tanggal, gameHariIni, sisaJam };
+/** Berapa hari berturut-turut pemain main. `lama` = catatan sebelumnya, { hari, jumlah } atau null. */
+const beruntun = (lama, hari = tanggal()) => lama?.hari >= hari ? lama : { hari, jumlah: lama?.hari === kemarin(hari) ? (lama.jumlah | 0) + 1 : 1 };
+const kemarin = hari => new Date(Date.parse(hari) - SEHARI).toISOString().slice(0, 10);
+/** Tujuh matahari kecil: yang menyala mengikuti hitungan, dan mulai lagi tiap minggu. */
+const matahari = jumlah => Array.from({ length: 7 }, (_, i) => `<i${i <= (jumlah - 1) % 7 ? ' class="ya"' : ''}></i>`).join('');
+root.Alat = { STEP, random, clamp, HARI, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari };
 })(globalThis);

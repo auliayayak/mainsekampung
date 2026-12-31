@@ -1,6 +1,7 @@
 ---
 import { berkas } from '../versi.js';
-const { title, description, image = 'img/sampul.jpg', kelas = '', gaya = [], awal = [], skrip = [] } = Astro.props;
+const { title, description, image = 'img/sampul.jpg', kelas = '', gaya = [], awal = [], skrip = [], data = null, cari = true } = Astro.props;
+const alamat = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site);
 ---
 <!DOCTYPE html>
 <html lang="id">
@@ -13,10 +14,15 @@ const { title, description, image = 'img/sampul.jpg', kelas = '', gaya = [], awa
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>
 <meta property="og:type" content="website">
-<meta property="og:url" content={new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site)}>
+<meta property="og:url" content={alamat}>
+{cari ? <link rel="canonical" href={alamat}> : <meta name="robots" content="noindex">}
 <meta property="og:image" content={new URL(berkas(image), Astro.site)}>
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/img/ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/ikon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+{data && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')}></script>}
 <link rel="preload" href="/fonts/chango.woff2" as="font" type="font/woff2" crossorigin>
 {['css/site.css', ...gaya].map(f => <link rel="stylesheet" href={berkas(f)}>)}
 {awal.map(f => <script is:inline src={berkas(f)}></script>)}
@@ -24,5 +30,9 @@ const { title, description, image = 'img/sampul.jpg', kelas = '', gaya = [], awa
 <body class={kelas}>
 <slot />
 {skrip.map(f => <script is:inline src={berkas(f)}></script>)}
+{import.meta.env.PROD && <script is:inline>
+// Menyimpan semua game untuk dimainkan tanpa internet, kecuali kalau pemain sedang menghemat data.
+if (navigator.serviceWorker && !navigator.connection?.saveData) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+</script>}
 </body>
 </html>

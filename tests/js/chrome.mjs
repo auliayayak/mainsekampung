@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const PATHS = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'];
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export async function open(url, { width = 1280, height = 800, mobile = false, dpr = 1, reduced = false } = {}) {
+export async function open(url, { width = 1280, height = 800, mobile = false, dpr = 1, reduced = false, simpan = false } = {}) {
   const bin = PATHS.find(p => p && existsSync(p)); if (!bin) throw new Error('Chrome tidak ditemukan. Isi variabel CHROME.');
   const dir = mkdtempSync(join(tmpdir(), 'mainsekampung-'));
   const proc = spawn(bin, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--force_low_power_gpu', '--mute-audio', `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' });
@@ -19,6 +19,8 @@ export async function open(url, { width = 1280, height = 800, mobile = false, dp
   await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile }); if (mobile) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
   if (reduced) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  // Tanpa `simpan`, service worker dimatikan supaya puluhan Chrome uji tidak ikut mengunduh semua game.
+  if (!simpan) await send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(Navigator.prototype,'serviceWorker',{get:()=>undefined})` });
   const run = async code => { const r = await send('Runtime.evaluate', { expression: `(async()=>{${code}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
   await send('Page.navigate', { url }); for (let i = 0; i < 80; i++) { await sleep(100); if (await run('return document.readyState==="complete"&&location.href!=="about:blank"').catch(() => false)) break; }
   return { send, run, errors, sleep,

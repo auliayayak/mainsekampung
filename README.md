@@ -56,6 +56,7 @@ Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. Sebel
 - **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang.
 - **Tantangan harian** yang sama untuk semua orang. Bagikan skormu, lalu tantang temanmu.
 - **Bisa dengan sentuhan, tetikus, atau papan tombol.**
+- **Bisa tanpa internet** setelah dibuka sekali, dan bisa dipasang di layar HP.
 - **Papan skor bersama** untuk tantangan harian, tanpa mendaftar. Cukup tulis nama.
 
 Bintang dan rekor tersimpan di browser masing-masing.
@@ -89,12 +90,15 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 | Angka acak, waktu, dan nyawa | `public/inti/alat.js` |
 | Halaman game (satu untuk semua) | `src/pages/main/[game].astro` |
 | Halaman depan | `src/pages/index.astro`, `public/js/home.js` |
+| Halaman aturan dan cerita tiap game | `src/cerita.js`, `src/pages/cerita/[game].astro` |
+| Main tanpa internet dan pemasangan di HP | `src/pages/sw.js.js`, `src/pages/manifest.webmanifest.js` |
+| Hitungan main per game | `src/server/hitung.js` |
 | Kartu skor untuk dibagikan | `public/inti/kartu.js` |
 | Papan skor | `src/server/papan.js`, alamatnya di `src/pages/api/` |
 
 ## Menambah game
 
-1. Tambahkan satu entri di `src/games.js`. Halaman depan, alamat, dan papan skornya ikut muncul.
+1. Tambahkan satu entri di `src/games.js` dan ceritanya di `src/cerita.js`. Halaman depan, alamat, papan skor, dan peta situs ikut menyesuaikan.
 2. Buat `public/<kunci>/sim.js` (aturan, tujuh hari, dan `pilot`), `scene.js` (gambar), dan `game.js` (teks dan latihan). Contoh paling ringkas: `public/kelereng/`. Yang perlu diisi di `game.js` selain teks menang dan kalah:
    - `cara`: tiga kalimat aturan, tampil di "Cara main" dan saat jeda. Kalimat pertama menyebut tujuannya.
    - `teach`: langkah latihan. Teks setelah tanda `|` hanya tampil di perangkat dengan papan tombol. Langkah terakhir yang hanya memberi tahu diisi `null`, supaya menunggu ditekan.
@@ -123,6 +127,16 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 - Batas permintaan ada di `src/server/api.js`: 240 per menit untuk tiap alamat internet, dihitung terpisah untuk mulai, kirim skor, dan melihat papan. Hitungannya per mesin server, jadi ini penahan kasar.
 - Hapus nama yang tidak pantas: `npm run skor:hapus -- "Nama"`, dengan kunci Firebase di `.env`.
 
+## Main tanpa internet
+
+- Setelah kunjungan pertama, browser menyimpan semua halaman dan game, sekitar 700 KB. Pemain yang menyalakan penghemat data dilewati. Papan skor tetap butuh internet.
+- Halaman selalu diambil dari internet dulu. Berkas lain diambil dari simpanan, dan alamatnya berubah sendiri kalau isinya berubah. Jadi tidak ada nomor versi yang perlu dinaikkan.
+- `npm run dev` tidak memakai simpanan ini. Untuk mencobanya, jalankan `npm run build` lalu `npm start`.
+
+## Hitungan main
+
+Tiap kali permainan dimulai, server menambah satu angka untuk game itu, tanpa mencatat siapa yang main. Latihan tidak dihitung. Lihat di Firebase Console: dokumen `main/total` untuk jumlah sejak awal, dan `main/<tanggal>` untuk satu hari. Angkanya bisa sedikit kurang, karena server menulis paling sering 30 detik sekali untuk menghemat kuota.
+
 ## Uji
 
 ```bash
@@ -131,7 +145,7 @@ npm run test:server           # papan skor dan alamat API, dengan Firestore tiru
 npm run balance               # tingkat kesulitan tiap hari menurut pemain otomatis
 npm run browser               # game sungguhan di Chrome, dengan Firestore tiruan
 npm run sampul                # membuat ulang gambar sampul tiap game dan pratinjau situs
-npm run gambar                # membuat ulang versi kecil (WebP) dari sampul untuk halaman depan
+npm run gambar                # membuat ulang versi kecil (WebP) dari sampul untuk halaman depan, dan ikon dari img/ikon.svg
 ```
 
 Uji browser bisa dibagi supaya lebih cepat: `--fungsi --bagian=1/2` dan `--fungsi --bagian=2/2` bersamaan, lalu `--fungsi --peka`, lalu `--kecepatan`, masing-masing sebagai argumen `node tests/js/browser.mjs`. Semuanya harus berjalan di dalam satu `node scripts/emulator.mjs <perintah>`, setelah `npm run build`.

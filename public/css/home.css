@@ -10,10 +10,13 @@
 .ajak h1{max-width:9.5em;font-size:clamp(40px,5.9vw,86px);line-height:1;-webkit-text-stroke:.17em var(--malam);paint-order:stroke fill}
 .ajak p{max-width:25em;margin:20px 0 24px;font-size:clamp(18px,1.6vw,22px);line-height:1.4;font-weight:600;color:var(--malam)}
 .pilihan{display:flex;flex-wrap:wrap;gap:14px}.ajak .tombol{pointer-events:auto;font-size:24px;min-height:64px;padding-inline:30px}
+#ajakan{padding:9px 28px 9px 10px;gap:16px;text-align:left}#ajakan img{width:112px;height:70px;object-fit:cover;border-radius:10px}#ajakan .kecil{display:block;margin-top:5px;font-size:17px;font-weight:600}
 
 .lapak{position:relative;background:var(--mangga);padding:clamp(64px,8vw,110px) 0 clamp(70px,8vw,120px);overflow:hidden}
 .isi{width:min(1240px,100% - 40px);margin:auto}
 .lapak h2,.skor h2{font-size:clamp(32px,4.2vw,58px)}
+.judul-rak{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 40px}.judul-rak .sore{font-size:19px;line-height:1.35}
+#pasang{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:clamp(30px,4vw,48px);font-size:21px;font-weight:700}
 .rak{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(18px,2.2vw,30px);margin-top:clamp(26px,3vw,40px)}
 /* pola berulang tiap sebelas kartu: satu besar dengan dua di sampingnya, tiga, dua, lalu tiga */
 .rak li{grid-column:span 4}.rak li:nth-child(11n+1){grid-column:span 8;grid-row:span 2}.rak li:nth-child(11n+7){grid-column:span 5}.rak li:nth-child(11n+8){grid-column:span 7}
@@ -45,7 +48,8 @@
 .kaki{padding:34px 0 40px;background:var(--malam-tua);color:#b9bff0;font-size:16px}.kaki p{max-width:44em}
 
 @media (max-width:860px){
-  .ajak .tombol{font-size:20px;min-height:56px;padding-inline:22px}.pilihan{gap:10px}.label{top:12px;left:12px;font-size:18px}
+  .langit{height:calc(100svh - 76px);min-height:620px}.lapak{padding-top:26px}
+  .ajak .tombol{font-size:20px;min-height:56px}#ajakan{padding-right:22px;font-size:22px}.pilihan{gap:10px}.label{top:12px;left:12px;font-size:18px}
   .ajak{margin-top:22px}.ajak p{margin:14px 0 18px;max-width:19em}
   .rak{gap:14px}.rak li,.rak li:nth-child(11n+7),.rak li:nth-child(11n+8){grid-column:span 6}.rak li:nth-child(11n+1){grid-column:1/-1;grid-row:auto}.rak img,.rak li:nth-child(n) img{flex:none;height:auto;min-height:0;aspect-ratio:16/11}
   .rak a{border-radius:20px;border-bottom-width:7px}.rak h3{font-size:clamp(17px,4.9vw,32px);margin-inline:12px}.rak p{margin-inline:13px;font-size:17px;line-height:1.3}.info{margin-inline:13px;font-size:16px;padding-bottom:13px}
@@ -54,6 +58,8 @@
 /* HP: dua kartu sebaris terlalu sempit untuk kalimat; gambarnya yang bicara, kalimatnya ada di halaman game */
 @media (min-width:360px) and (max-width:600px){.rak li:not(:nth-child(11n+1)) img{aspect-ratio:1}.rak li:not(:nth-child(11n+1)) p{display:none}.rak li:not(:nth-child(11n+1)) .info{padding-top:8px}}
 @media (max-width:359px){.rak li,.rak li:nth-child(n){grid-column:1/-1}.rak h3{font-size:28px}}
+/* di HP kartu pertama sudah tepat di bawah langit, jadi tombol ke sana tidak perlu */
+@media (max-width:600px){.ke-rak{display:none}}
 /* nama portal dua baris di HP */
 @media (max-width:480px){.merek{font-size:20px;width:min-content}.ke-papan{padding:9px 13px}}
 @media (max-width:360px){.atas{gap:8px}.merek{gap:7px;font-size:16px}.merek img{width:38px;height:38px}.ke-papan{padding:9px 10px;font-size:16px}}

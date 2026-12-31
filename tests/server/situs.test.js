@@ -21,6 +21,22 @@ test('alamat yang salah mendapat halaman berbahasa Indonesia', async () => {
     for (const game of ['tidak-ada', 'constructor']) assert.equal((await ambil(`/api/${game}/mulai`, { method: 'POST' })).status, 404);
 });
 
+test('mesin pencari menemukan semua halaman', async () => {
+    const peta = await (await ambil('/sitemap.xml')).text(), alamat = [...peta.matchAll(/<loc>([^<]+)</g)].map(m => new URL(m[1]).pathname); assert.equal(alamat.length, 1 + 2 * Object.keys(games).length);
+    for (const a of alamat) { const r = await ambil(a), isi = await r.text(); assert.equal(r.status, 200, a); assert.equal(new URL(isi.match(/rel="canonical" href="([^"]+)"/)[1]).pathname, a); assert.ok(!isi.includes('noindex')); if (!a.startsWith('/cerita')) assert.ok(JSON.parse(isi.match(/ld\+json">([^<]+)</)[1])['@type'], a); }
+    assert.match(await (await ambil('/robots.txt')).text(), /Sitemap: http.*\/sitemap\.xml/); assert.match(await (await ambil('/tidak-ada')).text(), /noindex/); assert.ok((await (await ambil('/favicon.ico')).arrayBuffer()).byteLength > 500);
+});
+
+test('daftar simpanan tanpa internet hanya memuat berkas yang ada', async () => {
+    const kode = await (await ambil('/sw.js')).text(), daftar = JSON.parse(kode.match(/ISI = (\[.*?\]);/)[1]); let berat = 0; assert.ok(daftar.length > 60);
+    for (const a of daftar) { const r = await ambil(a); assert.equal(r.status, 200, a); assert.ok(!r.redirected, a); berat += (await r.arrayBuffer()).byteLength; } assert.ok(berat < 1.2e6, `${Math.round(berat / 1024)} KB`);
+    const manifes = await (await ambil('/manifest.webmanifest')).json(); for (const i of manifes.icons) assert.equal((await ambil(i.src)).status, 200, i.src);
+});
+
+test('hitungan main dijawab kosong, hanya untuk game yang ada', async () => {
+    assert.equal((await kirim('/api/kelereng/main', {})).status, 204); assert.equal((await kirim('/api/tidak-ada/main', {})).status, 404);
+});
+
 test('tambahan di alamat papan tidak bisa melewati cache', async () => {
     const r = await ambil('/api/papan?x=1', { redirect: 'manual' }); assert.equal(r.status, 308); assert.equal(r.headers.get('location'), '/api/papan'); assert.match((await ambil('/api/papan')).headers.get('cache-control'), /s-maxage=60/);
 });

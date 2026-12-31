@@ -130,9 +130,10 @@ class Scene {
   resize(w, h) {
     const dpr = Math.min(root.devicePixelRatio || 1, 2, Math.sqrt(this.maxPixels / Math.max(1, w * h)));
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
-    this.W = clamp(Math.round(1000 * w / h), 560, 2400); this.s = this.cv.width / this.W; this.tall = this.cv.height / this.s;
+    const lega = h - (this.ruang || 0); this.W = clamp(Math.round(1000 * w / lega), 560, 2400); this.s = this.cv.width / this.W; this.tall = this.cv.height / this.s;
     // Layar tegak: sisa tinggi dibagi untuk langit di atas (tempat angka) dan tembok di bawah (tempat jempol).
-    this.oy = Math.max(0, this.tall - 1000) * 0.5; this.bottom = this.tall - this.oy;
+    this.oy = Math.max(0, this.tall - 1000) * (this.ruang ? 1 : 0.5); // `ruang` = piksel di atas yang dipakai tulisan, dibiarkan kosong
+    this.bottom = this.tall - this.oy;
     this.towns = [false, true].map(night => {
       const o = document.createElement('canvas'), y0 = 620; o.width = this.cv.width; o.height = Math.max(1, Math.ceil((this.bottom - y0) * this.s));
       const c = o.getContext('2d'); c.setTransform(this.s, 0, 0, this.s, 0, -y0 * this.s); town(c, this.W, this.bottom, night); cables(c, this.W, night); return { o, y0 };

@@ -1,0 +1,32 @@
+---
+import Page from '../../layouts/Page.astro';
+import cerita from '../../cerita.js';
+import games from '../../games.js';
+import { berkas } from '../../versi.js';
+
+export const getStaticPaths = () => Object.keys(games).map(game => ({ params: { game } }));
+
+const slug = Astro.params.game, game = games[slug], isi = cerita[slug], lain = Object.entries(games).filter(([k]) => k !== slug);
+---
+<Page title={`Cara main ${game.name}: aturan, tips, dan ceritanya`} description={`${isi.cara[0].split('. ')[0]}. Aturan lengkap ${game.name}, tiga tips, dan cerita di balik permainannya.`} image={`img/${slug}.jpg`} kelas="cerita" gaya={['css/cerita.css']}>
+<header class="sampul">
+  <img src={berkas(`img/${slug}-1200.webp`)} alt="" width="1200" height="630">
+  <a class="tombol kapur pulang" href="/">Main Sekampung</a>
+</header>
+<main>
+  <article>
+    <h1>Cara main {game.name}</h1>
+    <p class="ket">{game.tagline}</p>
+    <a class="tombol" href={`/main/${slug}`}>Main {game.name}</a>
+    {isi.cara.map(t => <p>{t}</p>)}
+    <h2>Biar cepat jago</h2>
+    <ul>{isi.tips.map(t => <li>{t}</li>)}</ul>
+    <h2>Aslinya di kampung</h2>
+    {isi.asli.map(t => <p>{t}</p>)}
+  </article>
+  <nav class="lain" aria-labelledby="lain">
+    <h2 id="lain">Main yang lain</h2>
+    <ul>{lain.map(([k, g]) => <li><a href={`/cerita/${k}`}><img src={berkas(`img/${k}-640.webp`)} alt="" width="640" height="336" loading="lazy">{g.name}</a></li>)}</ul>
+  </nav>
+</main>
+</Page>

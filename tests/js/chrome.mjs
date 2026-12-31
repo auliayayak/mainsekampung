@@ -8,7 +8,7 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function open(url, { width = 1280, height = 800, mobile = false, dpr = 1, reduced = false } = {}) {
   const bin = PATHS.find(p => p && existsSync(p)); if (!bin) throw new Error('Chrome tidak ditemukan. Isi variabel CHROME.');
-  const dir = mkdtempSync(join(tmpdir(), 'mainsore-'));
+  const dir = mkdtempSync(join(tmpdir(), 'mainsekampung-'));
   const proc = spawn(bin, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--force_low_power_gpu', '--mute-audio', `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' });
   const file = join(dir, 'DevToolsActivePort'); for (let i = 0; i < 100 && !(existsSync(file) && readFileSync(file, 'utf8').includes('\n')); i++) await sleep(100);
   const port = readFileSync(file, 'utf8').split('\n')[0], page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page');

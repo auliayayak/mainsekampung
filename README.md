@@ -22,7 +22,7 @@ Laravel 13, SQLite, HTML, CSS, dan JavaScript murni. Tidak ada langkah build dan
 
 ## Menjalankan
 
-Dengan Laravel Herd: buka `http://mainsore.test`. Tanpa Herd:
+Dengan Laravel Herd: buka `http://mainsekampung.test`. Tanpa Herd:
 
 ```bash
 composer install

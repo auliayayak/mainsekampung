@@ -16,7 +16,7 @@ const HEART = '<path d="M12 20.500C5 15.500 2.500 12 2.500 8.300 2.500 5.500 4.6
 
 function Main(spec) {
   const el = $('#game'), API = el.dataset.api, cv = $('#langit'), DAYS = spec.levels, NAMES = root.Alat.HARI;
-  const store = box(el.dataset.slug + ':'), who = box('mainsore:') /* nama lama portal; jangan diganti, nama dan kode pemain tersimpan di sini */, sound = new root.Sound(store, spec.song), view = spec.view(cv, { calm });
+  const store = box(el.dataset.slug + ':'), who = box('mainsekampung:'), sound = new root.Sound(store, spec.song), view = spec.view(cv, { calm });
   let sim, mode = 'menu', day = 0, paused = false, last = 0, lag = 0, slow = 0, step = -1, memo = {}, introT = 0, run = null, ended = false, loading = false, shown = {};
   let gagal = '', lalu = null, hitung = 0, miring = false, izin = false; // gagal: sebab skor tidak bisa masuk papan; lalu: yang dijalankan setelah latihan; hitung: aba-aba 3-2-1; izin: pemain memilih tetap mendatar
   const LAIN = JSON.parse(el.dataset.lain || '[]'), hari = i => `Hari ${i + 1}, ${NAMES[i]}`;

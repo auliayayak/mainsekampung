@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { open, sleep } from './chrome.mjs';
 
-const root = join(import.meta.dirname, '../..'), dir = mkdtempSync(join(tmpdir(), 'mainsore-db-')), db = join(dir, 'uji.sqlite'), port = 8100 + Math.floor(Math.random() * 800), base = `http://127.0.0.1:${port}`, out = process.env.SHOTS;
+const root = join(import.meta.dirname, '../..'), dir = mkdtempSync(join(tmpdir(), 'mainsekampung-db-')), db = join(dir, 'uji.sqlite'), port = 8100 + Math.floor(Math.random() * 800), base = `http://127.0.0.1:${port}`, out = process.env.SHOTS;
 writeFileSync(db, ''); const env = { ...process.env, DB_CONNECTION: 'sqlite', DB_DATABASE: db, APP_URL: base, CACHE_STORE: 'array' };
 execFileSync('php', ['artisan', 'migrate', '--force', '--quiet'], { cwd: root, env });
 const server = spawn('php', ['-S', `127.0.0.1:${port}`, join(root, 'vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')], { cwd: join(root, 'public'), env, stdio: 'ignore' });

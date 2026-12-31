@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "mainsore/mainsore",
+    "name": "mainsekampung/mainsekampung",
     "type": "project",
     "description": "Portal game browser Main Sekampung",
     "license": "proprietary",

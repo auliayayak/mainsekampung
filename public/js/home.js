@@ -1,0 +1,40 @@
+// Halaman depan: langit yang bisa dimainkan, bintang yang terkumpul, dan papan skor.
+(() => {
+'use strict';
+const { Game, STEP, clamp } = Sim, $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PILOT = { aim: 0.26, rest: [0.35, 1.1], aggr: 0.7, smart: true };
+
+/* langit: permainan sungguhan, dengan pilot otomatis sampai pengunjung memegangnya */
+const box = $('#langit'), cv = $('canvas', box), scene = new Scene(cv, { calm, maxPixels: 1.8e6 });
+let game, last = 0, seen = true, mine = 0, lag = 0;
+const fresh = () => { game = new Game({ width: scene.W, daily: true, seed: Math.floor(Math.random() * 1e9) }); game.t = 25; game.lives = 99; scene.clear(); };
+const size = () => { const w = scene.W, r = box.getBoundingClientRect(); scene.resize(r.width, r.height); if (!game || w !== scene.W) fresh(); };
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  if (!seen || document.hidden) return;
+  if (calm && mine <= 0) lag = 0; else lag += dt; // gerak dikurangi: langit diam sampai pengunjung memegangnya
+  while (lag >= STEP) { lag -= STEP; if ((mine -= STEP) <= 0 && game.me.alive) { const foe = game.foes[0]; game.think(game.me, foe, STEP, PILOT); } game.time = 60; game.lives = 99; game.step(); }
+  for (const e of game.events.splice(0)) scene.handle(e);
+  scene.draw(game, dt, clamp(0.16 + scrollY / box.offsetHeight * 0.95, 0, 1));
+}
+new ResizeObserver(size).observe(box); size();
+new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(box);
+const hold = on => { if (on && mine <= 0) game.me.hold = false; mine = 5; game.press(on); };
+cv.addEventListener('pointerdown', e => { if (e.button) return; try { cv.setPointerCapture(e.pointerId); } catch {} hold(true); });
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, () => { if (mine > 0) hold(false); });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+if (calm) { for (let i = 0; i < 200; i++) game.step(); game.events.length = 0; }
+document.fonts.load('40px Chango').finally(() => requestAnimationFrame(frame));
+
+/* bintang yang sudah dikumpulkan di browser ini */
+for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem(a.dataset.game + ':bintang')) || {}).reduce((x, y) => x + y, 0); } catch {} if (n) { const s = document.createElement('span'); s.textContent = `Bintangmu ${n} dari 21`; a.querySelector('.info').append(s); } }
+
+/* papan skor per game */
+const buttons = all('[data-papan]'); for (const b of buttons) b.addEventListener('click', () => { for (const o of buttons) o.setAttribute('aria-pressed', o === b); for (const d of all('[data-isi]')) d.hidden = d.dataset.isi !== b.dataset.papan; });
+
+/* tab */
+const tabs = all('[role=tab]'), pick = t => { for (const o of tabs) { const on = o === t; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1; $('#' + o.getAttribute('aria-controls')).hidden = !on; } };
+tabs.forEach((t, i) => { t.addEventListener('click', () => pick(t)); t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = tabs[(i + 1) % tabs.length]; pick(n); n.focus(); } }); });
+})();

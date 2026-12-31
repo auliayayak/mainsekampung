@@ -1,0 +1,41 @@
+// Alat kecil untuk aturan semua game. Berjalan di browser dan di Node.
+(function (root) {
+'use strict';
+const STEP = 1 / 60;
+/** Angka acak yang bisa diulang: bibit sama, urutan sama. */
+function random(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x9e3779b9) >>> 0;
+    let z = s;
+    z = Math.imul(z ^ (z >>> 16), 0x21f0aaad);
+    z = Math.imul(z ^ (z >>> 15), 0x735a2d97);
+    return ((z ^ (z >>> 15)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+/** Dasar semua permainan selain Ulur Tarik: status, waktu, skor, dan peristiwa untuk layar. */
+class Dasar {
+  constructor(opts, levels, harian) {
+    this.rnd = random(opts.seed || 1); this.daily = !!opts.daily; this.index = opts.day || 0;
+    this.level = this.daily ? { day: 'Hari ini', title: 'Tantangan harian', ...harian } : { day: HARI[this.index], ...levels[this.index] };
+    this.time = this.level.time || 0; this.t = 0; this.state = 'play'; this.why = ''; this.end = 0;
+    this.score = 0; this.hits = 0; this.bonus = 0; this.combo = 0; this.lives = this.level.lives ?? 3; this.lost = 0; this.calm = false; this.events = [];
+  }
+  emit(type, data) { this.events.push(Object.assign({ type }, data)); }
+  finish(state, why) { if (this.state !== 'play') return; this.state = state; this.why = why; this.emit(state, { why }); }
+  hurt(why) { this.lives--; this.lost++; this.combo = 0; if (this.lives <= 0) this.finish('lose', why); }
+  pick(list) { return list[Math.floor(this.rnd() * list.length)]; }
+  stars() { return this.state !== 'win' || this.daily ? 0 : Math.max(1, 3 - this.lost); }
+  /** Mengurangi waktu; true kalau permainan sudah berhenti. */
+  clock(dt) {
+    this.t += dt;
+    if (this.state !== 'play') { this.end += dt; return true; }
+    if (this.level.time && !this.calm && (this.time -= dt) <= 0) { this.time = 0; this.finish(this.daily ? 'win' : 'lose', 'magrib'); return true; }
+    return false;
+  }
+}
+root.Alat = { STEP, random, clamp, HARI, Dasar };
+})(globalThis);

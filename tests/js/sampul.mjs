@@ -1,0 +1,25 @@
+// npm run sampul : membuat ulang gambar sampul tiap game dari gambar game itu sendiri (public/img/<kunci>.jpg).
+import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { open, sleep } from './chrome.mjs';
+const root = join(import.meta.dirname, '../..'), port = 8900 + Math.floor(Math.random() * 90), only = process.argv.slice(2);
+const server = spawn('php', ['-S', `127.0.0.1:${port}`, join(root, 'vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')], { cwd: join(root, 'public'), stdio: 'ignore' }); await sleep(900);
+const maju = 'const go=(s)=>{for(let i=0;i<s*60;i++){g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g)}};', kamera = (x, y, w) => `V.menu=false;V.bare=true;V.fokus={x:${x},y:${y},w:${w}};V.resize(1200,630);`;
+const STAGE = {
+  'ulur-tarik': `g.foes=[];g.spawnT=0;g.spawn('mbah');const f=g.foes[0],m=g.me;Object.assign(f,{hx:V.W*.9,x:V.W*.24,y:250,a:-2.5,hold:true,safe:0,hp:200});Object.assign(m,{hx:V.W*.12,x:V.W*.72,y:300,a:-.5,hold:true,safe:0});for(let i=0;i<30;i++)V.draw(g,1/60,.42);const k=Sim.cross(m,f);g.contacts=k?[{...k,win:1,force:1}]:[];V.words=[];for(let i=0;i<8;i++)V.draw(g,1/60,.42);`,
+  kelereng: kamera(500, 560, 940) + `g=new Sim.Game({day:1,seed:12});V.mulaiGame(g);${maju}g.shoot(-1.56,1);go(.62);V.words=[];V.draw(g,1/60);`,
+  'bakso-malam': kamera(500, 505, 1260) + `g=new Sim.Game({day:5,seed:4});V.mulaiGame(g);g.queue=[{who:1,order:{mi:1,halus:2,sawi:1},left:20,max:24,age:2},{who:4,order:{bihun:1,urat:3,sambal:1},left:15,max:24,age:2},{who:3,order:{mi:1,urat:1,tahu:1,pangsit:1},left:22,max:24,age:2}];g.pots=[{id:'mi',t:3},{id:'bihun',t:1}];g.bowl={mi:1,halus:2,sawi:1};for(let i=0;i<40;i++)V.draw(g,1/60);`,
+  'kejar-setoran': kamera(500, 740, 1120) + `g=new Sim.Game({day:2,seed:9});V.mulaiGame(g);${maju}go(1);g.dist=2000;g.v=480;g.lane=0;g.x=372;g.vx=-420;g.safe=0;g.aboard=[{to:'pasar',who:1},{to:'kebun',who:2},{to:'sekolah',who:3}];g.stops=[{d:2170,kind:'pasar',done:false,wait:[{to:'sekolah',who:3},{to:'kebun',who:1}]}];g.things=[{kind:'motor',lane:1,d:2110,len:90,v:190,s:.2,who:5},{kind:'lubang',lane:2,d:2220,len:60,v:0,s:.7},{kind:'mobil',lane:2,d:1960,len:170,v:150,s:.05},{kind:'lubang',lane:1,d:2330,len:60,v:0,s:.3}];V.draw(g,1/60);`,
+  engklek: kamera(500, 760, 1080) + `g=new Sim.Game({day:4,seed:21});V.mulaiGame(g);for(let i=0;i<9;i++){g.jump(g.rows[g.n+1].lane);for(let k=0;k<7;k++)g.step(1/60)}g.events.length=0;V.cam=g.n;g.rain=g.n-1.15;g.hop=.5;g.jump=()=>{};for(let i=0;i<2;i++)V.draw(g,1/60);`,
+  congklak: kamera(650, 436, 1330) + `g=new Sim.Game({day:6,seed:3});V.mulaiGame(g);${maju}g.play(3);go(1.5);V.words=[];V.fx=[];g.mood=.25;for(let i=0;i<12;i++)V.draw(g,1/60);`,
+  'petak-umpet': kamera(500, 610, 1130) + `g=new Sim.Game({day:3,seed:5});V.mulaiGame(g);g.covers=[[215,470,'semak'],[790,455,'gerobak'],[300,800,'guci'],[745,770,'tikar'],[930,650,'drum'],[80,690,'semak']].map(([x,y,kind],i)=>({x,y,kind,r:58,s:i%2*.8}));g.goalCover=g.covers[2];g.phase='lari';g.counting=0;Object.assign(g.me,{x:300,y:800,dir:0});Object.assign(g.seekers[0],{x:560,y:560,a:-.42});V.draw(g,1/60);`,
+  'ronda-malam': kamera(500, 650, 1400) + `g=new Sim.Game({day:3,seed:8});V.mulaiGame(g);for(;g.t<15.4;){Sim.pilot(g,1/60,Sim.SKILL.jago);g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g);V.draw(g,1/60)};V.words=[];V.draw(g,1/60);`,
+  kembalian: kamera(500, 440, 1300) + `g=new Sim.Game({day:2,seed:6});V.mulaiGame(g);${maju}go(.5);Object.assign(g.now,{who:4,items:[4,3],total:4500,pay:10000,change:5500,left:20,max:25,age:2});g.tray=[5000,500];for(let i=0;i<20;i++)V.draw(g,1/60);`,
+  'air-ngalir': kamera(500, 610, 1480) + `g=new Sim.Game({day:4,seed:15});V.mulaiGame(g);g.cells.forEach((c,i)=>{if(i<g.w*2+2)c.m=c.ans});g.flow();for(let i=0;i<150;i++)V.draw(g,1/60);`,
+  'panjat-pinang': kamera(500, 640, 1330) + `g=new Sim.Game({day:0,seed:4});V.mulaiGame(g);for(;g.n<5;){Sim.pilot(g,1/60,Sim.SKILL.jago);g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g);V.draw(g,1/60)};for(;!(g.phase%6.283>.5&&g.phase%6.283<.8);){Sim.pilot(g,1/60,Sim.SKILL.jago);g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g);V.draw(g,1/60)};V.words=[];V.fx=[];V.draw(g,1/60);`,
+};
+const list = Object.entries(STAGE).filter(([k]) => !only.length || only.includes(k)), next = async () => { for (let j; (j = list.shift());) { const p = await open(`http://127.0.0.1:${port}/main/${j[0]}`, { width: 1200, height: 630 }); try {
+  await p.run(`const s=document.createElement('style');s.textContent='#game>:not(#langit),body>:not(main){display:none!important}';document.head.append(s);window.requestAnimationFrame=()=>0;await new Promise(r=>setTimeout(r,200));const V=__game.view;let g=__game.g;${j[1]}`);
+  const url = await p.run(`return __game.view.cv.toDataURL('image/jpeg',.86)`); writeFileSync(join(root, 'public/img', j[0] + '.jpg'), Buffer.from(url.split(',')[1], 'base64')); console.log('ok', j[0], p.errors.join()); } catch (e) { console.log('GAGAL', j[0], e.message); process.exitCode = 1; } await p.close(); } };
+await Promise.all([next(), next(), next()]); server.kill();

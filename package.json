@@ -1,0 +1,9 @@
+{
+    "private": true,
+    "scripts": {
+        "test": "node --test \"tests/js/*.test.cjs\"",
+        "balance": "node tests/js/balance.cjs",
+        "browser": "node tests/js/browser.mjs",
+        "sampul": "node tests/js/sampul.mjs"
+    }
+}

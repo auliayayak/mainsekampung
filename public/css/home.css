@@ -1,0 +1,50 @@
+.langit{position:relative;height:100svh;min-height:600px;max-height:1100px;overflow:hidden;background:#7fd3d6}
+.langit canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.langit canvas:active{cursor:grabbing}
+.atas{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;width:min(1240px,100% - 40px);margin:auto;padding-top:18px;pointer-events:none}
+.atas a{pointer-events:auto}
+.merek{display:flex;align-items:center;gap:10px;font:400 25px/1 var(--judul);color:#fff;text-decoration:none;-webkit-text-stroke:6px var(--malam);paint-order:stroke fill}
+.merek svg{width:46px;height:46px;flex:none}
+.ke-papan{color:var(--malam);background:var(--kapur);border-radius:12px;padding:10px 18px;font-weight:700;text-decoration:none}.ke-papan:hover{background:var(--kunyit)}
+.ajak{position:relative;z-index:1;width:min(1240px,100% - 40px);margin:clamp(20px,6vh,70px) auto 0;pointer-events:none;color:#fff}
+.ajak h1{max-width:9.5em;font-size:clamp(40px,5.9vw,86px);line-height:1;-webkit-text-stroke:.17em var(--malam);paint-order:stroke fill}
+.ajak p{max-width:25em;margin:20px 0 24px;font-size:clamp(18px,1.6vw,22px);line-height:1.4;font-weight:600;color:var(--malam)}
+.ajak .tombol{pointer-events:auto;font-size:24px;min-height:64px;padding-inline:34px}
+
+.lapak{position:relative;background:var(--mangga);padding:clamp(64px,8vw,110px) 0 clamp(70px,8vw,120px);overflow:hidden}
+.isi{width:min(1240px,100% - 40px);margin:auto}
+.lapak h2,.skor h2{font-size:clamp(32px,4.2vw,58px)}
+.rak{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(18px,2.2vw,30px);margin-top:clamp(26px,3vw,40px)}
+/* pola berulang tiap sebelas kartu: satu besar dengan dua di sampingnya, tiga, dua, lalu tiga */
+.rak li{grid-column:span 4}.rak li:nth-child(11n+1){grid-column:span 8;grid-row:span 2}.rak li:nth-child(11n+7){grid-column:span 5}.rak li:nth-child(11n+8){grid-column:span 7}
+.rak a{position:relative;display:flex;flex-direction:column;height:100%;border-radius:26px;overflow:hidden;background:var(--malam);color:#fff;text-decoration:none;border-bottom:9px solid var(--malam-tua);transition:transform .2s var(--luncur),border-width .2s var(--luncur),margin .2s var(--luncur)}
+.rak a:active{transform:translateY(6px);border-bottom-width:3px;margin-bottom:6px}
+.rak a:focus-visible{outline-color:var(--malam);box-shadow:none;outline-offset:5px;border-radius:26px}
+.rak img{display:block;width:100%;height:clamp(170px,17vw,220px);object-fit:cover;transition:transform .7s var(--luncur)}.rak a:hover img{transform:scale(1.045)}
+.rak li:nth-child(11n+1) img{flex:1;height:0;min-height:380px}.rak li:nth-child(11n+7) img,.rak li:nth-child(11n+8) img{height:clamp(220px,23vw,300px)}
+.rak h3{position:relative;font-size:clamp(23px,2.35vw,32px);line-height:1;margin:-.62em 22px 0;-webkit-text-stroke:.2em var(--malam);paint-order:stroke fill}
+.rak li:nth-child(11n+1) h3{font-size:clamp(36px,4.4vw,60px)}
+.rak p{margin:8px 24px 6px;font-size:19px;line-height:1.35;font-weight:600}
+.info{display:block;margin:auto 24px 0;padding:6px 0 18px;font-size:17px;line-height:1.4;color:var(--kabut-redup)}.info span{display:block}.info .jenis::first-letter{text-transform:uppercase}.info .rekor{color:var(--kunyit)}
+.skor{background:linear-gradient(var(--malam),var(--malam-tua));color:#eef0ff;padding:clamp(70px,8vw,120px) 0 60px}
+.skor .dua{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(30px,6vw,96px);align-items:start}
+.skor h2{color:#fff}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.skor .kiri p{margin:18px 0 28px;max-width:27em;color:var(--kabut-redup)}
+.pilih-game{display:flex;flex-wrap:wrap;gap:10px}.pilih-game button{border:0;border-radius:12px;background:var(--nila);color:var(--kabut);padding:11px 18px;font-weight:700}.pilih-game button:hover{background:var(--nila-terang)}.pilih-game button[aria-pressed=true]{background:var(--jambu-gelap);color:#fff}
+.skor [data-isi]>.tombol{margin-top:22px}
+.tab{display:flex;gap:8px;margin-bottom:12px}
+.tab button{border:0;border-radius:12px;background:var(--nila);color:var(--kabut);padding:11px 18px;font-weight:700}.tab button:hover{background:var(--nila-terang)}
+.tab button[aria-selected=true]{background:var(--kunyit);color:var(--malam)}
+.skor .papan{font-size:21px}.kosong{padding:26px 0;color:var(--kabut-redup);font-size:20px}
+.kaki{margin-top:90px;color:#b9bff0;font-size:16px;max-width:44em}
+
+@media (max-width:860px){
+  .ajak{margin-top:22px}.ajak p{margin:14px 0 18px;max-width:19em}
+  .rak{gap:14px}.rak li,.rak li:nth-child(11n+7),.rak li:nth-child(11n+8){grid-column:span 6}.rak li:nth-child(11n+1){grid-column:1/-1;grid-row:auto}.rak img,.rak li:nth-child(n) img{flex:none;height:auto;min-height:0;aspect-ratio:16/11}
+  .rak a{border-radius:20px;border-bottom-width:7px}.rak h3{font-size:clamp(17px,4.9vw,32px);margin-inline:12px}.rak p{margin-inline:13px;font-size:17px;line-height:1.3}.info{margin-inline:13px;font-size:16px;padding-bottom:13px}
+  .skor .dua{grid-template-columns:1fr}
+}
+/* HP: dua kartu sebaris terlalu sempit untuk kalimat; gambarnya yang bicara, kalimatnya ada di halaman game */
+@media (min-width:360px) and (max-width:600px){.rak li:not(:nth-child(11n+1)) img{aspect-ratio:1}.rak li:not(:nth-child(11n+1)) p{display:none}.rak li:not(:nth-child(11n+1)) .info{padding-top:8px}}
+@media (max-width:359px){.rak li,.rak li:nth-child(n){grid-column:1/-1}.rak h3{font-size:28px}}
+@media (max-width:420px){.merek{font-size:21px}.ke-papan{padding:9px 13px}}

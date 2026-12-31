@@ -128,17 +128,21 @@ class Scene {
 
   /** Mengembalikan lebar dunia untuk ukuran layar ini. */
   resize(w, h) {
-    const dpr = Math.min(root.devicePixelRatio || 1, 2, Math.sqrt(this.maxPixels / Math.max(1, w * h)));
+    const kunci = [w, h, root.devicePixelRatio, this.hemat, this.ruang || 0].join(); if (kunci === this.ukuran) return this.W; this.ukuran = kunci; // ukuran sama: kampungnya masih bisa dipakai
+    const dpr = Math.min(root.devicePixelRatio || 1, 2, Math.sqrt(this.maxPixels / Math.max(1, w * h))) * (this.hemat || 1);
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
     const lega = h - (this.ruang || 0); this.W = clamp(Math.round(1000 * w / lega), 560, 2400); this.s = this.cv.width / this.W; this.tall = this.cv.height / this.s;
     // Layar tegak: sisa tinggi dibagi untuk langit di atas (tempat angka) dan tembok di bawah (tempat jempol).
     this.oy = Math.max(0, this.tall - 1000) * (this.ruang ? 1 : 0.5); // `ruang` = piksel di atas yang dipakai tulisan, dibiarkan kosong
     this.bottom = this.tall - this.oy;
-    this.towns = [false, true].map(night => {
-      const o = document.createElement('canvas'), y0 = 620; o.width = this.cv.width; o.height = Math.max(1, Math.ceil((this.bottom - y0) * this.s));
-      const c = o.getContext('2d'); c.setTransform(this.s, 0, 0, this.s, 0, -y0 * this.s); town(c, this.W, this.bottom, night); cables(c, this.W, night); return { o, y0 };
-    });
+    this.towns = []; clearTimeout(this.nanti); this.nanti = setTimeout(() => this.kota(1), 1200); // kampung malam menyusul setelah halaman tenang
     return this.W;
+  }
+  /** Gambar kampung siang (0) atau malam (1), dibuat sekali untuk tiap ukuran layar. */
+  kota(malam) {
+    if (this.towns[malam]) return this.towns[malam];
+    const o = document.createElement('canvas'), y0 = 620; o.width = this.cv.width; o.height = Math.max(1, Math.ceil((this.bottom - y0) * this.s));
+    const c = o.getContext('2d'); c.setTransform(this.s, 0, 0, this.s, 0, -y0 * this.s); town(c, this.W, this.bottom, !!malam); cables(c, this.W, !!malam); return (this.towns[malam] = { o, y0 });
   }
   toWorld(x, y) { const r = this.cv.getBoundingClientRect(); return { x: (x - r.left) / r.width * this.W, y: (y - r.top) / r.height * this.tall - this.oy }; }
 
@@ -210,7 +214,7 @@ class Scene {
     c.strokeStyle = `rgba(40,30,80,${0.45 + dusk * 0.3})`; c.lineWidth = 3; c.lineCap = 'round'; const fx = (this.t * 34) % (W + 700) - 350;
     for (const b of this.birds) { const x = fx + b.x, y = 250 + b.y, f = Math.sin(this.t * 7 + b.p) * 6; c.beginPath(); c.moveTo(x - 11, y - f); c.quadraticCurveTo(x - 4, y - 4, x, y); c.quadraticCurveTo(x + 4, y - 4, x + 11, y - f); c.stroke(); }
 
-    for (const [i, n] of this.towns.entries()) { if (i && night < 0.01) break; c.globalAlpha = i ? night : 1; c.drawImage(n.o, 0, n.y0, W, n.o.height / this.s); } c.globalAlpha = 1;
+    for (const i of [0, 1]) { if (i && night < 0.01) break; const n = this.kota(i); c.globalAlpha = i ? night : 1; c.drawImage(n.o, 0, n.y0, W, n.o.height / this.s); } c.globalAlpha = 1;
 
     const all = g.foes.concat(g.me); for (const k of all) kid(c, k, this.t);
     for (const l of g.loose) { l.trail ??= {}; kite(c, l, 1, night); if (!l.mine) { c.strokeStyle = `rgba(255,255,255,${0.55 + Math.sin(this.t * 9) * 0.35})`; c.lineWidth = 4; c.setLineDash([10, 12]); c.lineDashOffset = -this.t * 40; c.beginPath(); c.arc(l.x, l.y, 72, 0, TAU); c.stroke(); c.setLineDash([]); } }

@@ -138,9 +138,16 @@ Ada di akhir halaman depan, dan satu baris di panel hasil saat pemain sedang sen
 
 ## Main tanpa internet
 
-- Setelah kunjungan pertama, browser menyimpan semua halaman dan game, sekitar 700 KB. Pemain yang menyalakan penghemat data dilewati. Papan skor tetap butuh internet.
+- Beberapa detik setelah kunjungan pertama, browser menyimpan semua halaman dan game, sekitar 700 KB. Pemain yang menyalakan penghemat data dilewati. Papan skor tetap butuh internet.
 - Halaman selalu diambil dari internet dulu. Berkas lain diambil dari simpanan, dan alamatnya berubah sendiri kalau isinya berubah. Jadi tidak ada nomor versi yang perlu dinaikkan.
 - `npm run dev` tidak memakai simpanan ini. Untuk mencobanya, jalankan `npm run build` lalu `npm start`.
+
+## Supaya ringan
+
+- Layar yang tidak bergerak (jeda, panel hasil, langit yang sudah tergulir) berhenti digambar. Kalau menambah gerakan di layar seperti itu, sesuaikan `statis` di `public/inti/main.js`.
+- Latar tiap game digambar sekali untuk tiap ukuran layar (`latar`), jadi isinya tidak boleh bergantung pada jalannya permainan.
+- Layar 120 Hz ke atas digambar separuhnya. HP yang tidak kuat 40 gambar sedetik mendapat kanvas yang sedikit lebih kasar.
+- Di Vercel, berkas dengan sidik `?v=` disimpan browser selama setahun (`vercel.json`), karena alamatnya berubah kalau isinya berubah. Huruf disimpan 30 hari; kalau berkas hurufnya diganti, ganti juga namanya.
 
 ## Hitungan main
 

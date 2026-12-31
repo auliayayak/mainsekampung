@@ -31,8 +31,8 @@ const alamat = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site);
 <slot />
 {skrip.map(f => <script is:inline src={berkas(f)}></script>)}
 {import.meta.env.PROD && <script is:inline>
-// Menyimpan semua game untuk dimainkan tanpa internet, kecuali kalau pemain sedang menghemat data.
-if (navigator.serviceWorker && !navigator.connection?.saveData) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+// Menyimpan semua game untuk dimainkan tanpa internet, kecuali kalau pemain sedang menghemat data. Ditunda supaya tidak berebut jaringan dengan halaman yang baru dibuka.
+if (navigator.serviceWorker && !navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('/sw.js').catch(() => {}), 4000));
 </script>}
 </body>
 </html>

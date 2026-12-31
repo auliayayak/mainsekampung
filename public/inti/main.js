@@ -28,7 +28,7 @@ function Main(spec) {
   const make = opts => { const s = spec.make(Object.assign({ width: view.W }, opts)); view.clear(); view.mulaiGame?.(s); return s; };
 
   /* ---------- layar ---------- */
-  function size() { const r = el.getBoundingClientRect(); if (r.width) { const w = view.W; view.resize(r.width, r.height); if (sim) spec.resized?.(sim, view, w); } putar(); }
+  function size() { bangun(); const r = el.getBoundingClientRect(); if (r.width) { const w = view.W; view.resize(r.width, r.height); if (sim) spec.resized?.(sim, view, w); } putar(); }
   function hud() {
     const h = spec.hud(sim), set = (k, v, f) => { if (shown[k] !== v) { shown[k] = v; f(v); } };
     set('lives', h.lives + '/' + h.max, () => { show('#nyawa', h.lives != null); if (h.lives == null) return; $('#nyawa').setAttribute('aria-label', `Sisa ${h.lives} ${spec.lifeName || 'nyawa'}`); $('#nyawa').innerHTML = Array.from({ length: h.max }, (_, i) => `<svg viewBox="0 0 24 24" class="${i < h.lives ? '' : 'habis'}" aria-hidden="true">${spec.lifeIcon || HEART}</svg>`).join(''); });
@@ -143,8 +143,8 @@ function Main(spec) {
       panel('Jeda', sim.daily ? 'Tantangan harian.' : `${hari(day)}: ${DAYS[day].title}.`, { go: 'Lanjut main', act: () => pause(false), aturan: true, kedua: ulang });
     } else if (paused && !hitung) { show('#panel', false); document.activeElement?.blur(); aba(); }
   }
-  function aba() { if (spec.santai) return jalan(); paused = true; hitung = 1.8; } // 3-2-1 sebelum permainan bergerak lagi
-  function jalan() { hitung = 0; paused = false; lag = 0; show('#hitung', false); sound.pause(false); }
+  function aba() { bangun(); if (spec.santai) return jalan(); paused = true; hitung = 1.8; } // 3-2-1 sebelum permainan bergerak lagi
+  function jalan() { bangun(); hitung = 0; paused = false; lag = 0; show('#hitung', false); sound.pause(false); }
   /** Game berbentuk tegak terlalu kecil di HP yang mendatar. Pemain tetap boleh memilih mendatar. */
   function putar() {
     const on = mode === 'play' && !ended && spec.tegak !== false && !izin && rebah.matches; if (on === miring) return; miring = on; show('#putar', on); latar();
@@ -214,14 +214,23 @@ function Main(spec) {
     sim.step(STEP); const events = sim.events.splice(0); if (mode === 'play' && step >= 0) learn(events);
     for (const e of events) { view.handle(e, sim); if (mode !== 'play') continue; if (e.type === 'win' || e.type === 'lose') { sound.hit(e.type); continue; } const r = spec.sfx(e, sound, sim, { intro, buzz }); if (r && !calm) slow = r; }
   }
+  /* Layar yang tidak bergerak (jeda, panel hasil, menu dengan gerak dikurangi) digambar sebentar lalu tidur, supaya baterai awet.
+     Tiap seperempat detik diperiksa lagi; bangun() dipanggil kalau harus bergerak saat itu juga. */
+  let diam = 0, tidur = 0, lambat = 0; const statis = () => mode === 'menu' ? calm : miring || (paused && hitung <= 0) || (ended && sim.end > 3);
+  function bangun() { diam = 0; if (tidur) { clearTimeout(tidur); tidur = 0; requestAnimationFrame(frame); } }
+  /** HP yang tidak kuat menggambar 40 kali sedetik mendapat kanvas yang sedikit lebih kasar. Cukup sekali, dan bertahan sampai halaman ditutup. */
+  function ringankan(jarak) { if (view.hemat || jarak > 250 || !live()) return; lambat = Math.max(0, lambat + (jarak > 25 ? 1 : -1)); if (lambat >= 90) { view.hemat = 0.75; size(); } }
   function frame(now) {
-    requestAnimationFrame(frame); let dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (document.hidden) return;
+    if (statis() && ++diam > 3) { tidur = setTimeout(() => { tidur = 0; requestAnimationFrame(frame); }, 250); return; }
+    requestAnimationFrame(frame); const jarak = now - last; if (jarak < 9.5) return; // layar 120 Hz ke atas: separuhnya sudah mulus
+    let dt = Math.min(0.05, jarak / 1000 || 0); last = now; if (document.hidden) return; if (!statis()) diam = 0; ringankan(jarak);
     if (hitung > 0 && !miring) { const n = Math.ceil(hitung / 0.6); if ($('#hitung').textContent !== String(n) || $('#hitung').hidden) { $('#hitung').textContent = n; show('#hitung', true); } if ((hitung -= dt) <= 0) jalan(); }
     if (!paused && !miring && !(calm && mode === 'menu')) { if (slow > 0) { slow -= dt; dt *= 0.35; } lag += dt; while (lag >= STEP) { lag -= STEP; tick(); } } else dt = 0;
     view.draw(sim, dt, mode === 'menu'); spec.after?.(sim, sound, mode === 'play' && !paused && !miring);
     if (mode === 'play') { hud(); salip(); if (introT > 0 && (introT -= dt) <= 0) show('#kenalan', false); if (!ended && sim.state !== 'play' && sim.end > (spec.wait || 1.1)) finish(); }
   }
   if (spec.barName) { $('#tegang').setAttribute('aria-label', spec.barName[0]); $('#tegang span').textContent = spec.barName[1]; }
+  document.fonts.addEventListener('loadingdone', size); cv.addEventListener('contextrestored', () => { view.ukuran = ''; size(); }); document.addEventListener('visibilitychange', bangun);
   new ResizeObserver(size).observe(el); rebah.addEventListener('change', putar); size(); menu();
   document.fonts.load('40px Chango').finally(() => requestAnimationFrame(frame));
   root.__game = { get g() { return sim; }, begin, daily, menu, view, spec };

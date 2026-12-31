@@ -125,11 +125,14 @@ function orang(c, x, y, s, who, { mood = 0.8, t = 0, arms = 0, legs = true, look
   c.strokeStyle = '#20151a'; c.lineWidth = 4; c.beginPath(); c.moveTo(-10, hy + 19); c.quadraticCurveTo(0, hy + 19 + (mood - 0.4) * 24, 10, hy + 19); c.stroke(); c.restore();
 }
 
+/** Latar bertulisan digambar sekali, jadi harus diulang kalau hurufnya baru selesai dimuat. */
+const siapHuruf = () => document.fonts.check('40px Chango') && document.fonts.check('800 40px Gabarito');
 /** Kanvas dengan arena tetap di tengah. Dunia di luar arena tetap digambar sampai tepi layar. */
 class Panggung {
   constructor(canvas, { calm = false } = {}) { this.cv = canvas; this.c = canvas.getContext('2d', { alpha: false }); this.calm = calm; this.fx = []; this.words = []; this.shake = 0; this.t = 0; this.AW = 1000; this.AH = 1200; }
   resize(w, h) {
-    const narrow = w <= 720 && !(h <= 520 && w >= 500), top = this.bare ? 0 : narrow ? 146 : 74, sisa = h - top - 8 - (this.bawah || 0), dpr = Math.min(root.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / Math.max(1, w * h))); this.arena?.(w, sisa);
+    const kunci = [w, h, root.devicePixelRatio, this.hemat, !!this.menu, !!this.bare, this.bawah || 0, JSON.stringify(this.fokus), siapHuruf()].join(); if (kunci === this.ukuran) return; this.ukuran = kunci; // ukuran sama: latarnya masih bisa dipakai
+    const narrow = w <= 720 && !(h <= 520 && w >= 500), top = this.bare ? 0 : narrow ? 146 : 74, sisa = h - top - 8 - (this.bawah || 0), dpr = Math.min(root.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / Math.max(1, w * h))) * (this.hemat || 1); this.arena?.(w, sisa);
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr); const k = Math.min(w / this.AW, sisa / this.AH); this.k = k; this.s = k * dpr; this.ox = (w - this.AW * k) / 2; this.oy = top + (sisa - this.AH * k) * 0.5;
     if (this.menu && w > 560 && w > h) this.ox = Math.max(this.ox, w * 0.97 - this.AW * k);
     if (this.fokus) { const f = this.fokus; this.k = w / f.w; this.s = this.k * dpr; this.ox = w / 2 - f.x * this.k; this.oy = h / 2 - f.y * this.k; }

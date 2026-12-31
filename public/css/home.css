@@ -31,6 +31,8 @@
 .label{position:absolute;z-index:1;top:16px;left:16px;padding:8px 16px 9px;border-radius:12px;background:var(--kunyit);border-bottom:4px solid #c47d00;color:var(--malam);font-weight:800;font-size:20px;line-height:1.2}
 .rak p{margin:8px 24px 6px;font-size:19px;line-height:1.35;font-weight:600}
 .info{display:block;margin:auto 24px 0;padding:6px 0 18px;font-size:17px;line-height:1.4;color:var(--kabut-redup)}.info span{display:block}.info .jenis::first-letter{text-transform:uppercase}.info .rekor{color:var(--kunyit)}
+/* bagian bawah halaman baru ditata saat hampir terlihat */
+.skor,.dukung{content-visibility:auto;contain-intrinsic-size:auto 1100px}.dukung{contain-intrinsic-height:auto 480px}
 .skor{background:linear-gradient(var(--malam),var(--malam-tua));color:#eef0ff;padding:clamp(70px,8vw,120px) 0 clamp(64px,7vw,100px)}
 .skor .dua{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(30px,5vw,80px);align-items:center}
 .skor h2{color:#fff}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

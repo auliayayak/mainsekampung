@@ -1,0 +1,74 @@
+---
+import Page from '../layouts/Page.astro';
+import games from '../games.js';
+import { berkas } from '../versi.js';
+
+const daftar = Object.entries(games), jumlah = daftar.length;
+const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas', 'Dua belas'][jumlah - 1] ?? jumlah;
+---
+<Page title="Main Sekampung: game kampung, langsung main di browser" description={`Layangan, petak umpet, ronda malam, panjat pinang, congklak, dan lainnya. ${jumlah} game kampung gratis, tanpa akun, langsung di browser HP atau laptop.`}
+  gaya={['css/home.css']} skrip={['inti/alat.js', 'ulur-tarik/sim.js', 'inti/kampung.js', 'ulur-tarik/scene.js', 'js/home.js']}>
+<section class="langit" id="langit">
+  <canvas aria-label="Langit sore. Tahan untuk menerbangkan layangan."></canvas>
+  <header class="atas">
+    <a class="merek" href="/"><img src="/img/ikon.svg" alt="" width="46" height="46">Main Sekampung</a>
+    <a class="ke-papan" href="#papan">Papan skor</a>
+  </header>
+  <div class="ajak">
+    <h1>Main dulu, sebelum magrib.</h1>
+    <p>{sebut} game kampung, gratis, langsung di browser. Sambil memilih, tahan langitnya untuk menarik layangan merah muda.</p>
+    <a class="tombol" href="#game">Pilih game</a>
+  </div>
+</section>
+
+<main>
+<section class="lapak" id="game">
+  <div class="isi">
+    <h2>Sore ini main apa?</h2>
+    <ul class="rak">
+      {daftar.map(([slug, game], i) => (
+      <li>
+        <a href={`/main/${slug}`} data-game={slug}>
+          <img src={berkas(`img/${slug}.jpg`)} alt="" width="1200" height="630" loading={i ? 'lazy' : 'eager'}>
+          <h3>{game.name}</h3>
+          <p>{game.tagline}</p>
+          <span class="info"><span class="jenis">{game.kind}</span></span>
+        </a>
+      </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section class="skor" id="papan">
+  <div class="isi">
+    <div class="dua">
+      <div class="kiri">
+        <h2>Tantangan hari ini</h2>
+        <p>Tiap game punya satu tantangan harian, sama persis untuk semua orang. Berganti tiap tengah malam WIB.</p>
+        <div class="pilih-game" role="group" aria-label="Pilih papan skor">
+          {daftar.map(([slug, game], i) => <button type="button" data-papan={slug} aria-pressed={i ? 'false' : 'true'}>{game.name}</button>)}
+        </div>
+      </div>
+      <div>
+        <div class="tab" role="tablist" aria-label="Rentang waktu">
+          <button type="button" role="tab" id="tab-hari" aria-controls="hari" aria-selected="true">Hari ini</button>
+          <button type="button" role="tab" id="tab-semua" aria-controls="semua" aria-selected="false" tabindex="-1">Sepanjang masa</button>
+        </div>
+        {['hari', 'semua'].map(id => (
+        <div id={id} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={id !== 'hari'}>
+          {daftar.map(([slug, game], i) => (
+          <div data-isi={slug} data-nama={game.name} hidden={i > 0}>
+            <p class="kosong">Memuat papan skor…</p>
+            <a class="tombol kuning" href={`/main/${slug}?harian`}>Ikut tantangan {game.name}</a>
+          </div>
+          ))}
+        </div>
+        ))}
+      </div>
+    </div>
+    <footer class="kaki"><p>Main Sekampung gratis, tanpa akun dan tanpa iklan. Di papan skor kami menyimpan nama panggilan dan skor yang kamu kirim, ditambah kode acak browser-mu dalam bentuk tersamar supaya namamu tidak muncul dua kali. Nomor tiap tantangan yang dikirim juga dicatat sementara, supaya skornya tidak masuk dua kali. Semua itu disimpan di Firebase, layanan milik Google. Bintang dan kemajuanmu hanya ada di browser ini.</p></footer>
+  </div>
+</section>
+</main>
+</Page>

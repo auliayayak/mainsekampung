@@ -1,17 +1,12 @@
-// node tests/js/browser.mjs : memainkan game di Chrome sungguhan, dengan server dan basis data sementara.
+// npm run browser : memainkan game di Chrome sungguhan, dengan server hasil build dan Firestore tiruan.
 // Tiap pemeriksaan memakai Chrome sendiri dan berjalan bersamaan. SHOTS=<folder> menyimpan tangkapan layar.
-import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { open, sleep } from './chrome.mjs';
+import { nyalakan } from './server.mjs';
 
-const root = join(import.meta.dirname, '../..'), dir = mkdtempSync(join(tmpdir(), 'mainsekampung-db-')), db = join(dir, 'uji.sqlite'), port = 8100 + Math.floor(Math.random() * 800), base = `http://127.0.0.1:${port}`, out = process.env.SHOTS;
-writeFileSync(db, ''); const env = { ...process.env, DB_CONNECTION: 'sqlite', DB_DATABASE: db, APP_URL: base, CACHE_STORE: 'array' };
-execFileSync('php', ['artisan', 'migrate', '--force', '--quiet'], { cwd: root, env });
-const server = spawn('php', ['-S', `127.0.0.1:${port}`, join(root, 'vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')], { cwd: join(root, 'public'), env, stdio: 'ignore' });
-for (let i = 0; i < 50; i++) { try { await fetch(base + '/up'); break; } catch { await sleep(100); } }
+const { base, matikan } = await nyalakan(), out = process.env.SHOTS;
 if (out) mkdirSync(out, { recursive: true });
 
 const PILOT = `window.__pilot=(g,dt)=>g.think(g.me,g.foes[0],dt,{aim:.18,rest:[.1,.4],aggr:.95,smart:true});`;
@@ -27,7 +22,7 @@ const checks = {
     assert.equal(await p.run(`return document.querySelector('#salah').textContent`), 'Pilih nama lain, ya.');
     await p.run(`document.querySelector('#nama').value='Sari';document.querySelector('#kirim').requestSubmit()`); await until(p, `!document.querySelector('#hasil').hidden`); await shot(p, 'harian-papan');
     assert.match(await p.run(`return document.querySelector('#peringkat').textContent`), /Peringkat 1 dari 1/);
-    const board = await (await fetch(base + '/api/ulur-tarik/papan')).json(); assert.equal(board.board[0].name, 'Sari');
+    const papan = await (await fetch(base + '/api/papan')).json(); assert.equal(papan['ulur-tarik'].hari[0].name, 'Sari');
     return p;
   },
   async 'latihan dengan sentuhan dan tombol'(shot) {
@@ -60,7 +55,7 @@ const checks = {
     await p.run(`document.querySelector('#lewati').click()`); await until(p, '__game.g.daily'); assert.equal(await p.run(`return localStorage.getItem('kelereng:latihan')`), 'true'); return p;
   },
   async 'latihan yang selesai sendiri bertanya sebelum tantangan'() {
-    const p = await open(base + '/main/bakso-malam', { width: 390, height: 844, mobile: true }); await p.run(`__game.daily()`); for (let i = 0; i < 4; i++) { await p.run(`const g=__game.g,t=__game.spec.teach.find(s=>document.querySelector('#ajar span').textContent.startsWith(s[0].split('|')[0]));if(t)t[1]=()=>true`); await sleep(400); }
+    const p = await open(base + '/main/bakso-malam', { width: 390, height: 844, mobile: true }); await p.run(`__game.daily()`); for (let i = 0; i < 20 && await p.run(`return document.querySelector('#panel').hidden`); i++) { await p.run(`const g=__game.g,t=__game.spec.teach.find(s=>document.querySelector('#ajar span').textContent.startsWith(s[0].split('|')[0]));if(t)t[1]=()=>true`); await sleep(400); }
     await until(p, `!document.querySelector('#panel').hidden`, 6000); assert.equal(await p.run(`return document.querySelector('#lanjut').textContent`), 'Mulai tantangan'); await p.run(`document.querySelector('#lanjut').click()`); await until(p, '__game.g.daily'); return p;
   },
   async 'jeda: aturan, fokus, dan aba-aba sebelum lanjut'(shot) {
@@ -107,7 +102,7 @@ for (const slug of GAMES) checks[`${slug}: tata letak dan papan skor`] = async s
     await p.run(`localStorage.setItem('${slug}:latihan','true');${OTO}__game.begin(4)`); await sleep(900); await shot(p, `${slug}-main-${w}`); await p.run(`__game.g.finish('win','cukup')`); await until(p, `!document.querySelector('#panel').hidden`); await sleep(600); assert.deepEqual(await p.run(overflow), [], `panel ${w}`); if (w === 320) await shot(p, `${slug}-panel-${w}`);
   }
   await p.run(OTO + '__game.daily()'); await until(p, `!document.querySelector('#hud').hidden`); await until(p, '__game.g.hits>0', 40000); await sleep(1600); await p.run(`__game.g.finish('win','magrib')`); await until(p, `!document.querySelector('#kirim').hidden`);
-  await p.run(`document.querySelector('#nama').value='Tono';document.querySelector('#kirim').requestSubmit()`); await until(p, `!document.querySelector('#hasil').hidden||document.querySelector('#salah').textContent`); assert.equal(await p.run(`return document.querySelector('#salah').textContent`), ''); const { board } = await (await fetch(`${base}/api/${slug}/papan`)).json(); assert.ok(board.some(r => r.name === 'Tono')); return p;
+  await p.run(`document.querySelector('#nama').value='Tono';document.querySelector('#kirim').requestSubmit()`); await until(p, `!document.querySelector('#hasil').hidden||document.querySelector('#salah').textContent`); assert.equal(await p.run(`return document.querySelector('#salah').textContent`), ''); const papan = await (await fetch(`${base}/api/papan`)).json(); assert.ok(papan[slug].hari.some(r => r.name === 'Tono')); return p;
 };
 const latihan = async (slug, mobile) => { const p = await open(`${base}/main/${slug}`, mobile ? { width: 390, height: 844, mobile: true } : { width: 1200, height: 700 }); await p.run(`__game.begin(0)`); await sleep(250); return p; }, teks = p => p.run(`return document.querySelector('#ajar').hidden?'':document.querySelector('#ajar span').textContent`);
 Object.assign(checks, {
@@ -148,7 +143,8 @@ Object.assign(checks, {
     const p = await latihan('panjat-pinang', true), saat = () => p.run(`const g=__game.g;await new Promise(r=>{const f=()=>!g.air&&g.ready<=0&&Math.abs(g.swingX-g.topX)<26?r():requestAnimationFrame(f);f()})`); await saat(); await ketuk(p, 500, 600); await until(p, '__game.g.n===1', 3000); await saat(); await tekan(p, 'Space'); await until(p, '__game.g.n===2', 3000); return p;
   },
   async 'halaman depan: semua game, papan, dan ukuran HP'(shot) {
-    const p = await open(base + '/', { width: 1440, height: 860 }); await sleep(900); await shot(p, 'depan'); assert.deepEqual(await p.run(`return [...document.querySelectorAll('.rak a')].map(a=>a.dataset.game).sort()`), [...GAMES].sort());
+    const { run } = await (await fetch(base + '/api/bakso-malam/mulai', { method: 'POST' })).json(); await sleep(1500); const kirim = await fetch(base + '/api/bakso-malam/skor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ run, player: 'c'.repeat(32), name: 'Wati', score: 150, hits: 1, bonus: 0 }) }); assert.equal(kirim.status, 200);
+    const p = await open(base + '/', { width: 1440, height: 860 }); await until(p, `!/Memuat/.test(document.querySelector('.papan-skor, #hari').textContent)`); assert.match(await p.run(`return document.querySelector('#hari [data-isi=bakso-malam]').textContent`), /Wati150/); assert.match(await p.run(`return document.querySelector('[data-game=bakso-malam] .rekor').textContent`), /memimpin hari ini/); await sleep(300); await shot(p, 'depan'); assert.deepEqual(await p.run(`return [...document.querySelectorAll('.rak a')].map(a=>a.dataset.game).sort()`), [...GAMES].sort());
     await p.run(`for(const i of document.images)i.loading='eager';await Promise.all([...document.images].map(i=>i.decode()));document.querySelector('[data-papan=congklak]').click()`); assert.equal(await p.run(`return [...document.querySelectorAll('#hari [data-isi]')].filter(d=>!d.hidden).map(d=>d.dataset.isi).join()`), 'congklak');
     const full = async n => { const h = await p.run('return document.documentElement.scrollHeight'); if (out) writeFileSync(join(out, n + '.png'), await p.shot(true, { x: 0, y: 0, width: await p.run('return innerWidth'), height: h, scale: 0.7 })); }; await full('depan-penuh');
     for (const w of [390, 320]) { await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: 760, deviceScaleFactor: 1, mobile: true }); await sleep(400); assert.ok(await p.run('return document.documentElement.scrollWidth<=innerWidth'), `melebar di ${w}`); assert.ok(await p.run(`const a=document.querySelector('.merek').getBoundingClientRect(),b=document.querySelector('.ke-papan').getBoundingClientRect();return a.right<b.left&&b.right<=innerWidth-16`), `kepala halaman sempit di ${w}`); if (w === 390) await full('depan-hp'); } return p;
@@ -169,5 +165,5 @@ for (const slug of GAMES) if (laju && (!only || slug.includes(only))) {
   const ms = await p.run(`const a=[];let t=await new Promise(requestAnimationFrame);for(let i=0;i<150;i++){const n=await new Promise(requestAnimationFrame);a.push(n-t);t=n}a.sort((x,y)=>x-y);return [a[75],a[142],a.filter(x=>x>20).length]`);
   await p.close(); console.log(`${ms[0] < 17.5 && ms[2] < 15 ? 'ok   ' : (bad++, 'GAGAL ')}kecepatan ${slug}: ${ms[0].toFixed(1)} ms per frame (tengah), ${ms[1].toFixed(1)} ms (95%), ${ms[2]} dari 150 frame terlambat`);
 }
-server.kill(); await sleep(300); try { rmSync(dir, { recursive: true, force: true }); } catch {}
+matikan();
 process.exit(bad ? 1 : 0);

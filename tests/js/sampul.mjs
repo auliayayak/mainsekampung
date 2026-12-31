@@ -1,13 +1,15 @@
-// npm run sampul : membuat ulang gambar sampul tiap game dari gambar game itu sendiri (public/img/<kunci>.jpg).
-import { spawn } from 'node:child_process';
+// npm run sampul : membuat ulang gambar sampul tiap game dari gambar game itu sendiri (public/img/<kunci>.jpg), dan pratinjau situsnya (sampul.jpg).
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { open, sleep } from './chrome.mjs';
-const root = join(import.meta.dirname, '../..'), port = 8900 + Math.floor(Math.random() * 90), only = process.argv.slice(2);
-const server = spawn('php', ['-S', `127.0.0.1:${port}`, join(root, 'vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')], { cwd: join(root, 'public'), stdio: 'ignore' }); await sleep(900);
+import { open } from './chrome.mjs';
+import { nyalakan } from './server.mjs';
+const root = join(import.meta.dirname, '../..'), { base, matikan } = await nyalakan({ papan: false }), only = process.argv.slice(2);
 const maju = 'const go=(s)=>{for(let i=0;i<s*60;i++){g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g)}};', kamera = (x, y, w) => `V.menu=false;V.bare=true;V.fokus={x:${x},y:${y},w:${w}};V.resize(1200,630);`;
 const STAGE = {
   'ulur-tarik': `g.foes=[];g.spawnT=0;g.spawn('mbah');const f=g.foes[0],m=g.me;Object.assign(f,{hx:V.W*.9,x:V.W*.24,y:250,a:-2.5,hold:true,safe:0,hp:200});Object.assign(m,{hx:V.W*.12,x:V.W*.72,y:300,a:-.5,hold:true,safe:0});for(let i=0;i<30;i++)V.draw(g,1/60,.42);const k=Sim.cross(m,f);g.contacts=k?[{...k,win:1,force:1}]:[];V.words=[];for(let i=0;i<8;i++)V.draw(g,1/60,.42);`,
+  // Gambar pratinjau situs: judul di kiri, adu layangan di kanan.
+  sampul: `g.foes=[];g.spawnT=0;g.spawn('mbah');const f=g.foes[0],m=g.me;Object.assign(f,{hx:V.W*.97,x:V.W*.66,y:570,a:-2.5,hold:true,safe:0,hp:200});Object.assign(m,{hx:V.W*.5,x:V.W*.91,y:170,a:-.5,hold:true,safe:0});for(let i=0;i<30;i++)V.draw(g,1/60,.42);const k=Sim.cross(m,f);g.contacts=k?[{...k,win:1,force:1}]:[];V.words=[];for(let i=0;i<8;i++)V.draw(g,1/60,.42);
+    await document.fonts.load('40px Chango');await document.fonts.load('800 40px Gabarito');const c=V.cv.getContext('2d');c.setTransform(V.cv.width/1200,0,0,V.cv.height/630,0,0);c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';c.strokeStyle='#1d2359';c.fillStyle='#fff';for(const [t,font,y,w] of [['Main','104px Chango',150,20],['Sekampung','104px Chango',256,20],['11 game kampung, langsung di browser','800 34px Gabarito',318,10]]){c.font=font;c.lineWidth=w;c.strokeText(t,56,y);c.fillText(t,56,y)}`,
   kelereng: kamera(500, 560, 940) + `g=new Sim.Game({day:1,seed:12});V.mulaiGame(g);${maju}g.shoot(-1.56,1);go(.62);V.words=[];V.draw(g,1/60);`,
   'bakso-malam': kamera(500, 505, 1260) + `g=new Sim.Game({day:5,seed:4});V.mulaiGame(g);g.queue=[{who:1,order:{mi:1,halus:2,sawi:1},left:20,max:24,age:2},{who:4,order:{bihun:1,urat:3,sambal:1},left:15,max:24,age:2},{who:3,order:{mi:1,urat:1,tahu:1,pangsit:1},left:22,max:24,age:2}];g.pots=[{id:'mi',t:3},{id:'bihun',t:1}];g.bowl={mi:1,halus:2,sawi:1};for(let i=0;i<40;i++)V.draw(g,1/60);`,
   'kejar-setoran': kamera(500, 740, 1120) + `g=new Sim.Game({day:2,seed:9});V.mulaiGame(g);${maju}go(1);g.dist=2000;g.v=480;g.lane=0;g.x=372;g.vx=-420;g.safe=0;g.aboard=[{to:'pasar',who:1},{to:'kebun',who:2},{to:'sekolah',who:3}];g.stops=[{d:2170,kind:'pasar',done:false,wait:[{to:'sekolah',who:3},{to:'kebun',who:1}]}];g.things=[{kind:'motor',lane:1,d:2110,len:90,v:190,s:.2,who:5},{kind:'lubang',lane:2,d:2220,len:60,v:0,s:.7},{kind:'mobil',lane:2,d:1960,len:170,v:150,s:.05},{kind:'lubang',lane:1,d:2330,len:60,v:0,s:.3}];V.draw(g,1/60);`,
@@ -19,7 +21,7 @@ const STAGE = {
   'air-ngalir': kamera(500, 610, 1480) + `g=new Sim.Game({day:4,seed:15});V.mulaiGame(g);g.cells.forEach((c,i)=>{if(i<g.w*2+2)c.m=c.ans});g.flow();for(let i=0;i<150;i++)V.draw(g,1/60);`,
   'panjat-pinang': kamera(500, 640, 1330) + `g=new Sim.Game({day:0,seed:4});V.mulaiGame(g);for(;g.n<5;){Sim.pilot(g,1/60,Sim.SKILL.jago);g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g);V.draw(g,1/60)};for(;!(g.phase%6.283>.5&&g.phase%6.283<.8);){Sim.pilot(g,1/60,Sim.SKILL.jago);g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g);V.draw(g,1/60)};V.words=[];V.fx=[];V.draw(g,1/60);`,
 };
-const list = Object.entries(STAGE).filter(([k]) => !only.length || only.includes(k)), next = async () => { for (let j; (j = list.shift());) { const p = await open(`http://127.0.0.1:${port}/main/${j[0]}`, { width: 1200, height: 630 }); try {
+const list = Object.entries(STAGE).filter(([k]) => !only.length || only.includes(k)), next = async () => { for (let j; (j = list.shift());) { const p = await open(`${base}/main/${j[0] === 'sampul' ? 'ulur-tarik' : j[0]}`, { width: 1200, height: 630 }); try {
   await p.run(`const s=document.createElement('style');s.textContent='#game>:not(#langit),body>:not(main){display:none!important}';document.head.append(s);window.requestAnimationFrame=()=>0;await new Promise(r=>setTimeout(r,200));const V=__game.view;let g=__game.g;${j[1]}`);
   const url = await p.run(`return __game.view.cv.toDataURL('image/jpeg',.86)`); writeFileSync(join(root, 'public/img', j[0] + '.jpg'), Buffer.from(url.split(',')[1], 'base64')); console.log('ok', j[0], p.errors.join()); } catch (e) { console.log('GAGAL', j[0], e.message); process.exitCode = 1; } await p.close(); } };
-await Promise.all([next(), next(), next()]); server.kill();
+await Promise.all([next(), next(), next()]); matikan();

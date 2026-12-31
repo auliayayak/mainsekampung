@@ -1,0 +1,27 @@
+---
+import { berkas } from '../versi.js';
+const { title, description, image = 'img/sampul.jpg', kelas = '', gaya = [], skrip = [] } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta name="theme-color" content="#1d2359">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:type" content="website">
+<meta property="og:url" content={new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site)}>
+<meta property="og:image" content={new URL(berkas(image), Astro.site)}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/ikon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/chango.woff2" as="font" type="font/woff2" crossorigin>
+{['css/site.css', ...gaya].map(f => <link rel="stylesheet" href={berkas(f)}>)}
+</head>
+<body class={kelas}>
+<slot />
+{skrip.map(f => <script is:inline src={berkas(f)}></script>)}
+</body>
+</html>

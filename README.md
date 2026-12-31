@@ -1,53 +1,99 @@
 # Main Sekampung
 
-Portal game browser berbahasa Indonesia, dengan sebelas game bertema kampung:
+**Main dulu, sebelum magrib.**
 
-| Game | Kunci | Jenis |
-|---|---|---|
-| Ulur Tarik | `ulur-tarik` | adu layangan |
-| Bakso Malam | `bakso-malam` | masak cepat |
-| Petak Umpet | `petak-umpet` | mengendap |
-| Kelereng | `kelereng` | bidik dan sentil |
-| Ronda Malam | `ronda-malam` | game irama |
-| Panjat Pinang | `panjat-pinang` | susun ke atas |
-| Kejar Setoran | `kejar-setoran` | narik angkot |
-| Engklek | `engklek` | lompat cepat |
-| Congklak | `congklak` | adu strategi |
-| Kembalian | `kembalian` | hitung cepat |
-| Air Ngalir | `air-ngalir` | teka-teki pipa |
+Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. Sebelas game kampung, gratis, langsung di browser HP atau laptop. Tanpa akun, tanpa iklan, tanpa pasang apa-apa.
 
-Tiap game punya latihan singkat, tujuh hari dengan bintang, tantangan harian, dan papan skor sendiri.
+### [▶ Main sekarang](https://mainsekampung.vercel.app)
 
-Laravel 13, SQLite, HTML, CSS, dan JavaScript murni. Tidak ada langkah build dan tidak ada paket npm. Semua gambar dan suara dibuat lewat kode.
+<a href="https://mainsekampung.vercel.app/main/ulur-tarik"><img src="docs/gambar/ulur-tarik.webp" alt="Ulur Tarik: dua layangan adu benang di langit sore sampai salah satunya putus" width="100%"></a>
+
+*Eleven tiny browser games about growing up in an Indonesian kampung: kite fights, bakso carts, night patrols, and congklak. Free, no sign-up. The games are in Indonesian, and each one starts with a short tutorial.*
+
+## Coba yang ini dulu
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://mainsekampung.vercel.app/main/bakso-malam"><img src="docs/gambar/bakso-malam.webp" alt="Bakso Malam: tiga pembeli menunggu di depan gerobak"></a><br><b>Bakso Malam.</b> Tiga pembeli, dua panci, satu mangkuk. Mi yang telat diangkat jadi lembek.</td>
+<td width="50%" valign="top"><a href="https://mainsekampung.vercel.app/main/ronda-malam"><img src="docs/gambar/ronda-malam.webp" alt="Ronda Malam: lampion meluncur ke dua kentongan"></a><br><b>Ronda Malam.</b> Dua jempol, dua kentongan. Pukul tepat waktu supaya malingnya kabur.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://mainsekampung.vercel.app/main/congklak"><img src="docs/gambar/congklak.webp" alt="Congklak: papan congklak melawan Nenek"></a><br><b>Congklak.</b> Aturan Indonesia, lengkap dengan tembak dan giliran tambahan. Lawan terakhirnya Mbah.</td>
+<td width="50%" valign="top"><a href="https://mainsekampung.vercel.app/main/panjat-pinang"><img src="docs/gambar/panjat-pinang.webp" alt="Panjat Pinang: warga bertumpuk menuju hadiah di puncak"></a><br><b>Panjat Pinang.</b> Jatuhkan warga tepat di pundak temannya, sampai sepeda di puncak bisa diambil.</td>
+</tr>
+</table>
+
+## Semua game
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/ulur-tarik"><img src="public/img/ulur-tarik.jpg" alt="Ulur Tarik"></a><br><b><a href="https://mainsekampung.vercel.app/main/ulur-tarik">Ulur Tarik</a></b><br>Adu layangan. Gesek benang lawan sampai putus.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/bakso-malam"><img src="public/img/bakso-malam.jpg" alt="Bakso Malam"></a><br><b><a href="https://mainsekampung.vercel.app/main/bakso-malam">Bakso Malam</a></b><br>Rebus mi, racik pesanan, jangan sampai lembek.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/petak-umpet"><img src="public/img/petak-umpet.jpg" alt="Petak Umpet"></a><br><b><a href="https://mainsekampung.vercel.app/main/petak-umpet">Petak Umpet</a></b><br>Mengendap, lalu sentuh tiang.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/kelereng"><img src="public/img/kelereng.jpg" alt="Kelereng"></a><br><b><a href="https://mainsekampung.vercel.app/main/kelereng">Kelereng</a></b><br>Bidik, tarik, sentil.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/ronda-malam"><img src="public/img/ronda-malam.jpg" alt="Ronda Malam"></a><br><b><a href="https://mainsekampung.vercel.app/main/ronda-malam">Ronda Malam</a></b><br>Pukul kentongan sesuai irama, usir maling.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/panjat-pinang"><img src="public/img/panjat-pinang.jpg" alt="Panjat Pinang"></a><br><b><a href="https://mainsekampung.vercel.app/main/panjat-pinang">Panjat Pinang</a></b><br>Susun warga sampai ke hadiah.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/congklak"><img src="public/img/congklak.jpg" alt="Congklak"></a><br><b><a href="https://mainsekampung.vercel.app/main/congklak">Congklak</a></b><br>Adu strategi melawan tujuh warga kampung.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/kejar-setoran"><img src="public/img/kejar-setoran.jpg" alt="Kejar Setoran"></a><br><b><a href="https://mainsekampung.vercel.app/main/kejar-setoran">Kejar Setoran</a></b><br>Narik angkot, hindari lubang.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/kembalian"><img src="public/img/kembalian.jpg" alt="Kembalian"></a><br><b><a href="https://mainsekampung.vercel.app/main/kembalian">Kembalian</a></b><br>Hitung uang kembali, jangan nombok.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/engklek"><img src="public/img/engklek.jpg" alt="Engklek"></a><br><b><a href="https://mainsekampung.vercel.app/main/engklek">Engklek</a></b><br>Lompat sebelum hujan menghapus kapurnya.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/air-ngalir"><img src="public/img/air-ngalir.jpg" alt="Air Ngalir"></a><br><b><a href="https://mainsekampung.vercel.app/main/air-ngalir">Air Ngalir</a></b><br>Putar pipa sampai semua rumah kebagian air.</td>
+<td width="33%" valign="top"><br><b>Bingung mulai dari mana?</b><br>Coba <a href="https://mainsekampung.vercel.app/main/ulur-tarik">Ulur Tarik</a>. Cukup satu jempol.</td>
+</tr>
+</table>
+
+## Enak dimainkan di HP
+
+<img src="docs/gambar/hp.webp" alt="Kejar Setoran, Engklek, dan Kembalian di layar HP" width="100%">
+
+- **Latihan singkat** di awal tiap game, jadi tidak perlu membaca aturan.
+- **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang.
+- **Tantangan harian** yang sama untuk semua orang. Bagikan skormu, lalu tantang temanmu.
+- **Bisa dengan sentuhan, tetikus, atau papan tombol.**
+- **Papan skor bersama** untuk tantangan harian, tanpa mendaftar. Cukup tulis nama.
+
+Bintang dan rekor tersimpan di browser masing-masing.
+
+## Di balik layar
+
+[Astro](https://astro.build), Firestore, HTML, CSS, dan JavaScript murni. Tidak ada mesin game, dan tidak ada framework JavaScript yang dikirim ke browser. Semua gambar, musik, dan efek suara dibuat lewat kode. Tidak ada berkas gambar di dalam game: rumah, layangan, sampai kuah baksonya digambar langsung ke canvas.
+
+Semua halaman dibuat saat build. Server hanya bekerja untuk papan skor.
 
 ## Menjalankan
 
-Dengan Laravel Herd: buka `http://mainsekampung.test`. Tanpa Herd:
+Butuh Node 22.23 atau lebih baru, dan Java 21 atau lebih baru untuk Firestore tiruan. Java bawaan Android Studio dipakai kalau ada. Akun Firebase tidak diperlukan.
 
 ```bash
-composer install
-cp .env.example .env && php artisan key:generate
-php artisan migrate
-php artisan serve
+npm install
+npm run dev
 ```
+
+Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahnya dihentikan.
 
 ## Isi
 
 | Bagian | Berkas |
 |---|---|
-| Daftar game dan batas skor | `config/games.php` |
+| Daftar game dan batas skor | `src/games.js` |
 | Aturan, gambar, dan teks tiap game | `public/<kunci>/sim.js`, `scene.js`, `game.js` |
 | Kerangka bersama: menu, hari, jeda, kirim skor | `public/inti/main.js`, `main.css` |
 | Gambar bersama: langit, rumah, orang, percikan | `public/inti/kampung.js` |
 | Suara dan musik | `public/inti/suara.js` |
 | Angka acak, waktu, dan nyawa | `public/inti/alat.js` |
-| Halaman game (satu untuk semua) | `resources/views/game.blade.php` |
-| Halaman depan | `resources/views/home.blade.php`, `public/js/home.js` |
-| Papan skor | `app/Http/Controllers/ScoreController.php`, `app/Support/Leaderboard.php` |
+| Halaman game (satu untuk semua) | `src/pages/main/[game].astro` |
+| Halaman depan | `src/pages/index.astro`, `public/js/home.js` |
+| Papan skor | `src/server/papan.js`, alamatnya di `src/pages/api/` |
 
 ## Menambah game
 
-1. Tambahkan satu entri di `config/games.php`. Halaman depan, alamat, dan papan skornya ikut muncul.
+1. Tambahkan satu entri di `src/games.js`. Halaman depan, alamat, dan papan skornya ikut muncul.
 2. Buat `public/<kunci>/sim.js` (aturan, tujuh hari, dan `pilot`), `scene.js` (gambar), dan `game.js` (teks dan latihan). Contoh paling ringkas: `public/kelereng/`. Yang perlu diisi di `game.js` selain teks menang dan kalah:
    - `cara`: tiga kalimat aturan, tampil di "Cara main" dan saat jeda. Kalimat pertama menyebut tujuannya.
    - `teach`: langkah latihan. Teks setelah tanda `|` hanya tampil di perangkat dengan papan tombol. Langkah terakhir yang hanya memberi tahu diisi `null`, supaya menunggu ditekan.
@@ -68,25 +114,36 @@ php artisan serve
 ## Papan skor
 
 - Tantangan harian memakai bibit acak yang sama untuk semua orang dan berganti tengah malam WIB.
-- Server mencatat jam mulai, menerima tiap permainan satu kali, dan menolak skor yang mustahil untuk lama mainnya.
-- Batas permintaan ada di `app/Providers/AppServiceProvider.php`: 240 per menit untuk tiap alamat internet, dihitung terpisah untuk mulai, kirim skor, dan melihat papan.
+- Saat permainan dimulai, server memberi tiket bertanda tangan yang memuat jam mulai. Tiap tiket hanya bisa dikirim satu kali, dan skor yang mustahil untuk lama mainnya ditolak.
 - Permainan berjalan di browser, jadi orang yang niat tetap bisa memalsukan skor yang masuk akal. Untuk lomba berhadiah, ini belum cukup.
-- Hapus nama yang tidak pantas: `php artisan skor:hapus "Nama"`.
+- Browser tidak pernah bicara langsung dengan Firestore. `firestore.rules` menutup semuanya, dan hanya server yang memegang kuncinya.
+- Halaman depan membaca semua papan sekaligus, satu dokumen tiap game, dan jawabannya disimpan CDN Vercel selama satu menit. Karena itu, skor baru bisa terlambat muncul di sana beberapa menit.
+- Batas permintaan ada di `src/server/api.js`: 240 per menit untuk tiap alamat internet, dihitung terpisah untuk mulai, kirim skor, dan melihat papan. Hitungannya per mesin server, jadi ini penahan kasar.
+- Hapus nama yang tidak pantas: `npm run skor:hapus -- "Nama"`, dengan kunci Firebase di `.env`.
 
 ## Uji
 
 ```bash
-php artisan test              # papan skor
 npm test                      # aturan game
+npm run test:server           # papan skor dan alamat API, dengan Firestore tiruan
 npm run balance               # tingkat kesulitan tiap hari menurut pemain otomatis
-npm run browser               # game sungguhan di Chrome, dengan basis data sementara
-npm run sampul                # membuat ulang gambar sampul tiap game
+npm run browser               # game sungguhan di Chrome, dengan Firestore tiruan
+npm run sampul                # membuat ulang gambar sampul tiap game dan pratinjau situs
 ```
 
-Uji browser bisa dibagi dua supaya lebih cepat. Jalankan `--fungsi --bagian=1/2` dan `--fungsi --bagian=2/2` bersamaan, lalu `--fungsi --peka`, lalu `--kecepatan`, masing-masing sebagai argumen `node tests/js/browser.mjs`.
+Uji browser bisa dibagi supaya lebih cepat: `--fungsi --bagian=1/2` dan `--fungsi --bagian=2/2` bersamaan, lalu `--fungsi --peka`, lalu `--kecepatan`, masing-masing sebagai argumen `node tests/js/browser.mjs`. Semuanya harus berjalan di dalam satu `node scripts/emulator.mjs <perintah>`, setelah `npm run build`.
 
-## Sebelum tayang
+## Menayangkan
 
-Isi `.env` di server: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://alamat-anda`. Simpan `database/database.sqlite` di disk yang tidak hilang saat deploy.
+1. Di [Firebase](https://console.firebase.google.com), buat proyek dengan paket Spark, lalu buat database Firestore bernama `(default)` di lokasi `asia-southeast1` (Singapura) dengan mode produksi. Lokasi tidak bisa diganti setelah dibuat. Fungsi Vercel juga diatur berjalan di Singapura (`vercel.json`).
+2. Buka Project settings > Service accounts > Generate new private key. Berkas JSON ini membuka seluruh database, jadi jangan dibagikan atau di-commit.
+3. Di [Vercel](https://vercel.com/new), impor repo ini. Tambahkan variabel `FIREBASE_SERVICE_ACCOUNT` berisi seluruh isi berkas JSON tadi, lalu deploy.
+4. Pasang aturan penutup database: `npx firebase-tools@15 deploy --only firestore:rules --project <id-proyek>`.
 
-Font: Chango dan Gabarito, keduanya SIL Open Font License (`public/fonts/OFL-*.txt`).
+Kalau memakai domain sendiri, isi `SITE_URL` di Vercel supaya pratinjau link memakai alamat yang benar. Mengganti kunci Firebase membatalkan permainan yang sedang berjalan; skor yang sudah masuk tetap aman.
+
+## Hak cipta
+
+© 2026 [auliayayak](https://github.com/auliayayak). Semua hak dilindungi. Kamu boleh memainkan game-nya dan membaca kodenya di sini. Untuk menyalin, mengubah, atau menerbitkan ulang, minta izin dulu lewat Issues.
+
+Font Chango dan Gabarito punya lisensi sendiri, yaitu SIL Open Font License (`public/fonts/OFL-*.txt`).

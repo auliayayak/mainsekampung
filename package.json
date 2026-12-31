@@ -1,9 +1,25 @@
 {
+    "name": "mainsekampung",
     "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=22.23.4"
+    },
     "scripts": {
+        "dev": "node scripts/emulator.mjs npx astro dev",
+        "build": "astro build",
+        "start": "node --env-file-if-exists=.env ./dist/server/entry.mjs",
         "test": "node --test \"tests/js/*.test.cjs\"",
+        "test:server": "astro build && node scripts/emulator.mjs node --test --test-concurrency=1 \"tests/server/*.test.js\"",
         "balance": "node tests/js/balance.cjs",
-        "browser": "node tests/js/browser.mjs",
-        "sampul": "node tests/js/sampul.mjs"
+        "browser": "astro build && node scripts/emulator.mjs node tests/js/browser.mjs",
+        "sampul": "astro build && node tests/js/sampul.mjs",
+        "skor:hapus": "node --env-file-if-exists=.env scripts/hapus-skor.mjs"
+    },
+    "dependencies": {
+        "@astrojs/node": "^11.2.3",
+        "@astrojs/vercel": "^12.0.3",
+        "astro": "^7.5.5",
+        "firebase-admin": "^14.7.0"
     }
 }

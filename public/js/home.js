@@ -31,7 +31,19 @@ document.fonts.load('40px Chango').finally(() => requestAnimationFrame(frame));
 /* bintang yang sudah dikumpulkan di browser ini */
 for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem(a.dataset.game + ':bintang')) || {}).reduce((x, y) => x + y, 0); } catch {} if (n) { const s = document.createElement('span'); s.textContent = `Bintangmu ${n} dari 21`; a.querySelector('.info').append(s); } }
 
-/* papan skor per game */
+/* papan skor: menyusul setelah halaman tampil, supaya halaman depan tidak menunggu server */
+const ribu = n => n.toLocaleString('id-ID'), buat = (tag, isi, kelas = '') => Object.assign(document.createElement(tag), { textContent: isi, className: kelas });
+const kotak = all('[data-isi]'), isi = (d, el) => $('.kosong', d).replaceWith(el);
+fetch('/api/papan').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(papan => {
+  for (const d of kotak) {
+    const jenis = d.parentElement.id, baris = papan[d.dataset.isi][jenis], nama = d.dataset.nama;
+    if (!baris.length) { isi(d, buat('p', `${jenis === 'hari' ? `Papan ${nama} masih kosong hari ini.` : `Belum ada skor ${nama}.`} Skor pertama bisa jadi milikmu.`, 'kosong')); continue; }
+    const ol = buat('ol', '', 'papan'); for (const b of baris) { const li = document.createElement('li'); li.append(buat('b', b.rank), buat('span', b.name), buat('strong', ribu(b.score))); ol.append(li); } isi(d, ol);
+    if (jenis === 'hari') $(`[data-game="${d.dataset.isi}"] .jenis`).after(buat('span', `${baris[0].name} memimpin hari ini, ${ribu(baris[0].score)}`, 'rekor'));
+  }
+}).catch(() => { for (const d of kotak) if ($('.kosong', d)) isi(d, buat('p', 'Papan skor sedang tidak bisa dibuka. Muat ulang halaman ini sebentar lagi.', 'kosong')); });
+
+/* pilihan game di papan skor */
 const buttons = all('[data-papan]'); for (const b of buttons) b.addEventListener('click', () => { for (const o of buttons) o.setAttribute('aria-pressed', o === b); for (const d of all('[data-isi]')) d.hidden = d.dataset.isi !== b.dataset.papan; });
 
 /* tab */

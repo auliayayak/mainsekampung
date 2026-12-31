@@ -136,7 +136,7 @@ function Main(spec) {
     } catch (err) { $('#salah').textContent = err.message; if (err.status === 422) input.setAttribute('aria-invalid', 'true'); input.focus(); } finally { b.disabled = false; b.textContent = 'Kirim'; }
   });
   $('#bagikan').addEventListener('click', async () => {
-    const b = $('#bagikan'), label = sim.daily ? `tantangan harian ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}` : `hari ${day + 1}`, text = `${spec.name}: aku dapat ${ribu(sim.score)} poin di ${label}, ${spec.facts(sim)}. Bisa lebih?`, url = el.dataset.url + (sim.daily ? '?harian' : '');
+    const b = $('#bagikan'), label = sim.daily ? `tantangan harian ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}` : `hari ${day + 1}`, text = `${spec.name}: aku dapat ${ribu(sim.score)} poin di ${label}, ${spec.facts(sim)}. Bisa lebih?`, url = new URL(el.dataset.url, location) + (sim.daily ? '?harian' : '');
     try { if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share({ title: spec.name, text, url }); await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = 'Teks tersalin'; }
     catch (e) { if (e.name === 'AbortError') return; b.textContent = 'Gagal menyalin'; }
     setTimeout(() => { b.textContent = 'Bagikan'; }, 2200);

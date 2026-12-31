@@ -1,0 +1,9 @@
+rules_version = '2';
+// Browser tidak pernah bicara langsung dengan Firestore. Semua lewat API di src/pages/api, yang memakai kunci server.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

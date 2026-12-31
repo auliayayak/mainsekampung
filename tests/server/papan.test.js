@@ -4,7 +4,7 @@ import { beforeEach, test } from 'node:test';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { firestore, kunciTiket } from '../../src/server/firestore.js';
-import { bibit, hapusNama, kirim, mulai, semuaPapan } from '../../src/server/papan.js';
+import { bacaPapan, bibit, hapusNama, kirim, mulai, semuaPapan } from '../../src/server/papan.js';
 
 process.env.GCLOUD_PROJECT = 'demo-uji-papan';
 const db = firestore(), kunci = kunciTiket(), jam = teks => Date.parse(`${teks}+07:00`), PAGI = jam('2027-01-01T10:00:00'), a = 'a'.repeat(32), b = 'b'.repeat(32);
@@ -99,6 +99,13 @@ test('kode pemain tidak pernah keluar dari server', async () => {
 
 test('tiap game punya papan sendiri', async () => {
     await main(); assert.deepEqual(await papan(PAGI, 'congklak'), { hari: [], semua: [] });
+});
+
+test('halaman depan yang ramai hanya membaca Firestore sekali tiap 30 detik', async () => {
+    let baca = 0; const hitung = { doc: r => db.doc(r), getAll: (...r) => { baca++; return db.getAll(...r); } }, T = PAGI + 30 * 864e5;
+    await Promise.all(Array.from({ length: 50 }, () => bacaPapan(hitung, T))); await bacaPapan(hitung, T + 29e3); assert.equal(baca, 1); await bacaPapan(hitung, T + 31e3); assert.equal(baca, 2);
+    await main({}, T); assert.equal((await bacaPapan(hitung, T + 126e3))['ulur-tarik'].hari.length, 1, 'skor baru langsung terbaca di mesin yang sama');
+    await assert.rejects(bacaPapan({ doc: r => r, getAll: async () => { throw new Error('jatah habis'); } }, T + 200e3)); await bacaPapan(hitung, T + 201e3); // kegagalan tidak ikut disimpan
 });
 
 test('menghapus nama menyusun ulang papannya', async () => {

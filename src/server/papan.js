@@ -85,6 +85,7 @@ export async function kirim(db, kunci, game, kiriman, waktu) {
         return { mine, hari };
     });
 
+    simpanan = null;
     const [diAtas, total, papanHari] = await Promise.all([kumpulan.where('urut', '>', mine.urut).count().get(), kumpulan.count().get(), hari ?? barisHari(kumpulan), bersihkan(db, waktu)]);
     return { rank: diAtas.data().count + 1, total: total.data().count, best: mine.score, board: tampil(papanHari, d.pemain) };
 }
@@ -100,6 +101,15 @@ async function bersihkan(db, waktu) {
 export async function semuaPapan(db, waktu) {
     const hariIni = tanggal(waktu), kunci = Object.keys(games), isi = await db.getAll(...kunci.map(k => db.doc(`papan/${k}`)));
     return Object.fromEntries(kunci.map((k, i) => { const p = isi[i].data(); return [k, { hari: tampil(p?.period === hariIni ? p.hari : []), semua: tampil(p?.semua ?? []) }]; }));
+}
+
+const SIMPAN = 3e4; let simpanan = null;
+/** Seperti semuaPapan, tapi satu mesin server hanya membaca Firestore sekali tiap 30 detik, berapa pun yang meminta. */
+export function bacaPapan(db, waktu) {
+    if (simpanan && waktu - simpanan.waktu < SIMPAN && tanggal(waktu) === tanggal(simpanan.waktu)) return simpanan.isi;
+    const baru = { waktu, isi: semuaPapan(db, waktu) }; simpanan = baru;
+    baru.isi.catch(() => { if (simpanan === baru) simpanan = null; });
+    return baru.isi;
 }
 
 /** Menghapus semua skor dengan nama tertentu, lalu menyusun ulang papan game yang terkena. */

@@ -18,11 +18,11 @@ function Main(spec) {
   const el = $('#game'), API = el.dataset.api, cv = $('#langit'), DAYS = spec.levels, NAMES = root.Alat.HARI;
   const store = box(el.dataset.slug + ':'), who = box('mainsekampung:'), sound = new root.Sound(store, spec.song), view = spec.view(cv, { calm });
   let sim, mode = 'menu', day = 0, paused = false, last = 0, lag = 0, slow = 0, step = -1, memo = {}, introT = 0, run = null, ended = false, loading = false, shown = {};
-  let gagal = '', lalu = null, hitung = 0, miring = false, izin = false; // gagal: sebab skor tidak bisa masuk papan; lalu: yang dijalankan setelah latihan; hitung: aba-aba 3-2-1; izin: pemain memilih tetap mendatar
-  const LAIN = JSON.parse(el.dataset.lain || '[]'), hari = i => `Hari ${i + 1}, ${NAMES[i]}`;
+  let gagal = '', lalu = null, hitung = 0, miring = false, izin = false, kartu = null; // gagal: sebab skor tidak bisa masuk papan; lalu: yang dijalankan setelah latihan; hitung: aba-aba 3-2-1; izin: pemain memilih tetap mendatar
+  const LAIN = JSON.parse(el.dataset.lain || '[]'), HARI_INI = root.Alat.gameHariIni([el.dataset.slug, ...LAIN.map(g => g.slug)]), hari = i => `Hari ${i + 1}, ${NAMES[i]}`;
   const live = () => mode === 'play' && !paused && !ended && !miring && sim.state === 'play';
-  const show = (id, on) => { $(id).hidden = !on; if (id === '#panel') latar(); };
-  function latar() { const on = miring || !$('#panel').hidden; for (const id of ['#langit', '#hud', '#ajar', '#kenalan', '#menu']) $(id).inert = on; $('#alat').inert = $('#panel').inert = miring; } // tombol suara tetap bisa dipakai saat jeda
+  const show = (id, on) => { $(id).hidden = !on; if (id === '#panel' || id === '#berbagi') latar(); };
+  function latar() { const on = miring || !$('#panel').hidden || !$('#berbagi').hidden; for (const id of ['#langit', '#hud', '#ajar', '#kenalan', '#menu']) $(id).inert = on; $('#alat').inert = $('#panel').inert = $('#berbagi').inert = miring; } // tombol suara tetap bisa dipakai saat jeda
   const make = opts => { const s = spec.make(Object.assign({ width: view.W }, opts)); view.clear(); view.mulaiGame?.(s); return s; };
 
   /* ---------- layar ---------- */
@@ -38,7 +38,7 @@ function Main(spec) {
   /** Hari yang sudah dimenangkan, dan hari berikutnya yang terbuka. Hari yang dilewati dihitung terbuka, tapi tanpa bintang. */
   function bukaan() { const won = store.get('bintang', {}), skip = store.get('lewati', []), n = NAMES.findIndex((_, i) => !won[i] && !skip.includes(i)); return { won, next: n < 0 ? 6 : n }; }
   function menu() {
-    mode = 'menu'; paused = false; hitung = 0; lalu = null; view.menu = true; view.bawah = 0; size(); for (const id of ['#panel', '#hud', '#jeda', '#ajar', '#kenalan', '#hitung']) show(id, false); show('#menu', true); show('#tanya', true);
+    mode = 'menu'; paused = false; hitung = 0; lalu = null; view.menu = true; view.bawah = 0; size(); for (const id of ['#panel', '#berbagi', '#hud', '#jeda', '#ajar', '#kenalan', '#hitung']) show(id, false); show('#menu', true); show('#tanya', true);
     const { won, next } = bukaan(); show('#syarat', next < 6); $('#syarat').textContent = `Menang hari ${next + 1} untuk membuka hari ${next + 2}.`;
     $('#mulai').textContent = `Mulai hari ${next + 1}`; $('#mulai').onclick = () => begin(next);
     $('#pilih').replaceChildren(...NAMES.map((name, i) => {
@@ -88,16 +88,17 @@ function Main(spec) {
     show('#panel', true); $('#judul').textContent = title; $('#kata').textContent = text; show('#kata', !!text); $('#kembali').textContent = tutup;
     show('#aturan', aturan); if (aturan) $('#aturan').replaceChildren(...spec.cara.map(t => Object.assign(document.createElement('li'), { textContent: t })));
     show('#kedua', !!kedua); if (kedua) { $('#kedua').textContent = kedua.text; $('#kedua').onclick = kedua.act; }
-    const saran = lain && (LAIN.find(g => !box(g.slug + ':').get('bintang', null)) || LAIN[0]); show('#lain', !!saran); if (saran) Object.assign($('#lain a'), { textContent: saran.name, href: saran.url }); show('#bintang', n !== null); if (n !== null) { $('#bintang').innerHTML = stars(n); $('#bintang').setAttribute('aria-label', `${n} dari 3 bintang`); }
+    const pusat = lain && LAIN.find(g => g.slug === HARI_INI && box(g.slug + ':').get('terakhir', '') !== root.Alat.tanggal()), saran = pusat || (lain && (LAIN.find(g => !box(g.slug + ':').get('bintang', null)) || LAIN[0])); show('#lain', !!saran); // game hari ini didahulukan selama belum dimainkan
+    if (saran) { $('#lain span').textContent = pusat ? 'Game hari ini' : 'Coba juga'; Object.assign($('#lain a'), { textContent: saran.name, href: saran.url + (pusat ? '?harian' : '') }); } show('#bintang', n !== null); if (n !== null) { $('#bintang').innerHTML = stars(n); $('#bintang').setAttribute('aria-label', `${n} dari 3 bintang`); }
     $('#lanjut').textContent = go; $('#lanjut').onclick = act; $('#lanjut').className = form ? 'tombol kapur' : 'tombol'; // selama skor belum dikirim, tombol Kirim yang paling menonjol
-    show('#bagikan', share); show('#kirim', form); show('#hasil', false); $('#salah').textContent = ''; $('#nama').removeAttribute('aria-invalid'); $('#nama').value = who.get('nama', '');
+    show('#bagikan', share); kartu = null; if (share) siapkanKartu(); show('#kirim', form); show('#hasil', false); $('#salah').textContent = ''; $('#nama').removeAttribute('aria-invalid'); $('#nama').value = who.get('nama', '');
     $('#panel').scrollTop = 0; $('#judul').focus({ preventScroll: true });
   }
   function finish() {
     if (step >= 0 && sim.state === 'win') store.set('latihan', true); if (lalu) { store.set('latihan', true); step = -1; return siap(); }
     ended = true; for (const id of ['#jeda', '#ajar', '#kenalan']) show(id, false); const facts = `${ribu(sim.score)} poin, ${spec.facts(sim)}.`, words = spec.words(sim, day), rekor = lama => !lama ? '' : sim.score > lama ? ' Rekor barumu.' : ` Rekormu ${ribu(lama)}.`;
     if (sim.daily) {
-      const best = store.get('harian', 0); if (sim.score > best) store.set('harian', sim.score);
+      store.set('terakhir', root.Alat.tanggal()); const best = store.get('harian', 0); if (sim.score > best) store.set('harian', sim.score);
       return panel(words[0], facts + rekor(best) + (sim.state === 'lose' && words[1] ? ' ' + words[1] : '') + (!run ? ` Skor ini tidak bisa masuk papan: ${gagal}.` : sim.score > 0 ? '' : ' Kumpulkan poin dulu supaya bisa masuk papan skor.'), { go: 'Main lagi', act: daily, share: sim.score > 0, form: !!run && sim.score > 0, lain: true });
     }
     if (sim.state === 'win') {
@@ -131,16 +132,31 @@ function Main(spec) {
     e.preventDefault(); const b = $('#kirim button'), input = $('#nama'), name = input.value.trim(); if (b.disabled) return; b.disabled = true; b.textContent = 'Mengirim…'; $('#salah').textContent = ''; input.removeAttribute('aria-invalid');
     try {
       const r = await call('/skor', { run: run.run, player: code(), name, score: sim.score, hits: sim.hits, bonus: sim.bonus }); who.set('nama', name); $('#lanjut').classList.remove('kapur'); show('#kirim', false); show('#hasil', true);
-      $('#peringkat').textContent = `Peringkat ${r.rank} dari ${r.total} hari ini` + (r.best > sim.score ? `, dengan skor terbaikmu ${ribu(r.best)}` : '');
+      $('#peringkat').textContent = `Peringkat ${r.rank} dari ${r.total} hari ini` + (r.best > sim.score ? `, dengan skor terbaikmu ${ribu(r.best)}` : ''); siapkanKartu({ pemain: name, peringkat: r.best > sim.score ? '' : `Peringkat ${r.rank} dari ${r.total} hari ini` });
       $('#hasil .papan').replaceChildren(...r.board.map(o => { const li = document.createElement('li'), p = [['b', o.rank], ['span', o.name], ['strong', ribu(o.score)]].map(([t, v]) => Object.assign(document.createElement(t), { textContent: v })); li.append(...p); if (o.me) li.className = 'aku'; return li; }));
     } catch (err) { $('#salah').textContent = err.message; if (err.status === 422) input.setAttribute('aria-invalid', 'true'); input.focus(); } finally { b.disabled = false; b.textContent = 'Kirim'; }
   });
+  /* Kartu disiapkan begitu panel hasil muncul, karena menu berbagi di HP hanya mau terbuka tepat setelah tombol ditekan. */
+  const pesan = () => { const label = sim.daily ? `tantangan harian ${tanggalPanjang()}` : `hari ${day + 1}`; return `${spec.name}: aku dapat ${ribu(sim.score)} poin di ${label}, ${spec.facts(sim)}. Bisa lebih? ${new URL(el.dataset.url, location)}${sim.daily ? '?harian' : ''}`; };
+  const tanggalPanjang = () => new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' });
+  async function siapkanKartu({ pemain = '', peringkat = '' } = {}) {
+    const ini = kartu = { teks: pesan(), berkas: null, siap: null };
+    ini.siap = root.Kartu.buat({ nama: spec.name, label: sim.daily ? `tantangan harian ${tanggalPanjang()}` : `hari ${day + 1}, ${NAMES[day]}`, skor: ribu(sim.score), fakta: spec.facts(sim), peringkat, pemain, bintang: sim.daily ? null : sim.stars(), seni: el.dataset.seni, ikon: '/img/ikon.svg', alamat: location.host })
+      .then(cv => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('kosong')), 'image/jpeg', 0.92))).then(b => { ini.berkas = new File([b], `main-sekampung-${el.dataset.slug}.jpg`, { type: 'image/jpeg' }); return true; }, () => false);
+  }
+  function tutupKartu() { show('#berbagi', false); show('#panel', true); $('#bagikan').focus({ preventScroll: true }); }
+  async function lihatKartu() {
+    const ini = kartu, ada = await ini.siap; if (ini !== kartu) return; show('#panel', false); show('#berbagi', true); show('#kartu', ada); show('#simpan', ada); $('#salin').textContent = 'Salin teks';
+    if (ada) { URL.revokeObjectURL($('#kartu').src); const alamat = URL.createObjectURL(ini.berkas); $('#kartu').src = alamat; $('#kartu').alt = ini.teks; Object.assign($('#simpan'), { href: alamat, download: ini.berkas.name }); }
+    $('#berbagi').scrollTop = 0; $('#berbagi h2').focus({ preventScroll: true });
+  }
   $('#bagikan').addEventListener('click', async () => {
-    const b = $('#bagikan'), label = sim.daily ? `tantangan harian ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}` : `hari ${day + 1}`, text = `${spec.name}: aku dapat ${ribu(sim.score)} poin di ${label}, ${spec.facts(sim)}. Bisa lebih?`, url = new URL(el.dataset.url, location) + (sim.daily ? '?harian' : '');
-    try { if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share({ title: spec.name, text, url }); await navigator.clipboard.writeText(`${text} ${url}`); b.textContent = 'Teks tersalin'; }
-    catch (e) { if (e.name === 'AbortError') return; b.textContent = 'Gagal menyalin'; }
-    setTimeout(() => { b.textContent = 'Bagikan'; }, 2200);
+    if (!kartu) return; const isi = kartu.berkas && { files: [kartu.berkas], text: kartu.teks };
+    if (isi && jari && navigator.canShare?.(isi)) try { return await navigator.share(isi); } catch (e) { if (e.name === 'AbortError') return; }
+    lihatKartu();
   });
+  $('#salin').addEventListener('click', async () => { const b = $('#salin'); try { await navigator.clipboard.writeText(kartu.teks); b.textContent = 'Teks tersalin'; } catch { b.textContent = 'Gagal menyalin'; } setTimeout(() => { b.textContent = 'Salin teks'; }, 2200); });
+  $('#tutup-kartu').onclick = tutupKartu;
 
   /* ---------- masukan ---------- */
   // sim.point(jenis, titik) menerima 'down', 'move', 'up', dan 'cancel' (batal). sim.key(kode, ditekan) menerima papan tombol dan mengembalikan true kalau dipakai.
@@ -154,7 +170,7 @@ function Main(spec) {
   addEventListener('keydown', e => {
     if (e.target.closest?.('input') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (live() && (!e.target.closest?.('button,a') || (e.target.id === 'lewati' && !['Space', 'Enter'].includes(e.code))) && sim.key?.(e.code, true, e.repeat)) { e.preventDefault(); sound.start(); return; }
-    if (e.repeat) return; if (e.code === 'Escape' && mode === 'menu' && !$('#panel').hidden) tutup(); else if (e.code === 'Escape' || e.code === 'KeyP') pause(!paused || hitung > 0); else if (e.code === 'KeyM') $('#musik').click(); else if (e.code === 'KeyN') $('#suara').click();
+    if (e.repeat) return; if (e.code === 'Escape' && !$('#berbagi').hidden) tutupKartu(); else if (e.code === 'Escape' && mode === 'menu' && !$('#panel').hidden) tutup(); else if (e.code === 'Escape' || e.code === 'KeyP') pause(!paused || hitung > 0); else if (e.code === 'KeyM') $('#musik').click(); else if (e.code === 'KeyN') $('#suara').click();
   });
   addEventListener('keyup', e => { if (mode === 'play' && !e.target.closest?.('input')) sim.key?.(e.code, false); });
   addEventListener('blur', () => pause(true));

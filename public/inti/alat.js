@@ -37,5 +37,14 @@ class Dasar {
     return false;
   }
 }
-root.Alat = { STEP, random, clamp, HARI, Dasar };
+
+/* ---------- game hari ini ---------- */
+const WIB = 7 * 36e5, SEHARI = 864e5;
+/** Tanggal WIB, misalnya 2027-01-31. Tantangan harian berganti bersamanya. */
+const tanggal = (waktu = Date.now()) => new Date(waktu + WIB).toISOString().slice(0, 10);
+/** Satu game untuk semua orang di hari itu, bergiliran sampai semuanya kebagian. Urutan `kunci` tidak berpengaruh. */
+const gameHariIni = (kunci, waktu = Date.now()) => [...kunci].sort()[Math.floor((waktu + WIB) / SEHARI) % kunci.length];
+/** Jam penuh yang tersisa sampai tengah malam WIB. */
+const sisaJam = (waktu = Date.now()) => Math.floor((SEHARI - (waktu + WIB) % SEHARI) / 36e5);
+root.Alat = { STEP, random, clamp, HARI, Dasar, tanggal, gameHariIni, sisaJam };
 })(globalThis);

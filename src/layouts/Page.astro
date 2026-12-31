@@ -1,6 +1,6 @@
 ---
 import { berkas } from '../versi.js';
-const { title, description, image = 'img/sampul.jpg', kelas = '', gaya = [], skrip = [] } = Astro.props;
+const { title, description, image = 'img/sampul.jpg', kelas = '', gaya = [], awal = [], skrip = [] } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="id">
@@ -19,6 +19,7 @@ const { title, description, image = 'img/sampul.jpg', kelas = '', gaya = [], skr
 <link rel="icon" href="/img/ikon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/chango.woff2" as="font" type="font/woff2" crossorigin>
 {['css/site.css', ...gaya].map(f => <link rel="stylesheet" href={berkas(f)}>)}
+{awal.map(f => <script is:inline src={berkas(f)}></script>)}
 </head>
 <body class={kelas}>
 <slot />

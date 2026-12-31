@@ -7,7 +7,7 @@ const daftar = Object.entries(games), jumlah = daftar.length;
 const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas', 'Dua belas'][jumlah - 1] ?? jumlah;
 ---
 <Page title="Main Sekampung: game kampung, langsung main di browser" description={`Layangan, petak umpet, ronda malam, panjat pinang, congklak, dan lainnya. ${jumlah} game kampung gratis, tanpa akun, langsung di browser HP atau laptop.`}
-  gaya={['css/home.css']} skrip={['inti/alat.js', 'ulur-tarik/sim.js', 'inti/kampung.js', 'ulur-tarik/scene.js', 'js/home.js']}>
+  gaya={['css/home.css']} awal={['inti/alat.js']} skrip={['ulur-tarik/sim.js', 'inti/kampung.js', 'ulur-tarik/scene.js', 'js/home.js']}>
 <section class="langit" id="langit">
   <canvas aria-label="Langit sore. Tahan untuk menerbangkan layangan."></canvas>
   <header class="atas">
@@ -17,7 +17,10 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
   <div class="ajak">
     <h1>Main dulu, sebelum magrib.</h1>
     <p>{sebut} game kampung, gratis, langsung di browser. Sambil memilih, tahan langitnya untuk menarik layangan merah muda.</p>
-    <a class="tombol" href="#game">Pilih game</a>
+    <div class="pilihan">
+      <a class="tombol" id="ajakan" hidden></a>
+      <a class="tombol kapur" href="#game">Pilih game</a>
+    </div>
   </div>
 </section>
 
@@ -26,10 +29,10 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
   <div class="isi">
     <h2>Sore ini main apa?</h2>
     <ul class="rak">
-      {daftar.map(([slug, game], i) => (
+      {daftar.map(([slug, game]) => (
       <li>
         <a href={`/main/${slug}`} data-game={slug}>
-          <img src={berkas(`img/${slug}.jpg`)} alt="" width="1200" height="630" loading={i ? 'lazy' : 'eager'}>
+          <img src={berkas(`img/${slug}-640.webp`)} srcset={`${berkas(`img/${slug}-640.webp`)} 640w, ${berkas(`img/${slug}-1200.webp`)} 1200w`} sizes="(max-width: 860px) 50vw, 420px" alt="" width="1200" height="630" loading="lazy">
           <h3>{game.name}</h3>
           <p>{game.tagline}</p>
           <span class="info"><span class="jenis">{game.kind}</span></span>
@@ -45,7 +48,7 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
     <div class="dua">
       <div class="kiri">
         <h2>Tantangan hari ini</h2>
-        <p>Tiap game punya satu tantangan harian, sama persis untuk semua orang. Berganti tiap tengah malam WIB.</p>
+        <p>Tiap game punya satu tantangan harian, sama persis untuk semua orang. Berganti tiap tengah malam WIB. <span id="pusat"></span></p>
         <div class="pilih-game" role="group" aria-label="Pilih papan skor">
           {daftar.map(([slug, game], i) => <button type="button" data-papan={slug} aria-pressed={i ? 'false' : 'true'}>{game.name}</button>)}
         </div>
@@ -67,8 +70,30 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
         ))}
       </div>
     </div>
-    <footer class="kaki"><p>Main Sekampung gratis, tanpa akun dan tanpa iklan. Di papan skor kami menyimpan nama panggilan dan skor yang kamu kirim, ditambah kode acak browser-mu dalam bentuk tersamar supaya namamu tidak muncul dua kali. Nomor tiap tantangan yang dikirim juga dicatat sementara, supaya skornya tidak masuk dua kali. Semua itu disimpan di Firebase, layanan milik Google. Bintang dan kemajuanmu hanya ada di browser ini.</p></footer>
+  </div>
+</section>
+
+<section class="dukung">
+  <div class="isi">
+    <div>
+      <h2>Suka mainnya? Kasih bintang.</h2>
+      <p>Kode semua game ini bisa dibaca di GitHub. Kalau kamu punya akun di sana, satu bintang membantu orang lain menemukan kampung ini.</p>
+      <a class="tombol kuning" href="https://github.com/auliayayak/mainsekampung"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1.800l3 6.600 7.200.800-5.400 4.900 1.500 7.100L12 17.600 5.700 21.200l1.500-7.100L1.800 9.200 9 8.400z" fill="currentColor"/></svg>Beri bintang di GitHub</a>
+    </div>
+    <canvas id="warga" width="920" height="690" aria-hidden="true"></canvas>
   </div>
 </section>
 </main>
+<footer class="kaki"><div class="isi"><p>Main Sekampung gratis, tanpa akun dan tanpa iklan. Di papan skor kami menyimpan nama panggilan dan skor yang kamu kirim, ditambah kode acak browser-mu dalam bentuk tersamar supaya namamu tidak muncul dua kali. Nomor tiap tantangan yang dikirim juga dicatat sementara, supaya skornya tidak masuk dua kali. Semua itu disimpan di Firebase, layanan milik Google. Bintang dan kemajuanmu hanya ada di browser ini.</p></div></footer>
+<script is:inline>
+// Game hari ini naik ke kartu besar, tombol utama, dan papan yang terbuka. Dijalankan sebelum halaman digambar, supaya kartunya tidak berpindah di depan mata.
+{
+  const q = s => document.querySelector(s), semua = s => [...document.querySelectorAll(s)], kunci = Alat.gameHariIni(semua('[data-game]').map(a => a.dataset.game)), kartu = q(`[data-game="${kunci}"]`), nama = kartu.querySelector('h3').textContent, li = kartu.parentElement, jam = Alat.sisaJam();
+  li.parentElement.prepend(li); kartu.setAttribute('href', `/main/${kunci}?harian`); kartu.querySelector('img').sizes = '(max-width: 860px) 100vw, 820px';
+  const buat = (kelas, teks) => Object.assign(document.createElement('span'), { className: kelas, textContent: teks });
+  kartu.prepend(buat('label', 'Game hari ini')); kartu.querySelector('.info').append(buat('ganti', jam ? `Berganti ${jam} jam lagi` : 'Berganti kurang dari sejam lagi'));
+  Object.assign(q('#ajakan'), { href: `/main/${kunci}?harian`, textContent: `Game hari ini: ${nama}`, hidden: false }); q('#pusat').textContent = `Hari ini sekampung berkumpul di ${nama}.`;
+  const tombol = q(`[data-papan="${kunci}"]`); tombol.parentElement.prepend(tombol); for (const b of semua('[data-papan]')) b.setAttribute('aria-pressed', b === tombol); for (const d of semua('[data-isi]')) d.hidden = d.dataset.isi !== kunci;
+}
+</script>
 </Page>

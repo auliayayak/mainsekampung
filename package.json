@@ -13,13 +13,17 @@
         "test:server": "astro build && node scripts/emulator.mjs node --test --test-concurrency=1 \"tests/server/*.test.js\"",
         "balance": "node tests/js/balance.cjs",
         "browser": "astro build && node scripts/emulator.mjs node tests/js/browser.mjs",
-        "sampul": "astro build && node tests/js/sampul.mjs",
-        "skor:hapus": "node --env-file-if-exists=.env scripts/hapus-skor.mjs"
+        "sampul": "astro build && node tests/js/sampul.mjs && node scripts/kecilkan.mjs",
+        "skor:hapus": "node --env-file-if-exists=.env scripts/hapus-skor.mjs",
+        "gambar": "node scripts/kecilkan.mjs"
     },
     "dependencies": {
         "@astrojs/node": "^11.2.3",
         "@astrojs/vercel": "^12.0.3",
         "astro": "^7.5.5",
         "firebase-admin": "^14.7.0"
+    },
+    "devDependencies": {
+        "sharp": "^0.35.6"
     }
 }

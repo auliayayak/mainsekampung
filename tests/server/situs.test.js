@@ -12,13 +12,17 @@ test('tiap game punya halaman, sampul, dan batas skor', async () => {
     const papan = await (await ambil('/api/papan')).json(); assert.deepEqual(Object.keys(papan), Object.keys(games));
     for (const [slug, game] of Object.entries(games)) {
         const r = await ambil(`/main/${slug}`); assert.equal(r.status, 200); const isi = await r.text(); assert.ok(isi.includes(`<h1`) && isi.includes(game.name) && isi.includes(`img/${slug}.jpg`), slug);
-        assert.ok(existsSync(`public/img/${slug}.jpg`), slug); for (const k of ['hit', 'bonus', 'max_hits', 'seconds_per_hit']) assert.equal(typeof game.limits[k], 'number', `${slug}: ${k}`);
+        for (const f of ['.jpg', '-640.webp', '-1200.webp']) assert.ok(existsSync(`public/img/${slug}${f}`), slug + f); for (const k of ['hit', 'bonus', 'max_hits', 'seconds_per_hit']) assert.equal(typeof game.limits[k], 'number', `${slug}: ${k}`);
     }
 });
 
 test('alamat yang salah mendapat halaman berbahasa Indonesia', async () => {
     for (const alamat of ['/tidak-ada', '/main/tidak-ada']) { const r = await ambil(alamat); assert.equal(r.status, 404); assert.match(await r.text(), /Halaman ini tidak ada[\s\S]*Pilih game/); }
     for (const game of ['tidak-ada', 'constructor']) assert.equal((await ambil(`/api/${game}/mulai`, { method: 'POST' })).status, 404);
+});
+
+test('tambahan di alamat papan tidak bisa melewati cache', async () => {
+    const r = await ambil('/api/papan?x=1', { redirect: 'manual' }); assert.equal(r.status, 308); assert.equal(r.headers.get('location'), '/api/papan'); assert.match((await ambil('/api/papan')).headers.get('cache-control'), /s-maxage=60/);
 });
 
 test('kiriman yang rusak ditolak dengan rapi', async () => {

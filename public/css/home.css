@@ -9,7 +9,7 @@
 .ajak{position:relative;z-index:1;width:min(1240px,100% - 40px);margin:clamp(20px,6vh,70px) auto 0;pointer-events:none;color:#fff}
 .ajak h1{max-width:9.5em;font-size:clamp(40px,5.9vw,86px);line-height:1;-webkit-text-stroke:.17em var(--malam);paint-order:stroke fill}
 .ajak p{max-width:25em;margin:20px 0 24px;font-size:clamp(18px,1.6vw,22px);line-height:1.4;font-weight:600;color:var(--malam)}
-.ajak .tombol{pointer-events:auto;font-size:24px;min-height:64px;padding-inline:34px}
+.pilihan{display:flex;flex-wrap:wrap;gap:14px}.ajak .tombol{pointer-events:auto;font-size:24px;min-height:64px;padding-inline:30px}
 
 .lapak{position:relative;background:var(--mangga);padding:clamp(64px,8vw,110px) 0 clamp(70px,8vw,120px);overflow:hidden}
 .isi{width:min(1240px,100% - 40px);margin:auto}
@@ -24,9 +24,11 @@
 .rak li:nth-child(11n+1) img{flex:1;height:0;min-height:380px}.rak li:nth-child(11n+7) img,.rak li:nth-child(11n+8) img{height:clamp(220px,23vw,300px)}
 .rak h3{position:relative;font-size:clamp(23px,2.35vw,32px);line-height:1;margin:-.62em 22px 0;-webkit-text-stroke:.2em var(--malam);paint-order:stroke fill}
 .rak li:nth-child(11n+1) h3{font-size:clamp(36px,4.4vw,60px)}
+/* game hari ini: papan nama yang digantung di sudut gambar */
+.label{position:absolute;z-index:1;top:16px;left:16px;padding:8px 16px 9px;border-radius:12px;background:var(--kunyit);border-bottom:4px solid #c47d00;color:var(--malam);font-weight:800;font-size:20px;line-height:1.2}
 .rak p{margin:8px 24px 6px;font-size:19px;line-height:1.35;font-weight:600}
 .info{display:block;margin:auto 24px 0;padding:6px 0 18px;font-size:17px;line-height:1.4;color:var(--kabut-redup)}.info span{display:block}.info .jenis::first-letter{text-transform:uppercase}.info .rekor{color:var(--kunyit)}
-.skor{background:linear-gradient(var(--malam),var(--malam-tua));color:#eef0ff;padding:clamp(70px,8vw,120px) 0 60px}
+.skor{background:linear-gradient(var(--malam),var(--malam-tua));color:#eef0ff;padding:clamp(70px,8vw,120px) 0 clamp(64px,7vw,100px)}
 .skor .dua{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(30px,6vw,96px);align-items:start}
 .skor h2{color:#fff}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .skor .kiri p{margin:18px 0 28px;max-width:27em;color:var(--kabut-redup)}
@@ -36,13 +38,18 @@
 .tab button{border:0;border-radius:12px;background:var(--nila);color:var(--kabut);padding:11px 18px;font-weight:700}.tab button:hover{background:var(--nila-terang)}
 .tab button[aria-selected=true]{background:var(--kunyit);color:var(--malam)}
 .skor .papan{font-size:21px}.kosong{padding:26px 0;color:var(--kabut-redup);font-size:20px}
-.kaki{margin-top:90px;color:#b9bff0;font-size:16px;max-width:44em}
+/* ajakan bintang: warga berdiri di tepi bawah bidang, jadi kanvasnya menempel ke dasar */
+.dukung{background:var(--daun);color:#fff;overflow:hidden}.dukung .isi{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,80px);align-items:end}
+.dukung .isi>div{padding:clamp(56px,6vw,88px) 0}.dukung h2{font-size:clamp(30px,3.7vw,50px)}.dukung p{max-width:29em;margin:18px 0 26px;font-size:20px;color:#e2f3ec}.dukung .tombol svg{flex:none}
+#warga{display:block;width:100%;max-width:460px;height:auto;justify-self:end}
+.kaki{padding:34px 0 40px;background:var(--malam-tua);color:#b9bff0;font-size:16px}.kaki p{max-width:44em}
 
 @media (max-width:860px){
+  .ajak .tombol{font-size:20px;min-height:56px;padding-inline:22px}.pilihan{gap:10px}.label{top:12px;left:12px;font-size:18px}
   .ajak{margin-top:22px}.ajak p{margin:14px 0 18px;max-width:19em}
   .rak{gap:14px}.rak li,.rak li:nth-child(11n+7),.rak li:nth-child(11n+8){grid-column:span 6}.rak li:nth-child(11n+1){grid-column:1/-1;grid-row:auto}.rak img,.rak li:nth-child(n) img{flex:none;height:auto;min-height:0;aspect-ratio:16/11}
   .rak a{border-radius:20px;border-bottom-width:7px}.rak h3{font-size:clamp(17px,4.9vw,32px);margin-inline:12px}.rak p{margin-inline:13px;font-size:17px;line-height:1.3}.info{margin-inline:13px;font-size:16px;padding-bottom:13px}
-  .skor .dua{grid-template-columns:1fr}
+  .skor .dua,.dukung .isi{grid-template-columns:1fr}.dukung .isi{gap:0}.dukung .isi>div{padding-bottom:26px}#warga{max-width:340px;justify-self:center}
 }
 /* HP: dua kartu sebaris terlalu sempit untuk kalimat; gambarnya yang bicara, kalimatnya ada di halaman game */
 @media (min-width:360px) and (max-width:600px){.rak li:not(:nth-child(11n+1)) img{aspect-ratio:1}.rak li:not(:nth-child(11n+1)) p{display:none}.rak li:not(:nth-child(11n+1)) .info{padding-top:8px}}

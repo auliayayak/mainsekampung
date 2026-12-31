@@ -28,6 +28,13 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 if (calm) { for (let i = 0; i < 200; i++) game.step(); game.events.length = 0; }
 document.fonts.load('40px Chango').finally(() => requestAnimationFrame(frame));
 
+/* tiga warga di ajakan GitHub; yang di tengah mengangkat bintang */
+{
+  const c = $('#warga').getContext('2d'); c.scale(2, 2);
+  for (const [x, s, siapa, arms, look] of [[92, 1.02, 3, 0, 1], [368, 1.02, 6, 0, -1], [230, 1.12, 4, 1, 0]]) Kampung.orang(c, x, 345, s, siapa, { mood: 0.95, t: 0.4, arms, look });
+  c.translate(230, 56); c.rotate(-0.12); c.scale(4.4, 4.4); c.translate(-12, -12); const p = new Path2D('M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6 5.7 21.2l1.5-7.1L1.8 9.2 9 8.4z'); c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = '#1d2359'; c.stroke(p); c.fillStyle = '#ffd23f'; c.fill(p);
+}
+
 /* bintang yang sudah dikumpulkan di browser ini */
 for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem(a.dataset.game + ':bintang')) || {}).reduce((x, y) => x + y, 0); } catch {} if (n) { const s = document.createElement('span'); s.textContent = `Bintangmu ${n} dari 21`; a.querySelector('.info').append(s); } }
 

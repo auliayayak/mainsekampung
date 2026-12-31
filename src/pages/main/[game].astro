@@ -1,6 +1,7 @@
 ---
 import Page from '../../layouts/Page.astro';
 import games from '../../games.js';
+import { berkas } from '../../versi.js';
 
 export const getStaticPaths = () => Object.keys(games).map(game => ({ params: { game } }));
 
@@ -9,8 +10,8 @@ const lain = [...semua.slice(i + 1), ...semua.slice(0, i)].map(s => ({ slug: s, 
 const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
 ---
 <Page title={`${game.name}: ${game.kind} di Main Sekampung`} description={game.description} image={`img/${slug}.jpg`} kelas="main" gaya={['inti/main.css']}
-  skrip={['inti/alat.js', `${slug}/sim.js`, 'inti/kampung.js', `${slug}/scene.js`, 'inti/suara.js', 'inti/main.js', `${slug}/game.js`]}>
-<main id="game" data-slug={slug} data-api={`/api/${slug}`} data-url={`/main/${slug}`} data-lain={JSON.stringify(lain)}>
+  skrip={['inti/alat.js', `${slug}/sim.js`, 'inti/kampung.js', `${slug}/scene.js`, 'inti/suara.js', 'inti/kartu.js', 'inti/main.js', `${slug}/game.js`]}>
+<main id="game" data-slug={slug} data-api={`/api/${slug}`} data-url={`/main/${slug}`} data-seni={berkas(`img/${slug}.jpg`)} data-lain={JSON.stringify(lain)}>
   <canvas id="langit" aria-label={`Arena ${game.name}`}></canvas>
 
   <div id="hud" hidden>
@@ -62,7 +63,17 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
       <button type="button" class="tombol kuning" id="bagikan" hidden>Bagikan</button>
       <button type="button" class="tombol kapur" id="kembali">Menu</button>
     </div>
-    <p id="lain" hidden>Coba juga <a></a></p>
+    <p id="lain" hidden><span>Coba juga</span> <a></a></p>
+  </section>
+
+  <section id="berbagi" role="dialog" aria-labelledby="berbagi-judul" hidden>
+    <h2 id="berbagi-judul" tabindex="-1">Kartu skormu</h2>
+    <img id="kartu" alt="" width="1080" height="1350">
+    <div class="aksi">
+      <a class="tombol" id="simpan">Simpan gambar</a>
+      <button type="button" class="tombol kuning" id="salin">Salin teks</button>
+      <button type="button" class="tombol kapur" id="tutup-kartu">Kembali</button>
+    </div>
   </section>
 
   <section id="putar" role="dialog" aria-labelledby="putar-judul" hidden>

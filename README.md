@@ -8,6 +8,8 @@ Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. Sebel
 
 <a href="https://mainsekampung.vercel.app/main/ulur-tarik"><img src="docs/gambar/ulur-tarik.webp" alt="Ulur Tarik: dua layangan adu benang di langit sore sampai salah satunya putus" width="100%"></a>
 
+Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Main Sekampung.
+
 *Eleven tiny browser games about growing up in an Indonesian kampung: kite fights, bakso carts, night patrols, and congklak. Free, no sign-up. The games are in Indonesian, and each one starts with a short tutorial.*
 
 ## Coba yang ini dulu
@@ -54,7 +56,7 @@ Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. Sebel
 
 - **Latihan singkat** di awal tiap game, jadi tidak perlu membaca aturan.
 - **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang.
-- **Tantangan harian** yang sama untuk semua orang. Bagikan skormu, lalu tantang temanmu.
+- **Tantangan harian** yang sama untuk semua orang. Kirim tautan tantangan, dan temanmu langsung melihat skor yang harus dikejar.
 - **Bisa dengan sentuhan, tetikus, atau papan tombol.**
 - **Bisa tanpa internet** setelah dibuka sekali, dan bisa dipasang di layar HP.
 - **Papan skor bersama** untuk tantangan harian, tanpa mendaftar. Cukup tulis nama.
@@ -123,11 +125,16 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 - Saat permainan dimulai, server memberi tiket bertanda tangan yang memuat jam mulai. Tiap tiket hanya bisa dikirim satu kali, dan skor yang mustahil untuk lama mainnya ditolak.
 - Permainan berjalan di browser, jadi orang yang niat tetap bisa memalsukan skor yang masuk akal. Untuk lomba berhadiah, ini belum cukup.
 - Browser tidak pernah bicara langsung dengan Firestore. `firestore.rules` menutup semuanya, dan hanya server yang memegang kuncinya.
+- Tombol "Tantang teman" membuat tautan seperti `/main/kelereng?harian&dari=Budi&skor=2300&hari=2027-01-01` (`tautan` dan `penantang` di `public/inti/alat.js`). Yang membukanya melihat nama dan skor penantang, lalu hasilnya disandingkan. Isi tautan tidak diperiksa server, jadi hanya tampil di layar pembukanya dan tidak pernah masuk papan skor. Nama baru ikut setelah pemain mengirim skornya.
 - Hanya tantangan harian yang masuk papan skor. Poin tujuh hari biasa dipakai untuk bintang.
-- "Juara kampung" di halaman depan menampilkan podium game hari ini, satu baris untuk tiap game yang sudah punya skor, dan ajakan untuk yang belum. Skor yang dikirim hari ini juga diingat di browser pemain (`<game>:papan`), supaya langsung tampil walau papan dari server terlambat.
+- "Juara kampung" di halaman depan menampilkan podium game hari ini (atau pemegang rekornya selama hari itu masih kosong), satu baris untuk tiap game yang sudah punya skor, dan ajakan untuk yang belum. Skor yang dikirim hari ini juga diingat di browser pemain (`<game>:papan`), supaya langsung tampil walau papan dari server terlambat.
 - Halaman depan membaca semua papan sekaligus, satu dokumen tiap game, dan jawabannya disimpan CDN Vercel selama satu menit. Alamat dengan tambahan seperti `?x=1` diarahkan balik, dan tiap mesin server membaca Firestore paling sering 30 detik sekali, supaya jatah baca gratis tidak bisa dihabiskan dengan melewati cache. Karena itu, skor baru bisa terlambat muncul di sana beberapa menit.
 - Batas permintaan ada di `src/server/api.js`: 240 per menit untuk tiap alamat internet, dihitung terpisah untuk mulai, kirim skor, dan melihat papan. Hitungannya per mesin server, jadi ini penahan kasar.
 - Hapus nama yang tidak pantas: `npm run skor:hapus -- "Nama"`, dengan kunci Firebase di `.env`.
+
+## Ajakan bintang GitHub
+
+Ada di akhir halaman depan, dan satu baris di panel hasil saat pemain sedang senang: dapat tiga bintang, menang hari ketujuh, atau mengalahkan penantang. Baris itu muncul paling banyak sekali sehari, dan berhenti setelah tautannya pernah dibuka (`mainsekampung:github` di browser pemain).
 
 ## Main tanpa internet
 

@@ -58,7 +58,7 @@
 .rebut a{display:block;color:var(--kabut);font-weight:700;line-height:1.2;text-align:center;text-decoration:none}.rebut img{display:block;width:100%;height:auto;aspect-ratio:1.25;object-fit:cover;margin-bottom:8px;border-radius:14px;border-bottom:5px solid var(--nila-terang);transition:transform .2s var(--luncur)}.rebut a:hover{color:var(--kunyit)}.rebut a:hover img{transform:translateY(-3px)}
 /* ajakan bintang: warga berdiri di tepi bawah bidang, jadi kanvasnya menempel ke dasar */
 .dukung{background:var(--daun);color:#fff;overflow:hidden}.dukung .isi{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,80px);align-items:end}
-.dukung .isi>div{padding:clamp(56px,6vw,88px) 0}.dukung h2{font-size:clamp(30px,3.7vw,50px)}.dukung p{max-width:29em;margin:18px 0 26px;font-size:20px;color:#e2f3ec}.dukung .tombol svg{flex:none}
+.dukung .isi>div{padding:clamp(56px,6vw,88px) 0}.dukung h2{font-size:clamp(30px,3.7vw,50px)}.dukung p{max-width:29em;margin:18px 0 26px;font-size:20px;color:#e2f3ec}.dukung .tombol svg{flex:none}@media (max-width:600px){.dukung .tombol{flex:1 1 auto}}
 #warga{display:block;width:100%;max-width:460px;height:auto;justify-self:end}
 .kaki{padding:34px 0 40px;background:var(--malam-tua);color:#b9bff0;font-size:16px}.kaki p{max-width:44em}
 

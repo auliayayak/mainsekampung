@@ -35,6 +35,16 @@ document.fonts.ready.then(size); document.fonts.load('40px Chango').finally(() =
   c.translate(230, 56); c.rotate(-0.12); c.scale(4.4, 4.4); c.translate(-12, -12); const p = new Path2D('M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6 5.7 21.2l1.5-7.1L1.8 9.2 9 8.4z'); c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = '#1d2359'; c.stroke(p); c.fillStyle = '#ffd23f'; c.fill(p);
 }
 
+/* mengajak teman: menu berbagi di HP, menyalin tautan di laptop */
+{
+  const b = $('#ajak-teman'), kata = b.textContent, isi = { title: 'Main Sekampung', text: 'Main layangan, congklak, dan game kampung lain, gratis di browser:', url: location.origin + '/' };
+  b.addEventListener('click', async () => {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) try { return await navigator.share(isi); } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(isi.url); b.textContent = 'Tautan tersalin'; } catch { b.textContent = 'Gagal menyalin'; } setTimeout(() => { b.textContent = kata; }, 2200);
+  });
+  $('.dukung a').addEventListener('click', () => { try { localStorage.setItem('mainsekampung:github', '"sudah"'); } catch {} }); // ajakan yang sama di dalam game berhenti
+}
+
 /* bintang yang sudah dikumpulkan di browser ini */
 for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem(a.dataset.game + ':bintang')) || {}).reduce((x, y) => x + y, 0); } catch {} if (n) { const s = document.createElement('span'); s.textContent = `Bintangmu ${n} dari 21`; a.querySelector('.info').append(s); } }
 
@@ -71,12 +81,11 @@ const bagian = $('#papan'), utama = bagian.dataset.kunci, kabar = $('#kabar'), h
     kotak(c, -10, 652, W + 20, 60, 0, '#6b3f2a'); kotak(c, -10, 652, W + 20, 10, 0, '#a8683f'); c.fillStyle = 'rgba(30,16,60,.35)'; for (let x = 60; x < W; x += 120) c.fillRect(x, 662, 4, 40);
   }).observe(wadah);
 }
-/** Satu nama selalu mendapat warga yang sama; kalau kembar di podium, yang di bawahnya bergeser. */
-const wajah = nama => [...nama].reduce((a, h) => (a * 31 + h.codePointAt(0)) >>> 0, 7) % Kampung.WARGA.length;
+/** Kalau wajah dua juara kembar, yang di bawahnya bergeser. */
 function podium(baris, kosong) {
   const dipakai = [];
   all('.podium li').forEach((li, i) => {
-    const b = baris[i], cv = $('canvas', li), c = cv.getContext('2d'); let siapa = b ? wajah(b.name) : [4, 3, 6][i]; while (dipakai.includes(siapa)) siapa = (siapa + 1) % Kampung.WARGA.length; dipakai.push(siapa);
+    const b = baris[i], cv = $('canvas', li), c = cv.getContext('2d'); let siapa = b ? Kampung.wajah(b.name) : [4, 3, 6][i]; while (dipakai.includes(siapa)) siapa = (siapa + 1) % Kampung.WARGA.length; dipakai.push(siapa);
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cv.width, cv.height); c.scale(2, 2); Kampung.orang(c, 65, 209, 1, siapa, { mood: 0.95 - i * 0.12, t: 0.4, arms: b && !i ? 1 : 0, look: [0, 1, -1][i] });
     if (!b) { c.globalCompositeOperation = 'source-in'; c.fillStyle = '#1d2359'; c.fillRect(0, 0, 130, 220); } // tempat yang belum terisi: bayangan orang
     li.className = b ? (b.me ? 'aku' : '') : 'lowong'; $('span', li).textContent = b ? b.name : i === baris.length ? kosong[0] : kosong[1]; $('strong', li).textContent = b ? ribu(b.score) : '';
@@ -109,8 +118,8 @@ function barisJuara({ slug, nama, hari, semua, aku }) {
 }
 fetch('/api/papan').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(papan => {
   const game = all('[data-rebut]').map(a => { const slug = a.dataset.rebut, aku = punyaku(slug); return { slug, nama: a.textContent, aku, hari: denganku(papan[slug].hari, aku, aku?.hari === hariIni && aku.skor), semua: denganku(papan[slug].semua, aku, aku?.terbaik) }; });
-  const pusat = game.find(g => g.slug === utama), [juara] = pusat.hari, rekor = pusat.semua[0]; podium(pusat.hari, ['Kamu?', 'Kosong']);
-  kabar.textContent = !juara ? `Podium ${pusat.nama} masih kosong. Skor pertama langsung jadi juara.` + (rekor ? ` Rekornya ${ribu(rekor.score)}, milik ${rekor.name}.` : '') : pusat.aku?.hari === hariIni ? jarak(juara, pusat.aku.skor) + (juara.me ? ' Bertahan sampai tengah malam?' : ' Naik lagi?') : `${juara.name} memimpin ${pusat.nama} dengan ${ribu(juara.score)} poin.`;
+  const pusat = game.find(g => g.slug === utama), [juara] = pusat.hari, rekor = pusat.semua[0]; podium(juara ? pusat.hari : pusat.semua, ['Kamu?', 'Temanmu?']); if (!juara && rekor) $('#pusat .kecil').textContent = 'Rekor sepanjang masa'; // hari masih kosong: podium diisi pemegang rekor
+  kabar.textContent = !juara ? rekor ? `Belum ada skor ${pusat.nama} hari ini. Skor pertama langsung memimpin.` : `Podium ${pusat.nama} masih kosong. Skor pertama langsung jadi juara.` : pusat.aku?.hari === hariIni ? jarak(juara, pusat.aku.skor) + (juara.me ? ' Bertahan sampai tengah malam?' : ' Naik lagi?') : `${juara.name} memimpin ${pusat.nama} dengan ${ribu(juara.score)} poin.`;
   const ada = game.filter(g => g.semua.length || g.hari.length).sort((a, b) => (b.slug === utama) - (a.slug === utama) || b.hari.length - a.hari.length || b.semua.length - a.semua.length);
   $('#juara').append(...ada.map(barisJuara)); $('#juara').hidden = !ada.length; for (const g of ada) $(`[data-rebut="${g.slug}"]`).parentElement.remove();
   $('#rebutan').hidden = ada.length === game.length; if (ada.length) $('#rebutan h3').textContent = 'Belum ada juara, rebut duluan';

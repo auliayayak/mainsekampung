@@ -103,6 +103,8 @@ const WARGA = [
   { shirt: '#7ac043', skin: '#a86c42', hair: '#d8443a', style: 'topi' }, { shirt: '#c6b4e6', skin: '#c08150', hair: '#0c6b55', style: 'jilbab' },
   { shirt: '#f5a6b0', skin: '#b9794a', hair: '#8b8f98', style: 'sanggul' }, { shirt: '#3a78ad', skin: '#9c6239', hair: '#241a1c', style: 'botak' },
 ];
+/** Satu nama selalu mendapat warga yang sama. */
+const wajah = nama => [...nama].reduce((a, h) => (a * 31 + h.codePointAt(0)) >>> 0, 7) % WARGA.length;
 function orang(c, x, y, s, who, { mood = 0.8, t = 0, arms = 0, legs = true, look = 0 } = {}) {
   const d = typeof who === 'number' ? WARGA[who % WARGA.length] : who, w = d.wide || 1, bob = Math.sin(t * 3 + x * 0.05) * 2; c.save(); c.translate(x, y); c.scale(s, s); c.lineCap = 'round'; c.lineJoin = 'round';
   if (legs) { lonjong(c, 0, 0, 46 * w, 9, 'rgba(30,16,60,.25)'); for (const o of [-1, 1]) { c.strokeStyle = d.skin; c.lineWidth = 15; c.beginPath(); c.moveTo(o * 15 * w, -46); c.lineTo(o * 17 * w, -8); c.stroke(); c.strokeStyle = d.pants || '#22306b'; c.lineWidth = 24 * w; c.beginPath(); c.moveTo(o * 13 * w, -58); c.lineTo(o * 15 * w, -36); c.stroke(); lonjong(c, o * 20 * w, -4, 14, 7, '#5a3a2a'); } }
@@ -146,5 +148,5 @@ class Panggung {
   }
   clear() { this.fx = []; this.words = []; this.shake = 0; }
 }
-root.Kampung = { TAU, rgb, mix, mix2, along, ease, SKY, FLOOR, WARGA, house, palm, town, cloud, tulis, kotak, bulat, lonjong, orang, Panggung };
+root.Kampung = { TAU, rgb, mix, mix2, along, ease, SKY, FLOOR, WARGA, house, palm, town, cloud, tulis, kotak, bulat, lonjong, orang, wajah, Panggung };
 })(globalThis);

@@ -39,6 +39,7 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
     <a class="pulang" href="/#game"><svg {...ikon}><path d="M15 5l-7 7 7 7"/></svg>Main Sekampung</a>
     <h1 style={`--huruf:${Math.max(...game.name.split(' ').map(k => k.length))}`}>{game.name}</h1>
     <p class="ket">{game.tagline}</p>
+    <div id="tantang" hidden><canvas width="144" height="144" aria-hidden="true"></canvas><p><strong></strong><span></span></p></div>
     <button type="button" class="tombol utama" id="harian"><strong>Tantangan harian</strong><small>Skormu masuk papan skor</small></button>
     <button type="button" class="tombol kuning" id="mulai"><strong>Mulai</strong><small>Kumpulkan bintang</small></button>
     <h2>Pilih hari</h2>
@@ -51,6 +52,7 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
     <h2 id="judul" tabindex="-1"></h2>
     <div id="bintang" role="img" hidden></div>
     <p id="kata"></p>
+    <div id="duel" hidden><p></p><ol class="papan"></ol></div>
     <div id="sore" class="sore" hidden><span aria-hidden="true"></span><strong></strong></div>
     <ul id="aturan" hidden></ul>
     <form id="kirim" hidden novalidate>
@@ -67,6 +69,7 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
       <button type="button" class="tombol kapur" id="kembali">Menu</button>
     </div>
     <p id="lain" hidden><span>Coba juga</span> <a></a></p>
+    <p id="dukung" hidden>Suka game ini? <a href="https://github.com/auliayayak/mainsekampung" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 1.800l3 6.600 7.200.800-5.400 4.900 1.500 7.100L12 17.600 5.700 21.200l1.500-7.100L1.800 9.200 9 8.400z" fill="currentColor"/></svg>Beri bintang di GitHub</a></p>
   </section>
 
   <section id="berbagi" role="dialog" aria-labelledby="berbagi-judul" hidden>

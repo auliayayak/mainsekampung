@@ -51,5 +51,15 @@ const beruntun = (lama, hari = tanggal()) => lama?.hari >= hari ? lama : { hari,
 const kemarin = hari => new Date(Date.parse(hari) - SEHARI).toISOString().slice(0, 10);
 /** Tujuh matahari kecil: yang menyala mengikuti hitungan, dan mulai lagi tiap minggu. */
 const matahari = jumlah => Array.from({ length: 7 }, (_, i) => `<i${i <= (jumlah - 1) % 7 ? ' class="ya"' : ''}></i>`).join('');
-root.Alat = { STEP, random, clamp, HARI, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari };
+
+/* ---------- tautan tantangan ---------- */
+/** Ekor alamat yang membawa skor penantang: ?harian&dari=Budi&skor=2300&hari=2027-01-01. Tanpa nama kalau pemain belum menulisnya. */
+const tautan = ({ nama = '', skor, hari }) => `?harian${nama ? `&dari=${encodeURIComponent(nama)}` : ''}&skor=${skor}&hari=${hari}`;
+/** Membaca ekor alamat tadi. Siapa pun bisa mengetik isinya, jadi yang tidak wajar diabaikan: hasilnya null, atau nama kosong. Aturan nama sama dengan src/server/nama.js. */
+function penantang(cari, hariIni = tanggal()) {
+  const q = new URLSearchParams(cari), skor = q.get('skor') ?? '', hari = q.get('hari') ?? '', nama = (q.get('dari') ?? '').trim();
+  if (!/^\d{1,7}$/.test(skor) || +skor < 1 || !/^\d{4}-\d\d-\d\d$/.test(hari) || Number.isNaN(Date.parse(hari)) || hari > hariIni) return null;
+  return { nama: /^[\p{L}\p{N}][\p{L}\p{N} ._'-]{1,13}$/u.test(nama) ? nama : '', skor: +skor, hari };
+}
+root.Alat = { STEP, random, clamp, HARI, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang };
 })(globalThis);

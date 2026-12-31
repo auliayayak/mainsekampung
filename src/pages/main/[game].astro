@@ -39,8 +39,8 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
     <a class="pulang" href="/#game"><svg {...ikon}><path d="M15 5l-7 7 7 7"/></svg>Main Sekampung</a>
     <h1 style={`--huruf:${Math.max(...game.name.split(' ').map(k => k.length))}`}>{game.name}</h1>
     <p class="ket">{game.tagline}</p>
-    <button type="button" class="tombol utama" id="mulai">Mulai</button>
-    <button type="button" class="tombol kuning" id="harian">Tantangan harian</button>
+    <button type="button" class="tombol utama" id="harian"><strong>Tantangan harian</strong><small>Skormu masuk papan skor</small></button>
+    <button type="button" class="tombol kuning" id="mulai"><strong>Mulai</strong><small>Kumpulkan bintang</small></button>
     <h2>Pilih hari</h2>
     <ol id="pilih"></ol>
     <p id="syarat"></p>
@@ -54,11 +54,12 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
     <div id="sore" class="sore" hidden><span aria-hidden="true"></span><strong></strong></div>
     <ul id="aturan" hidden></ul>
     <form id="kirim" hidden novalidate>
-      <label for="nama">Nama di papan skor</label>
+      <label for="nama">Tulis nama supaya skormu masuk papan</label>
       <div><input id="nama" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" aria-describedby="salah"><button class="tombol">Kirim</button></div>
       <p id="salah" role="alert"></p>
     </form>
-    <div id="hasil" hidden><p id="peringkat"></p><ol class="papan"></ol></div>
+    <div id="hasil" hidden><p id="peringkat"></p><ol class="papan"></ol><a href="/#papan">Lihat juara semua game</a></div>
+    <div id="masuk" hidden><p></p><button type="button" class="tombol kuning">Ikut tantangan harian</button></div>
     <div class="aksi">
       <button type="button" class="tombol" id="lanjut"></button>
       <button type="button" class="tombol kuning" id="kedua" hidden></button>

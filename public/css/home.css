@@ -32,15 +32,30 @@
 .rak p{margin:8px 24px 6px;font-size:19px;line-height:1.35;font-weight:600}
 .info{display:block;margin:auto 24px 0;padding:6px 0 18px;font-size:17px;line-height:1.4;color:var(--kabut-redup)}.info span{display:block}.info .jenis::first-letter{text-transform:uppercase}.info .rekor{color:var(--kunyit)}
 .skor{background:linear-gradient(var(--malam),var(--malam-tua));color:#eef0ff;padding:clamp(70px,8vw,120px) 0 clamp(64px,7vw,100px)}
-.skor .dua{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(30px,6vw,96px);align-items:start}
+.skor .dua{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(30px,5vw,80px);align-items:center}
 .skor h2{color:#fff}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.skor .kiri p{margin:18px 0 28px;max-width:27em;color:var(--kabut-redup)}
-.pilih-game{display:flex;flex-wrap:wrap;gap:10px}.pilih-game button{border:0;border-radius:12px;background:var(--nila);color:var(--kabut);padding:11px 18px;font-weight:700}.pilih-game button:hover{background:var(--nila-terang)}.pilih-game button[aria-pressed=true]{background:var(--jambu-gelap);color:#fff}
-.skor [data-isi]>.tombol{margin-top:22px}
-.tab{display:flex;gap:8px;margin-bottom:12px}
-.tab button{border:0;border-radius:12px;background:var(--nila);color:var(--kabut);padding:11px 18px;font-weight:700}.tab button:hover{background:var(--nila-terang)}
-.tab button[aria-selected=true]{background:var(--kunyit);color:var(--malam)}
-.skor .papan{font-size:21px}.kosong{padding:26px 0;color:var(--kabut-redup);font-size:20px}
+#ikut{text-align:center}.skor .dua p{margin-top:18px;max-width:27em;color:var(--kabut-redup)}.skor #kabar{margin-bottom:26px;font-size:21px;line-height:1.4;font-weight:700;color:var(--kunyit)}
+/* podium: panggung malam tujuh belasan, tiga warga di atas balok */
+.panggung{position:relative;height:clamp(390px,33vw,440px);border-radius:28px;overflow:hidden;background:#7a3f9a;color:#fff}.panggung>canvas{position:absolute;inset:0;width:100%;height:100%}
+.panggung h3{position:absolute;top:18px;left:24px;right:24px;text-align:center;font-size:clamp(24px,2.5vw,32px);-webkit-text-stroke:.2em var(--malam);paint-order:stroke fill}.panggung h3 span{display:block;margin-top:4px;font:700 17px/1.3 var(--isi)}
+.podium{position:absolute;inset:auto 0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:end;width:min(470px,100% - 20px);margin:auto}
+.podium li{order:3;min-width:0;display:flex;flex-direction:column;align-items:center}.podium li:first-child{order:2}.podium li:nth-child(2){order:1}
+.podium canvas{width:86px;height:145px;margin-bottom:-6px}.podium .lowong canvas{opacity:.8}
+.podium div{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;height:94px;padding:8px 6px;border-radius:14px 14px 0 0;background:#ff9d5c;color:var(--malam);line-height:1.15;text-align:center}.podium li:first-child div{height:138px;background:var(--kunyit)}.podium li:nth-child(2) div{height:112px;background:var(--kabut)}
+.podium b{font:400 26px/1 var(--judul)}.podium li:first-child b{font-size:38px}.podium span{max-width:100%;font-weight:700;overflow-wrap:anywhere}.podium strong{font-weight:900;font-variant-numeric:tabular-nums}.podium .aku div{outline:4px solid #fff;outline-offset:-4px}
+.podium.naik canvas{animation:naik .7s var(--luncur) backwards}.podium.naik li:nth-child(2) canvas{animation-delay:.14s}.podium.naik li:first-child canvas{animation-delay:.28s}@keyframes naik{from{transform:translateY(70%);clip-path:inset(0 0 70%)}to{transform:none;clip-path:inset(0)}}
+/* satu baris tiap game yang sudah punya juara */
+.juara{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:14px;align-items:start;margin-top:clamp(30px,4vw,48px)}
+.juara li[data-juara]{display:grid;grid-template-columns:1fr auto;align-items:center;border-radius:20px;background:var(--nila)}
+.juara button{display:grid;grid-template-columns:104px 1fr auto 24px;align-items:center;gap:6px 14px;min-width:0;min-height:88px;padding:10px 12px 10px 10px;border:0;border-radius:20px;background:none;text-align:left}.juara button:hover{background:var(--nila-terang)}
+.juara img{width:104px;height:68px;object-fit:cover;border-radius:12px}.teks{min-width:0;line-height:1.3}.teks span{display:block;color:var(--kabut);overflow-wrap:anywhere}.teks .game{font-size:21px;font-weight:800;color:#fff}.teks .aku{font-size:17px;color:var(--kunyit)}
+.juara button strong{font-size:25px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--kunyit)}.juara button svg{transition:transform .25s var(--luncur)}.juara [aria-expanded=true] svg{transform:rotate(180deg)}
+.juara .tombol{min-height:48px;margin-right:14px;padding:8px 20px}.juara .tombol:active{margin-bottom:0}
+.rinci{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px 28px;padding:10px 20px 18px}.rinci h4{margin:0 0 4px;font-size:18px;font-weight:800;color:#fff}.rinci p{color:var(--kabut)}.rinci .papan li{gap:8px;grid-template-columns:1.8em 1fr auto;padding:6px 2px}
+/* game yang belum punya juara */
+#rebutan{margin-top:clamp(30px,4vw,48px)}#rebutan h3{font-size:clamp(22px,2.2vw,28px);color:#fff}
+.rebut{display:flex;flex-wrap:wrap;gap:14px 12px;margin-top:18px}.rebut li{width:calc((100% - 96px)/9)}
+.rebut a{display:block;color:var(--kabut);font-weight:700;line-height:1.2;text-align:center;text-decoration:none}.rebut img{display:block;width:100%;height:auto;aspect-ratio:1.25;object-fit:cover;margin-bottom:8px;border-radius:14px;border-bottom:5px solid var(--nila-terang);transition:transform .2s var(--luncur)}.rebut a:hover{color:var(--kunyit)}.rebut a:hover img{transform:translateY(-3px)}
 /* ajakan bintang: warga berdiri di tepi bawah bidang, jadi kanvasnya menempel ke dasar */
 .dukung{background:var(--daun);color:#fff;overflow:hidden}.dukung .isi{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,80px);align-items:end}
 .dukung .isi>div{padding:clamp(56px,6vw,88px) 0}.dukung h2{font-size:clamp(30px,3.7vw,50px)}.dukung p{max-width:29em;margin:18px 0 26px;font-size:20px;color:#e2f3ec}.dukung .tombol svg{flex:none}
@@ -53,7 +68,7 @@
   .ajak{margin-top:22px}.ajak p{margin:14px 0 18px;max-width:19em}
   .rak{gap:14px}.rak li,.rak li:nth-child(11n+7),.rak li:nth-child(11n+8){grid-column:span 6}.rak li:nth-child(11n+1){grid-column:1/-1;grid-row:auto}.rak img,.rak li:nth-child(n) img{flex:none;height:auto;min-height:0;aspect-ratio:16/11}
   .rak a{border-radius:20px;border-bottom-width:7px}.rak h3{font-size:clamp(17px,4.9vw,32px);margin-inline:12px}.rak p{margin-inline:13px;font-size:17px;line-height:1.3}.info{margin-inline:13px;font-size:16px;padding-bottom:13px}
-  .skor .dua,.dukung .isi{grid-template-columns:1fr}.dukung .isi{gap:0}.dukung .isi>div{padding-bottom:26px}#warga{max-width:340px;justify-self:center}
+  .rebut li{width:calc((100% - 48px)/5)}.skor .dua,.dukung .isi{grid-template-columns:1fr}.dukung .isi{gap:0}.dukung .isi>div{padding-bottom:26px}#warga{max-width:340px;justify-self:center}
 }
 /* HP: dua kartu sebaris terlalu sempit untuk kalimat; gambarnya yang bicara, kalimatnya ada di halaman game */
 @media (min-width:360px) and (max-width:600px){.rak li:not(:nth-child(11n+1)) img{aspect-ratio:1}.rak li:not(:nth-child(11n+1)) p{display:none}.rak li:not(:nth-child(11n+1)) .info{padding-top:8px}}
@@ -63,3 +78,9 @@
 /* nama portal dua baris di HP */
 @media (max-width:480px){.merek{font-size:20px;width:min-content}.ke-papan{padding:9px 13px}}
 @media (max-width:360px){.atas{gap:8px}.merek{gap:7px;font-size:16px}.merek img{width:38px;height:38px}.ke-papan{padding:9px 10px;font-size:16px}}
+@media (max-width:600px){
+  .rebut li{width:calc((100% - 24px)/3)}.panggung{margin-inline:-8px}
+  .juara button{grid-template-columns:64px auto 1fr;gap:2px 10px;padding:10px 6px 10px 10px}.juara img{width:64px;height:72px;grid-row:1/3}.teks{grid-column:2/4}.juara button strong{font-size:22px;line-height:1.1}.juara button svg{width:22px;height:22px}
+  .juara .tombol{margin-right:12px;padding:8px 16px;font-size:18px}.podium div{font-size:16px;padding-inline:3px}
+}
+@media (max-width:359px){.juara button{grid-template-columns:auto 1fr;padding-left:16px}.juara img{display:none}.teks{grid-column:1/3}}

@@ -119,10 +119,12 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 ## Papan skor
 
 - Tantangan harian memakai bibit acak yang sama untuk semua orang dan berganti tengah malam WIB.
-- Tiap hari satu game menjadi "Game hari ini" (`gameHariIni` di `public/inti/alat.js`): kartu besar, tombol utama, dan papan yang terbuka di halaman depan, supaya pemain berkumpul di satu papan. Giliran ditentukan dari tanggal, tanpa server.
+- Tiap hari satu game menjadi "Game hari ini" (`gameHariIni` di `public/inti/alat.js`): kartu besar, tombol utama, dan podium di halaman depan, supaya pemain berkumpul di satu papan. Giliran ditentukan dari tanggal, tanpa server.
 - Saat permainan dimulai, server memberi tiket bertanda tangan yang memuat jam mulai. Tiap tiket hanya bisa dikirim satu kali, dan skor yang mustahil untuk lama mainnya ditolak.
 - Permainan berjalan di browser, jadi orang yang niat tetap bisa memalsukan skor yang masuk akal. Untuk lomba berhadiah, ini belum cukup.
 - Browser tidak pernah bicara langsung dengan Firestore. `firestore.rules` menutup semuanya, dan hanya server yang memegang kuncinya.
+- Hanya tantangan harian yang masuk papan skor. Poin tujuh hari biasa dipakai untuk bintang.
+- "Juara kampung" di halaman depan menampilkan podium game hari ini, satu baris untuk tiap game yang sudah punya skor, dan ajakan untuk yang belum. Skor yang dikirim hari ini juga diingat di browser pemain (`<game>:papan`), supaya langsung tampil walau papan dari server terlambat.
 - Halaman depan membaca semua papan sekaligus, satu dokumen tiap game, dan jawabannya disimpan CDN Vercel selama satu menit. Alamat dengan tambahan seperti `?x=1` diarahkan balik, dan tiap mesin server membaca Firestore paling sering 30 detik sekali, supaya jatah baca gratis tidak bisa dihabiskan dengan melewati cache. Karena itu, skor baru bisa terlambat muncul di sana beberapa menit.
 - Batas permintaan ada di `src/server/api.js`: 240 per menit untuk tiap alamat internet, dihitung terpisah untuk mulai, kirim skor, dan melihat papan. Hitungannya per mesin server, jadi ini penahan kasar.
 - Hapus nama yang tidak pantas: `npm run skor:hapus -- "Nama"`, dengan kunci Firebase di `.env`.

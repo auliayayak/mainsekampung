@@ -35,12 +35,14 @@ function Main(spec) {
     set('sun', h.sun == null ? '' : h.sun.toFixed(3) + (h.hurry ? '!' : ''), v => { show('.hari', !!v); if (v) { $('#matahari').style.left = clamp(h.sun, 0, 1) * 100 + '%'; $('.hari').classList.toggle('sempit', !!h.hurry); } });
     set('score', ribu(sim.score), v => { $('#poin').value = v; });
   }
+  /** Skor tantangan hari ini yang sudah dikirim ke papan dari browser ini, atau null. */
+  const terkirim = () => { const p = store.get('papan', null); return p?.hari === root.Alat.tanggal() ? p : null; };
   /** Hari yang sudah dimenangkan, dan hari berikutnya yang terbuka. Hari yang dilewati dihitung terbuka, tapi tanpa bintang. */
   function bukaan() { const won = store.get('bintang', {}), skip = store.get('lewati', []), n = NAMES.findIndex((_, i) => !won[i] && !skip.includes(i)); return { won, next: n < 0 ? 6 : n }; }
   function menu() {
     mode = 'menu'; paused = false; hitung = 0; lalu = null; view.menu = true; view.bawah = 0; size(); for (const id of ['#panel', '#berbagi', '#hud', '#jeda', '#ajar', '#kenalan', '#hitung']) show(id, false); show('#menu', true); show('#tanya', true);
     const { won, next } = bukaan(); show('#syarat', next < 6); $('#syarat').textContent = `Menang hari ${next + 1} untuk membuka hari ${next + 2}.`;
-    $('#mulai').textContent = `Mulai hari ${next + 1}`; $('#mulai').onclick = () => begin(next);
+    $('#mulai strong').textContent = `Mulai hari ${next + 1}`; const papanku = terkirim(); $('#harian small').textContent = papanku ? `Skormu di papan: ${ribu(papanku.skor)}` : 'Skormu masuk papan skor'; $('#mulai').onclick = () => begin(next);
     $('#pilih').replaceChildren(...NAMES.map((name, i) => {
       const li = document.createElement('li'), b = document.createElement('button'), n = won[i] || 0; b.type = 'button'; b.disabled = i > next;
       b.innerHTML = `<small>Hari ${i + 1}</small>${name}<span class="b">${i > next ? GEMBOK : stars(n)}</span>`; b.setAttribute('aria-label', i <= next ? `${hari(i)}, ${DAYS[i].title}, ${n} dari 3 bintang` : `${hari(i)}, terkunci`); b.onclick = () => begin(i); li.append(b); return li;
@@ -63,9 +65,9 @@ function Main(spec) {
   }
   async function daily() {
     if (loading) return; if (!store.get('latihan', false)) return begin(0, { setelah: daily }); // belum pernah main: latihan dulu
-    loading = true; lalu = null; const b = $('#harian'), text = b.textContent; b.disabled = true; b.textContent = 'Menyiapkan…'; sound.start();
+    loading = true; lalu = null; const b = $('#harian'), kata = $('#harian strong'), text = kata.textContent; b.disabled = true; kata.textContent = 'Menyiapkan…'; sound.start();
     try { run = await call('/mulai', {}); gagal = ''; } catch (e) { run = null; gagal = e.status === 429 ? 'terlalu banyak yang mulai dari jaringan ini. Coba lagi semenit lagi' : e.status ? 'server sedang bermasalah' : 'server tidak tersambung'; }
-    b.disabled = false; b.textContent = text; loading = false; const d = new Date();
+    b.disabled = false; kata.textContent = text; loading = false; const d = new Date();
     start({ daily: true, seed: run ? run.seed : d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate() }); if (run) catat(); intro(run ? { title: 'Tantangan harian', text: spec.dailyText } : { title: 'Main tanpa papan skor', text: `Skor ini tidak bisa masuk papan: ${gagal}.`, lama: 6 });
   }
   async function call(path, body) {
@@ -86,9 +88,10 @@ function Main(spec) {
   function siap() { const act = lalu; lalu = null; ended = paused = true; for (const id of ['#jeda', '#ajar', '#kenalan']) show(id, false); panel('Latihan selesai', `Sekarang tantangan harian. ${spec.dailyText}`, { go: 'Mulai tantangan', act }); }
   function intro({ title, text, draw, lama = 3.2 }) { if (step >= 0) return; const k = $('#kenalan'), c = k.querySelector('canvas'); k.querySelector('strong').textContent = title; k.querySelector('span').textContent = text; c.hidden = !draw; if (draw) draw(c); k.style.top = $('#hud').getBoundingClientRect().bottom - el.getBoundingClientRect().top + 16 + 'px'; k.hidden = true; void k.offsetWidth; k.hidden = false; introT = lama; }
 
-  function panel(title, text, { n = null, go, act, share = false, form = false, aturan = false, kedua = null, lain = false, tutup = 'Menu' }) {
+  function panel(title, text, { n = null, go, act, share = false, form = false, aturan = false, kedua = null, lain = false, masuk = '', tutup = 'Menu' }) {
     show('#panel', true); $('#judul').textContent = title; $('#kata').textContent = text; show('#kata', !!text); $('#kembali').textContent = tutup;
     show('#sore', sore > 1); if (sore > 1) { $('#sore span').innerHTML = root.Alat.matahari(sore); $('#sore strong').textContent = `${sore} sore berturut-turut`; } sore = 0;
+    show('#masuk', !!masuk); $('#masuk p').textContent = masuk;
     show('#aturan', aturan); if (aturan) $('#aturan').replaceChildren(...spec.cara.map(t => Object.assign(document.createElement('li'), { textContent: t })));
     show('#kedua', !!kedua); if (kedua) { $('#kedua').textContent = kedua.text; $('#kedua').onclick = kedua.act; }
     const pusat = lain && LAIN.find(g => g.slug === HARI_INI && box(g.slug + ':').get('terakhir', '') !== root.Alat.tanggal()), saran = pusat || (lain && (LAIN.find(g => !box(g.slug + ':').get('bintang', null)) || LAIN[0])); show('#lain', !!saran); // game hari ini didahulukan selama belum dimainkan
@@ -108,7 +111,7 @@ function Main(spec) {
     if (sim.state === 'win') {
       const n = sim.stars(), won = store.get('bintang', {}); won[day] = Math.max(won[day] || 0, n); store.set('bintang', won); store.set('kalah', { ...store.get('kalah', {}), [day]: 0 }); const lastDay = day === 6;
       const semua = store.get('rekor', {}), best = semua[day] || 0; if (sim.score > best) store.set('rekor', { ...semua, [day]: sim.score });
-      return panel(words[0], facts + rekor(best) + (n < 3 ? ` Bintang ${n === 1 ? 'kedua' : 'ketiga'}: ${spec.bintang(sim)[n - 1]}.` : ''), { n, go: lastDay ? 'Tantangan harian' : `Lanjut ke hari\u00a0${day + 2}`, act: () => lastDay ? daily() : begin(day + 1), share: true, lain: true });
+      return panel(words[0], facts + rekor(best) + (n < 3 ? ` Bintang ${n === 1 ? 'kedua' : 'ketiga'}: ${spec.bintang(sim)[n - 1]}.` : ''), { n, go: lastDay ? 'Tantangan harian' : `Lanjut ke hari\u00a0${day + 2}`, act: () => lastDay ? daily() : begin(day + 1), share: true, lain: true, masuk: lastDay || terkirim() ? '' : 'Poin ini untuk bintang. Namamu masuk papan skor lewat tantangan harian.' });
     }
     const kalah = store.get('kalah', {}), d = day; kalah[d] = (kalah[d] || 0) + 1; store.set('kalah', kalah);
     const lewat = kalah[d] >= 3 && d < 6 && bukaan().next === d ? { text: `Lewati ke hari\u00a0${d + 2}`, act: () => { store.set('lewati', [...store.get('lewati', []), d]); begin(d + 1); } } : null; // tiga kali kalah: jangan sampai mentok
@@ -135,7 +138,7 @@ function Main(spec) {
   $('#kirim').addEventListener('submit', async e => {
     e.preventDefault(); const b = $('#kirim button'), input = $('#nama'), name = input.value.trim(); if (b.disabled) return; b.disabled = true; b.textContent = 'Mengirim…'; $('#salah').textContent = ''; input.removeAttribute('aria-invalid');
     try {
-      const r = await call('/skor', { run: run.run, player: code(), name, score: sim.score, hits: sim.hits, bonus: sim.bonus }); who.set('nama', name); $('#lanjut').classList.remove('kapur'); show('#kirim', false); show('#hasil', true);
+      const r = await call('/skor', { run: run.run, player: code(), name, score: sim.score, hits: sim.hits, bonus: sim.bonus }); who.set('nama', name); const lama = store.get('papan', null), samaHari = lama?.hari === run.period; store.set('papan', { hari: run.period, nama: name, skor: r.best, dulu: samaHari ? lama.skor : 0, terbaik: Math.max(lama?.terbaik || 0, r.best) }); $('#lanjut').classList.remove('kapur'); show('#kirim', false); show('#hasil', true);
       $('#peringkat').textContent = `Peringkat ${r.rank} dari ${r.total} hari ini` + (r.best > sim.score ? `, dengan skor terbaikmu ${ribu(r.best)}` : ''); siapkanKartu({ pemain: name, peringkat: r.best > sim.score ? '' : `Peringkat ${r.rank} dari ${r.total} hari ini` });
       $('#hasil .papan').replaceChildren(...r.board.map(o => { const li = document.createElement('li'), p = [['b', o.rank], ['span', o.name], ['strong', ribu(o.score)]].map(([t, v]) => Object.assign(document.createElement(t), { textContent: v })); li.append(...p); if (o.me) li.className = 'aku'; return li; }));
     } catch (err) { $('#salah').textContent = err.message; if (err.status === 422) input.setAttribute('aria-invalid', 'true'); input.focus(); } finally { b.disabled = false; b.textContent = 'Kirim'; }
@@ -179,7 +182,7 @@ function Main(spec) {
   addEventListener('keyup', e => { if (mode === 'play' && !e.target.closest?.('input')) sim.key?.(e.code, false); });
   addEventListener('blur', () => pause(true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); sound.hush(document.hidden); });
-  $('#jeda').onclick = () => pause(true); $('#harian').onclick = daily; $('#lewati').onclick = () => endTeach(true); $('#mendatar').onclick = () => { izin = true; putar(); };
+  $('#jeda').onclick = () => pause(true); $('#harian').onclick = $('#masuk button').onclick = daily; $('#lewati').onclick = () => endTeach(true); $('#mendatar').onclick = () => { izin = true; putar(); };
   $('#tanya').onclick = () => panel('Cara main', '', { aturan: true, go: 'Coba latihan', act: () => begin(0, { latih: true }), tutup: 'Tutup' });
   function tutup() { if (mode === 'menu') { show('#panel', false); $('#tanya').focus(); } else { menu(); $('#menu .utama').focus({ preventScroll: true }); } }
   $('#kembali').onclick = tutup;
@@ -200,7 +203,6 @@ function Main(spec) {
     if (mode === 'play') { hud(); if (introT > 0 && (introT -= dt) <= 0) show('#kenalan', false); if (!ended && sim.state !== 'play' && sim.end > (spec.wait || 1.1)) finish(); }
   }
   if (spec.barName) { $('#tegang').setAttribute('aria-label', spec.barName[0]); $('#tegang span').textContent = spec.barName[1]; }
-  if (new URLSearchParams(location.search).has('harian')) { $('#mulai').before($('#harian')); $('#harian').className = 'tombol utama'; $('#mulai').className = 'tombol kuning'; } // dari tautan teman: tantangan harian jadi tombol utama
   new ResizeObserver(size).observe(el); rebah.addEventListener('change', putar); size(); menu();
   document.fonts.load('40px Chango').finally(() => requestAnimationFrame(frame));
   root.__game = { get g() { return sim; }, begin, daily, menu, view, spec };

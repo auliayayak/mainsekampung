@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "mainsore/mainsore",
     "type": "project",
-    "description": "Portal game browser Main Sore",
+    "description": "Portal game browser Main Sekampung",
     "license": "proprietary",
     "require": {
         "php": "^8.3",

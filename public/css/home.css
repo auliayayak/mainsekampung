@@ -5,7 +5,7 @@
 .atas a{pointer-events:auto}
 .merek{display:flex;align-items:center;gap:10px;font:400 25px/1 var(--judul);color:#fff;text-decoration:none;-webkit-text-stroke:6px var(--malam);paint-order:stroke fill}
 .merek svg{width:46px;height:46px;flex:none}
-.ke-papan{color:var(--malam);background:var(--kapur);border-radius:12px;padding:10px 18px;font-weight:700;text-decoration:none}.ke-papan:hover{background:var(--kunyit)}
+.ke-papan{color:var(--malam);background:var(--kapur);border-radius:12px;padding:10px 18px;font-weight:700;white-space:nowrap;text-decoration:none}.ke-papan:hover{background:var(--kunyit)}
 .ajak{position:relative;z-index:1;width:min(1240px,100% - 40px);margin:clamp(20px,6vh,70px) auto 0;pointer-events:none;color:#fff}
 .ajak h1{max-width:9.5em;font-size:clamp(40px,5.9vw,86px);line-height:1;-webkit-text-stroke:.17em var(--malam);paint-order:stroke fill}
 .ajak p{max-width:25em;margin:20px 0 24px;font-size:clamp(18px,1.6vw,22px);line-height:1.4;font-weight:600;color:var(--malam)}
@@ -47,4 +47,6 @@
 /* HP: dua kartu sebaris terlalu sempit untuk kalimat; gambarnya yang bicara, kalimatnya ada di halaman game */
 @media (min-width:360px) and (max-width:600px){.rak li:not(:nth-child(11n+1)) img{aspect-ratio:1}.rak li:not(:nth-child(11n+1)) p{display:none}.rak li:not(:nth-child(11n+1)) .info{padding-top:8px}}
 @media (max-width:359px){.rak li,.rak li:nth-child(n){grid-column:1/-1}.rak h3{font-size:28px}}
-@media (max-width:420px){.merek{font-size:21px}.ke-papan{padding:9px 13px}}
+/* nama portal dua baris di HP */
+@media (max-width:480px){.merek{font-size:20px;width:min-content}.ke-papan{padding:9px 13px}}
+@media (max-width:360px){.atas{gap:8px}.merek{gap:7px;font-size:16px}.merek img{width:38px;height:38px}.ke-papan{padding:9px 10px;font-size:16px}}

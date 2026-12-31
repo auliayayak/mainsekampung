@@ -1,6 +1,6 @@
 @extends('layouts.page')
-@section('title', 'Halaman tidak ada: Main Sore')
-@section('description', 'Alamat ini tidak ada di Main Sore. Semua gamenya ada di halaman depan.')
+@section('title', 'Halaman tidak ada: Main Sekampung')
+@section('description', 'Alamat ini tidak ada di Main Sekampung. Semua gamenya ada di halaman depan.')
 @section('class', 'nyasar')
 @section('body')
 <main>

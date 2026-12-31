@@ -1,6 +1,6 @@
 @extends('layouts.page')
 @php $v = fn (string $file) => asset($file).'?v='.filemtime(public_path($file)); @endphp
-@section('title', 'Main Sore: game kampung, langsung main di browser')
+@section('title', 'Main Sekampung: game kampung, langsung main di browser')
 @section('description', 'Layangan, petak umpet, ronda malam, panjat pinang, congklak, dan lainnya. '.count(config('games')).' game kampung gratis, tanpa akun, langsung di browser HP atau laptop.')
 @section('head')
 <link rel="stylesheet" href="{{ $v('css/home.css') }}">
@@ -9,7 +9,7 @@
 <section class="langit" id="langit">
   <canvas aria-label="Langit sore. Tahan untuk menerbangkan layangan."></canvas>
   <header class="atas">
-    <a class="merek" href="{{ route('home') }}"><img src="{{ asset('img/ikon.svg') }}" alt="" width="46" height="46">Main Sore</a>
+    <a class="merek" href="{{ route('home') }}"><img src="{{ asset('img/ikon.svg') }}" alt="" width="46" height="46">Main Sekampung</a>
     <a class="ke-papan" href="#papan">Papan skor</a>
   </header>
   <div class="ajak">
@@ -76,7 +76,7 @@
         @endforeach
       </div>
     </div>
-    <footer class="kaki"><p>Main Sore gratis, tanpa akun dan tanpa iklan. Di papan skor kami menyimpan nama panggilan dan skor yang kamu kirim, ditambah kode acak browser-mu dalam bentuk tersamar supaya namamu tidak muncul dua kali. Jam mulai tiap tantangan juga dicatat untuk memeriksa skor, lalu dihapus setelah dua hari. Bintang dan kemajuanmu hanya ada di browser ini.</p></footer>
+    <footer class="kaki"><p>Main Sekampung gratis, tanpa akun dan tanpa iklan. Di papan skor kami menyimpan nama panggilan dan skor yang kamu kirim, ditambah kode acak browser-mu dalam bentuk tersamar supaya namamu tidak muncul dua kali. Jam mulai tiap tantangan juga dicatat untuk memeriksa skor, lalu dihapus setelah dua hari. Bintang dan kemajuanmu hanya ada di browser ini.</p></footer>
   </div>
 </section>
 </main>

@@ -1,6 +1,6 @@
 <?php
 
-// Semua game di Main Sore, urut seperti di halaman depan. Kunci = alamat game: /main/<kunci>.
+// Semua game di Main Sekampung, urut seperti di halaman depan. Kunci = alamat game: /main/<kunci>.
 // Berkasnya ada di public/<kunci>/ (sim.js, scene.js, game.js), sampulnya di public/img/<kunci>.jpg.
 //
 // 'limits' dipakai server untuk menolak skor yang mustahil. Samakan dengan aturan di sim.js; `npm test` memeriksanya.

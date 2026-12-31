@@ -1,4 +1,4 @@
-# Main Sore
+# Main Sekampung
 
 Portal game browser berbahasa Indonesia, dengan sebelas game bertema kampung:
 

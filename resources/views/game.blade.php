@@ -6,7 +6,7 @@ $i = $lain->search(fn ($g) => $g['slug'] === $slug);
 $lain = $lain->slice($i + 1)->concat($lain->take($i))->values();
 $icon = fn (string $path) => new \Illuminate\Support\HtmlString('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$path.'</svg>');
 @endphp
-@section('title', $game['name'].': '.$game['kind'].' di Main Sore')
+@section('title', $game['name'].': '.$game['kind'].' di Main Sekampung')
 @section('description', $game['description'])
 @section('image', asset("img/$slug.jpg"))
 @section('class', 'main')
@@ -39,7 +39,7 @@ $icon = fn (string $path) => new \Illuminate\Support\HtmlString('<svg viewBox="0
   <div id="hitung" aria-hidden="true" hidden></div>
 
   <section id="menu">
-    <a class="pulang" href="{{ route('home') }}#game">{{ $icon('<path d="M15 5l-7 7 7 7"/>') }}Main Sore</a>
+    <a class="pulang" href="{{ route('home') }}#game">{{ $icon('<path d="M15 5l-7 7 7 7"/>') }}Main Sekampung</a>
     <h1 style="--huruf:{{ max(array_map('strlen', explode(' ', $game['name']))) }}">{{ $game['name'] }}</h1>
     <p class="ket">{{ $game['tagline'] }}</p>
     <button type="button" class="tombol utama" id="mulai">Mulai</button>

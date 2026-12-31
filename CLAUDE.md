@@ -1,4 +1,4 @@
-# Main Sore
+# Main Sekampung
 
 Baca `README.md` untuk susunan proyek dan cara uji.
 

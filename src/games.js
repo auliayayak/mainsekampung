@@ -182,4 +182,10 @@ export default {
         description: 'Jemput teman satu per satu sampai naganya panjang, lalu bawa lewat di bawah gerbang tangan. Jangan menabrak buntut sendiri. Main ular naga gratis di browser.',
         limits: { hit: 200, bonus: 0, max_hits: 150, seconds_per_hit: 0.6 },
     },
+    'makan-kerupuk': {
+        name: 'Makan Kerupuk', kind: 'adu cepat',
+        tagline: 'Gigit dari pinggir, pitanya jangan putus.',
+        description: 'Tahan untuk membuka mulut, bidik kerupuk yang berayun, lalu lepas untuk menggigit. Jangan sampai talinya putus. Lomba makan kerupuk tujuh belasan, gratis di browser.',
+        limits: { hit: 200, bonus: 150, max_hits: 300, max_bonus: 40, seconds_per_hit: 0.4 },
+    },
 };

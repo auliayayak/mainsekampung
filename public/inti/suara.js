@@ -56,6 +56,7 @@ class Sound {
     if (name === 'untung') run([659, 784, 1046, 1318].map(f => f * Math.pow(1.06, Math.min(6, n))), 0.055, 0.2, 'triangle');
     if (name === 'tabrak') { this.click(t, 0.25, 0.7, 350); this.tone(150, t, 0.3, 0.45, 'square', 55); }
     if (name === 'belok') this.click(t, 0.09, 0.12, 1600);
+    if (name === 'kriuk') for (let i = 0; i < 4 + Math.round(n * 5); i++) this.click(t + i * 0.034 + Math.random() * 0.014, 0.03, 0.22 + n * 0.24, 1500 + Math.random() * 2600);
     if (name === 'press') this.tone(520, t, 0.06, 0.1, 'triangle', 700);
   }
 

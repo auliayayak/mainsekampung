@@ -2,7 +2,7 @@
 
 **Main dulu, sebelum magrib.**
 
-Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. 27 game kampung, gratis, langsung di browser HP atau laptop. Bisa main tanpa akun, tanpa iklan, tanpa pasang apa-apa.
+Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. 28 game kampung, gratis, langsung di browser HP atau laptop. Bisa main tanpa akun, tanpa iklan, tanpa pasang apa-apa.
 
 ### [▶ Main sekarang](https://mainsekampung.vercel.app)
 
@@ -10,7 +10,7 @@ Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. 27 ga
 
 Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Main Sekampung.
 
-*Twenty-seven free browser games about growing up in an Indonesian kampung. Fly a kite, run a bakso cart, or play Congklak and Kelereng with a friend on one screen. Play in Indonesian, English, Malay, Javanese, or Sundanese. Each game starts with a short tutorial.*
+*Twenty-eight free browser games about growing up in an Indonesian kampung. Fly a kite, run a bakso cart, or play Congklak and Kelereng with a friend on one screen. Play in Indonesian, English, Malay, Javanese, or Sundanese. Each game starts with a short tutorial.*
 
 ## Coba yang ini dulu
 
@@ -73,6 +73,9 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 <td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/perahu-kertas"><img src="public/img/perahu-kertas.jpg" alt="Perahu Kertas"></a><br><b><a href="https://mainsekampung.vercel.app/main/perahu-kertas">Perahu Kertas</a></b><br>Ketuk airnya, riaknya mendorong perahu.</td>
 <td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/ular-naga"><img src="public/img/ular-naga.jpg" alt="Ular Naga"></a><br><b><a href="https://mainsekampung.vercel.app/main/ular-naga">Ular Naga</a></b><br>Jemput teman, bawa barisannya lewat gerbang.</td>
 </tr>
+<tr>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/makan-kerupuk"><img src="public/img/makan-kerupuk.jpg" alt="Makan Kerupuk"></a><br><b><a href="https://mainsekampung.vercel.app/main/makan-kerupuk">Makan Kerupuk</a></b><br>Gigit dari pinggir, pitanya jangan putus.</td>
+</tr>
 </table>
 
 ## Enak dimainkan di HP
@@ -80,7 +83,7 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 <img src="docs/gambar/hp.webp" alt="Kejar Setoran, Engklek, dan Kembalian di layar HP" width="100%">
 
 - **Latihan singkat** di awal tiap game, jadi tidak perlu membaca aturan.
-- **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang. Kumpulkan sampai 567 bintang di 27 game.
+- **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang. Kumpulkan sampai 588 bintang di 28 game.
 - **Lanjut main** di beranda membuka kembali hari solo terakhir. Setelah menang, pintasan menuju hari berikutnya yang terbuka. Posisi di tengah ronde tidak disimpan.
 - **Ringkasan bintang** muncul setelah bintang pertama. Buka untuk melihat progres semua game di perangkat ini. Tiap game menyarankan hari pertama yang belum dimenangi, termasuk yang pernah dilewati. Kalau tujuh hari sudah selesai, ulangi hari dengan bintang paling sedikit.
 - **Main berdua di satu layar** langsung dari beranda. Pilih **Main lagi** untuk bergantian jadi pemain pertama. Kemenangan dan hasil seri dihitung sampai kalian kembali ke menu, pindah game, atau memuat ulang halaman. Skor tidak dikirim dan progres solo tetap sama.
@@ -155,7 +158,7 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
    - `santai: true` untuk game tanpa waktu (tidak perlu hitungan 3-2-1 setelah jeda), dan `tegak: false` kalau gamenya nyaman di HP mendatar.
 3. Tambahkan kuncinya ke daftar di `tests/js/main.cjs`, `limits-semua.test.cjs`, dan `browser.mjs`, serta adegan sampulnya di `sampul.mjs`.
 4. Jalankan `npm run balance` untuk menyetel kesulitan, `npm run sampul`, lalu semua uji di bawah.
-5. Lihat rak di halaman depan. Pola kartunya (`.rak` di `public/css/home.css`) pas untuk 27 game. Sesuaikan agar baris terakhir tetap penuh.
+5. Lihat rak di halaman depan. Pola kartunya (`.rak` di `public/css/home.css`) pas untuk 28 game. Sesuaikan agar baris terakhir tetap penuh.
 
 ## Bahasa
 

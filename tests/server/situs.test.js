@@ -51,7 +51,7 @@ test('daftar simpanan tanpa internet hanya memuat berkas yang ada', async () => 
     assert.deepEqual(isi.map(([path]) => path), halaman);
     for (const [path, html] of isi) assert.equal(html, await (await ambil(path)).text(), path);
     const kode = await (await ambil('/sw.js')).text(), daftar = JSON.parse(kode.match(/ISI = (\[.*?\]);/)[1]); let berat = 0; assert.ok(daftar.length > 60);
-    for (const a of daftar) { const r = await ambil(a); assert.equal(r.status, 200, a); assert.ok(!r.redirected, a); berat += (await r.arrayBuffer()).byteLength; } assert.ok(berat < 1.25e6, `${Math.round(berat / 1024)} KB`);
+    for (const a of daftar) { const r = await ambil(a); assert.equal(r.status, 200, a); assert.ok(!r.redirected, a); berat += (await r.arrayBuffer()).byteLength; } assert.ok(berat < 1.35e6, `${Math.round(berat / 1024)} KB`);
     const manifes = await (await ambil('/manifest.webmanifest')).json(); for (const i of manifes.icons) assert.equal((await ambil(i.src)).status, 200, i.src);
 });
 

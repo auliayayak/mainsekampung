@@ -158,4 +158,10 @@ export default {
         description: 'Lempar bola, sapu biji emas sebanyak yang diminta, lalu tangkap bolanya setelah satu pantulan. Main bola bekel di teras rumah, gratis di browser.',
         limits: { hit: 100, bonus: 300, max_hits: 200, max_bonus: 33, seconds_per_hit: 0.6 },
     },
+    'adu-gasing': {
+        name: 'Adu Gasing', kind: 'adu dorong',
+        tagline: 'Sentak lawan sampai jatuh dari tampah.',
+        description: 'Ketuk untuk menyentakkan gasingmu, dorong lawan sampai jatuh dari tampah, dan hindari panah merah. Adu gasing di lapangan RT, gratis di browser.',
+        limits: { hit: 200, bonus: 0, max_hits: 120, seconds_per_hit: 0.8 },
+    },
 };

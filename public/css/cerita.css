@@ -3,6 +3,7 @@
 .sampul{position:relative;height:clamp(230px,46vw,480px);overflow:hidden;background:var(--malam)}
 .sampul img{display:block;width:100%;height:100%;object-fit:cover}
 .sampul .bahasa{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));background:var(--kapur);color:var(--malam)}
+.sampul .bahasa svg{color:var(--malam)}
 .sampul .pulang{position:absolute;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));font-size:18px;min-height:46px;padding:8px 18px}
 @media (max-width:600px){
   .sampul{height:auto}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 126" width="400" height="126">
+  <defs>
+    <linearGradient id="sore" x2="0" y2="1">
+      <stop stop-color="#fa7982"/><stop offset=".55" stop-color="#ffb15a"/><stop offset="1" stop-color="#ffe382"/>
+    </linearGradient>
+    <g id="rumah">
+      <path fill="#fff2bf" d="M4 0h46v35H4z"/>
+      <path fill="#ad494d" d="M-3 2 9-13h34L56 2z"/>
+      <path fill="#e65c41" d="M-3 0 9-14h34l7 9H10L6 0z"/>
+      <path fill="#50446d" d="M11 7h9v10h-9zm20 0h11v23H31z"/>
+    </g>
+  </defs>
+  <path fill="url(#sore)" d="M0 0h400v126H0z"/>
+  <circle cx="296" cy="56" r="44" fill="#ffd76a" opacity=".6"/>
+  <circle cx="296" cy="56" r="30" fill="#fff4ae"/>
+  <path fill="#ffddaa" d="M0 49h46c-1-8-11-10-15-8C26 24 4 21 0 32zm224-8h68c-1-6-10-8-14-7-6-15-25-16-33 0-10-3-17 0-21 7zm176 24h-72c4-8 12-11 21-10 5-13 21-16 30-9l21-4z"/>
+  <path fill="#bd6571" d="M0 87q29-26 76-4 45-32 119 9 38-23 87-7 73-29 118-10v51H0z"/>
+  <path fill="#48546b" d="M0 89q40-8 64 12 77-14 123 4 91-25 134-5 37-17 79-14v40H0z"/>
+  <g stroke="#43315a" stroke-linecap="round" fill="none">
+    <path d="M156 30q6-4 10 2 3-7 10-6m10 15q5-4 8 0 1-5 7-5" stroke-width="2.7"/>
+    <path d="M60 125Q129 46 90 32" stroke-width="1.5"/>
+    <path d="M79 51C64 81 42 37 24 88" stroke-width="2.5"/>
+  </g>
+  <g fill="#d91e66" stroke="#292650" stroke-width="2.5" stroke-linejoin="round">
+    <path d="m72 57 1 12-12-7 4 12M40 55l13 9-15 3z"/>
+    <path d="M90 9 62 23l17 30 32-22z"/>
+    <path d="M90 9 62 23l24 4-7 26 32-22-25-4z" fill="#ffd23f"/>
+  </g>
+  <g fill="#273456">
+    <path d="M366 126q-2-36-21-55 25 15 29 55z"/>
+    <path d="M347 74q-18-23-34 3 17-8 29-2-19 0-17 21 9-16 23-17 13-13 31-4-5-19-28-6 8-12 20-12-22-11-27 10-15-26-32-14 24 2 35 21z"/>
+  </g>
+  <use href="#rumah" x="50" y="109"/><use href="#rumah" x="306" y="111"/>
+  <use href="#rumah" x="3" y="96"/><use href="#rumah" x="355" y="101"/>
+  <path fill="#14675c" d="M0 126V99q16-8 24 12 19-12 34 4 9-11 22-5 15-13 28 3 18-9 29 5h137q19-20 38-6 24-13 46 2 24-19 42-5v17z"/>
+</svg>

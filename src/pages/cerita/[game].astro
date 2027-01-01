@@ -15,7 +15,7 @@ const slug = Astro.params.game, game = games[slug];
 ---
 <Page kamus={kamus} title={lang !== 'id' ? t('Cara main {0}', game.name) : `Cara main ${game.name}: aturan, tips, dan ceritanya`} description={lang !== 'id' ? isi.cara.join(' ') : `${isi.cara[0].split('. ')[0]}. Aturan lengkap ${game.name}, tiga tips, dan cerita di balik permainannya.`} image={`img/${slug}.jpg`} kelas="cerita" gaya={['css/cerita.css']} awal={['inti/alat.js']}>
 <header class="sampul">
-  <Bahasa label={t('Bahasa')} />
+  <Bahasa label={t('Pilih bahasa')} tutup={t('Tutup')} />
   <a class="tombol kapur pulang" href={url('/')}>Main Sekampung</a>
   <Sampul slug={slug} sizes="max(100vw, 438px)" malas={false} />
 </header>

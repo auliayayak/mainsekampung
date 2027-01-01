@@ -14,13 +14,61 @@ const until = async (p, code, ms = 15000) => { for (let t = 0; t < ms; t += 150)
 const overflow = `const w=innerWidth,h=innerHeight;return [...document.querySelectorAll('#game button,#game a,#game h1,#game h2,#game p,#game input,#poin,#tegang,#target,.hari')].filter(e=>e.offsetParent&&!e.closest('.papan')).map(e=>[e.id||e.textContent.trim().slice(0,18),e.getBoundingClientRect()]).filter(([,r])=>r.width&&(r.left<-1||r.right>w+1||r.top<-1)).map(([n])=>n)`;
 const game = '/main/ulur-tarik';
 const checks = {
+  async 'bahasa: panel dapat dibuka, ditutup dan dipilih dengan papan tombol'() {
+    const p = await open(base + '/main/congklak?harian#menu', { width: 1280, height: 800 });
+    const key = async (code, value) => {
+      // Chrome memicu klik bawaan Enter melalui keypress saat keyDown membawa teks.
+      for (const type of ['keyDown','keyUp']) await p.send('Input.dispatchKeyEvent',{
+        type, code, key:code, windowsVirtualKeyCode:value, text:code==='Enter' && type==='keyDown' ? '\r' : '',
+      });
+    };
+    await p.run("document.querySelector('#bahasa').focus()");
+    await key('Enter', 13);
+    await until(p,"document.querySelector('#pilih-bahasa').open");
+    assert.deepEqual(await p.run(`const d=document.querySelector('#pilih-bahasa');
+      return [d.querySelectorAll('[data-path]').length,d.querySelectorAll('[aria-current]').length,
+        d.querySelector('[aria-current]')===document.activeElement,document.activeElement.lang]`), [5,1,true,'id']);
+    await key('ArrowUp', 38);
+    assert.equal(await p.run("return document.activeElement.lang"), 'su');
+    await key('Escape', 27);
+    await until(p,"!document.querySelector('#pilih-bahasa').open");
+    assert.equal(await p.run("return document.activeElement.id"), 'bahasa');
+    await key('Enter', 13);
+    await key('ArrowDown', 40);
+    assert.equal(await p.run("return document.activeElement.lang"), 'en');
+    await key('Enter', 13);
+    await until(p,"location.pathname==='/en/main/congklak' && !!window.__game");
+    assert.deepEqual(await p.run("return [location.search,location.hash,localStorage.getItem('mainsekampung:bahasa')]"),['?harian','#menu','en']);
+    return p;
+  },
+  async 'bahasa: sentuhan, panel mendatar dan tombol kembali ke cerita'() {
+    const p = await open(base + '/cerita/congklak?harian', { width: 568, height: 320, mobile: true });
+    const tap = async selector => {
+      const point = selector ? await p.run(`const r=document.querySelector('${selector}').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]`) : [10,50];
+      await sentuh(p,'touchStart',point); await sentuh(p,'touchEnd');
+      await sleep(300);
+    };
+    await tap('#bahasa');
+    assert.ok(await p.run(`const d=document.querySelector('#pilih-bahasa');return d.open &&
+      d.scrollWidth===d.clientWidth && [...d.querySelectorAll('button')].every(b=>b.offsetHeight>=44)`));
+    await tap(null);
+    assert.ok(await p.run("return !document.querySelector('#pilih-bahasa').open"));
+    await tap('#bahasa');
+    await tap('.tutup-bahasa');
+    assert.ok(await p.run("return !document.querySelector('#pilih-bahasa').open"));
+    await tap('#bahasa');
+    await tap('#pilih-bahasa [lang=ms]');
+    await until(p,"location.pathname==='/ms/cerita/congklak' && !!document.querySelector('article a')");
+    assert.equal(await p.run("return document.querySelector('article a').search"), '?harian');
+    return p;
+  },
   async 'bahasa: undangan, progres dan navigasi bertahan saat bahasa diganti'() {
     const q = '?harian&dari=Ani&skor=300&hari=2025-01-01';
     const p = await open(base + '/main/kelereng' + q, { width: 320, height: 568, mobile: true });
     await p.run("localStorage.setItem('kelereng:bintang', JSON.stringify({0:3}))");
     for (const [lang, nama] of [['ms','Guli'], ['jv','Nèker'], ['su','Kaléci'], ['en','Kelereng'], ['id','Kelereng']]) {
       const prefix = lang === 'id' ? '' : '/' + lang;
-      await p.run(`const b=document.querySelector('#bahasa');b.value='${lang}';b.dispatchEvent(new Event('change'))`);
+      await p.run(`document.querySelector('#bahasa').click();document.querySelector('#pilih-bahasa [lang=${lang}]').click()`);
       await until(p, `document.documentElement?.lang==='${lang}'&&!!window.__game`);
       assert.deepEqual(await p.run(`return [location.pathname,location.search,document.querySelector('h1').innerText,document.querySelector('#tantang strong').textContent,document.querySelector('.asal').pathname,document.querySelectorAll('#pilih button:enabled').length]`),
         [prefix+'/main/kelereng',q,nama,'Ani',prefix+'/cerita/kelereng',2]);
@@ -31,7 +79,7 @@ const checks = {
   async 'bahasa: pilihan disimpan dan cerita Melayu bisa dibaca tanpa internet'() {
     const lain = await nyalakan(), p = await open(lain.base + '/', {width:390,height:844,mobile:true,simpan:true});
     try {
-      await p.run("const b=document.querySelector('#bahasa');b.value='ms';b.dispatchEvent(new Event('change'))");
+      await p.run("document.querySelector('#bahasa').click();document.querySelector('#pilih-bahasa [lang=ms]').click()");
       await until(p, "document.documentElement?.lang==='ms'&&!!document.querySelector('.rak .label')");
       await until(p, "!!(await caches.match('/ms/cerita/congklak'))", 35000);
     } finally { lain.matikan(); }

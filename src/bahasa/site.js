@@ -4,7 +4,7 @@ export default [
   ["Layangannya nyasar.","Lost kite!","Layang-layang tersasar.","Layangané kesasar.","Langlayangan nyasab."],
   ["Halaman ini tidak ada. Mungkin alamatnya salah ketik, atau gamenya sudah pindah.","Page not found. Check the address or choose a game below.","Halaman tidak ditemui. Semak alamat atau pilih game di bawah.","Kaca iki ora ketemu. Priksa alamaté utawa pilih dolanan.","Kaca ieu teu kapanggih. Pariksa alamat atawa pilih kaulinan."],
   ["Pengaturan","Settings","Tetapan","Setèlan","Pangaturan"],
-  ["Bahasa","Language","Bahasa","Basa","Basa"],
+  ["Pilih bahasa","Language","Pilih bahasa","Pilih basa","Pilih basa"],
   ["Papan skor","Scores","Skor","Skor","Skor"],
   ["Main dulu, sebelum magrib.","Let’s play before sunset.","Jom main sebelum maghrib.","Dolan dhisik, sakdurungé magrib.","Ulin heula, saméméh magrib."],
   ["Main Sekampung: game kampung, langsung main di browser","Main Sekampung: Indonesian village games online","Main Sekampung: permainan kampung dalam pelayar","Main Sekampung: dolanan kampung ing browser","Main Sekampung: kaulinan lembur dina browser"],

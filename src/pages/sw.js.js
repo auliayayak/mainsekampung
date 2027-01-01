@@ -10,7 +10,7 @@ const kunci = Object.keys(games);
 const terjemahan = Object.fromEntries(bahasa.slice(1).map(k => [k, halaman.map(path => rute(k, path))]));
 const tetap = ['/img/ikon.svg', '/fonts/chango.woff2', '/fonts/gabarito.woff2'];
 const isi = folder => readdirSync(`public/${folder}`).filter(f => /\.(js|css)$/.test(f)).map(f => `${folder}/${f}`);
-const bersidik = [...['css', 'js', 'inti', ...kunci].flatMap(isi), ...kunci.map(k => `img/${k}-640.avif`)].map(berkas);
+const bersidik = ['img/langit-bahasa.svg', ...['css', 'js', 'inti', ...kunci].flatMap(isi), ...kunci.map(k => `img/${k}-640.avif`)].map(berkas);
 
 const sumber = folder => readdirSync(folder, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => `${f.parentPath}/${f.name}`).sort();
 const sidik = createHash('sha256').update(bersidik.join()); for (const f of [...tetap.map(t => `public${t}`), ...sumber('src')]) sidik.update(readFileSync(f));

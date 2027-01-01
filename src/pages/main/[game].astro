@@ -42,7 +42,7 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
   <div id="hitung" aria-hidden="true" hidden></div>
 
   <section id="menu">
-    <Bahasa label={t('Bahasa')} />
+    <Bahasa label={t('Pilih bahasa')} tutup={t('Tutup')} />
     <a class="pulang" href={url('/#game')}><svg {...ikon}><path d="M15 5l-7 7 7 7"/></svg>Main Sekampung</a>
     <h1 style={`--huruf:${Math.max(...game.name.split(' ').map(k => k.length))}`}>{game.name}</h1>
     <p class="ket">{game.tagline}</p>

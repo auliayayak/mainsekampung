@@ -36,6 +36,7 @@ import game27 from './bahasa/makan-kerupuk.js';
 import game28 from './bahasa/kunang-kunang.js';
 import game29 from './bahasa/giring-bebek.js';
 import game30 from './bahasa/angkat-jemuran.js';
+import game31 from './bahasa/egrang.js';
 export const bahasa = { id: 'Bahasa Indonesia', en: 'English', ms: 'Bahasa Melayu', jv: 'Basa Jawa', su: 'Basa Sunda' };
 export const kode = Object.keys(bahasa);
 export const awalan = lang => lang === 'id' ? '' : '/' + lang;
@@ -73,6 +74,7 @@ export const kamusGame = {
   'kunang-kunang': game28,
   'giring-bebek': game29,
   'angkat-jemuran': game30,
+  'egrang': game31,
 };
 export function lokal(lang = 'id', slug, layar = 'home') {
     const kolom = kode.indexOf(lang);

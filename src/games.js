@@ -206,4 +206,10 @@ export default {
         description: 'Tarik garis lewat pakaian yang sama di tali jemuran, lalu angkat sebelum hujan. Awas jepitan lepas, kucing, dan kambing lapar. Main gratis di browser.',
         limits: { hit: 100, bonus: 0, max_hits: 700, seconds_per_hit: 0.15 },
     },
+    'egrang': {
+        name: 'Egrang', kind: 'atur langkah',
+        tagline: 'Langkahnya diukur, jangan nyemplung.',
+        description: 'Tahan untuk mengayun kaki bambu, lepas untuk menapak di tempat kering. Seberangi gang yang tergenang, awas bebek dan angin. Main egrang gratis di browser.',
+        limits: { hit: 200, bonus: 100, max_hits: 230, max_bonus: 60, seconds_per_hit: 0.5 },
+    },
 };

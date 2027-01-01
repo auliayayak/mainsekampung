@@ -2,7 +2,7 @@
 
 **Main dulu, sebelum magrib.**
 
-Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. 31 game kampung, gratis, langsung di browser HP atau laptop. Bisa main tanpa akun, tanpa iklan, tanpa pasang apa-apa.
+Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. 32 game kampung, gratis, langsung di browser HP atau laptop. Bisa main tanpa akun, tanpa iklan, tanpa pasang apa-apa.
 
 ### [▶ Main sekarang](https://mainsekampung.vercel.app)
 
@@ -10,7 +10,7 @@ Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. 31 ga
 
 Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Main Sekampung.
 
-*Thirty-one free browser games about growing up in an Indonesian kampung. Fly a kite, run a bakso cart, or play Congklak and Kelereng with a friend on one screen. Play in Indonesian, English, Malay, Javanese, or Sundanese. Each game starts with a short tutorial.*
+*Thirty-two free browser games about growing up in an Indonesian kampung. Fly a kite, run a bakso cart, or play Congklak and Kelereng with a friend on one screen. Play in Indonesian, English, Malay, Javanese, or Sundanese. Each game starts with a short tutorial.*
 
 ## Coba yang ini dulu
 
@@ -80,6 +80,7 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/angkat-jemuran"><img src="public/img/angkat-jemuran.jpg" alt="Angkat Jemuran"></a><br><b><a href="https://mainsekampung.vercel.app/main/angkat-jemuran">Angkat Jemuran</a></b><br>Mendung datang, jemurannya jangan basah.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/egrang"><img src="public/img/egrang.jpg" alt="Egrang"></a><br><b><a href="https://mainsekampung.vercel.app/main/egrang">Egrang</a></b><br>Langkahnya diukur, jangan nyemplung.</td>
 </tr>
 </table>
 
@@ -88,7 +89,7 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 <img src="docs/gambar/hp.webp" alt="Kejar Setoran, Engklek, dan Kembalian di layar HP" width="100%">
 
 - **Latihan singkat** di awal tiap game, jadi tidak perlu membaca aturan.
-- **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang. Kumpulkan sampai 651 bintang di 31 game.
+- **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang. Kumpulkan sampai 672 bintang di 32 game.
 - **Lanjut main** di beranda membuka kembali hari solo terakhir. Setelah menang, pintasan menuju hari berikutnya yang terbuka. Posisi di tengah ronde tidak disimpan.
 - **Ringkasan bintang** muncul setelah bintang pertama. Buka untuk melihat progres semua game di perangkat ini. Tiap game menyarankan hari pertama yang belum dimenangi, termasuk yang pernah dilewati. Kalau tujuh hari sudah selesai, ulangi hari dengan bintang paling sedikit.
 - **Main berdua di satu layar** langsung dari beranda. Pilih **Main lagi** untuk bergantian jadi pemain pertama. Kemenangan dan hasil seri dihitung sampai kalian kembali ke menu, pindah game, atau memuat ulang halaman. Skor tidak dikirim dan progres solo tetap sama.
@@ -163,7 +164,7 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
    - `santai: true` untuk game tanpa waktu (tidak perlu hitungan 3-2-1 setelah jeda), dan `tegak: false` kalau gamenya nyaman di HP mendatar.
 3. Tambahkan kuncinya ke daftar di `tests/js/main.cjs`, `limits-semua.test.cjs`, dan `browser.mjs`, serta adegan sampulnya di `sampul.mjs`.
 4. Jalankan `npm run balance` untuk menyetel kesulitan, `npm run sampul`, lalu semua uji di bawah.
-5. Lihat rak di halaman depan. Pola kartunya (`.rak` di `public/css/home.css`) pas untuk 31 game. Sesuaikan agar baris terakhir tetap penuh.
+5. Lihat rak di halaman depan. Pola kartunya (`.rak` di `public/css/home.css`) pas untuk 32 game. Sesuaikan agar baris terakhir tetap penuh.
 
 ## Bahasa
 

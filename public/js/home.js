@@ -124,14 +124,18 @@ function tampilkanProgres() {
     item.href = g.saran === null ? path : path + '?solo=' + (g.saran + 1);
     item.classList.toggle('lengkap', g.saran === null);
   }
+  const kapasitas = daftar.length * maks;
+  const jumlah = Alat.t("{0}/{1} bintang", bintang, kapasitas);
+  const rampung = Alat.t("{0}/{1} hari selesai", selesai, daftar.length * hari);
+  $('#solo-profil strong').textContent = jumlah;
+  $('#solo-profil span').textContent = rampung;
   panel.hidden = !bintang;
   if (!bintang) { panel.open = false; return; }
   // Pertahankan fokus pemain saat tab lain memperbarui bintang.
   const list = $('ul', panel);
   if (!list.contains(document.activeElement)) list.replaceChildren(...berjalan, ...ulangi, ...baru, ...lengkap);
-  const kapasitas = daftar.length * maks;
-  $('summary strong', panel).textContent = Alat.t("{0}/{1} bintang", bintang, kapasitas);
-  $('summary span', panel).textContent = Alat.t("{0}/{1} hari selesai", selesai, daftar.length * hari);
+  $('summary strong', panel).textContent = jumlah;
+  $('summary span', panel).textContent = rampung;
   Object.assign($('progress', panel), { max: kapasitas, value: bintang });
 }
 tampilkanProgres();

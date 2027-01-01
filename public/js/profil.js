@@ -8,6 +8,34 @@
   const judul = ['Pemain baru', 'Bocah Gang', 'Jagoan RT', 'Jawara RW', 'Bintang Kampung', 'Legenda Kampung'];
   let wajah = 0, versi = 0, profil = null, diubah = false, sibuk = false, tersedia = false;
 
+  const tab = [...dialog.querySelectorAll('[role="tab"]')];
+  const isi = q('#profil .dalam');
+  function pindah(aktif, fokus = false) {
+    for (const tombol of tab) {
+      const dipilih = tombol === aktif;
+      tombol.setAttribute('aria-selected', String(dipilih));
+      tombol.tabIndex = dipilih ? 0 : -1;
+      document.getElementById(tombol.getAttribute('aria-controls')).hidden = !dipilih;
+    }
+    if (status.hasAttribute('data-ok')) status.textContent = '';
+    isi.scrollTop = 0;
+    if (fokus) aktif.focus({ preventScroll: true });
+  }
+  tab.forEach((tombol, i) => {
+    tombol.onclick = () => pindah(tombol, true);
+    tombol.onkeydown = e => {
+      const n = tab.length;
+      const j = { ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1 }[e.key];
+      if (j === undefined) return;
+      e.preventDefault();
+      pindah(tab[j], true);
+    };
+  });
+  q('#capaian-tamu button').onclick = () => {
+    pindah(q('#tab-profil'), true);
+    q('#tamu a').focus();
+  };
+
   function potret(cv, i, gaya = 0) {
     const c = cv.getContext('2d'), s = cv.width / 256;
     c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 256, 256);
@@ -60,6 +88,9 @@
   function tampil(p) {
     const draf = p && p.ruang === profil?.ruang && diubah;
     profil = p; Simpan.terima(p);
+    q('#titre-profil').textContent = p?.nama || t('Profil tamu');
+    q('#capaian-tamu').hidden = !!p;
+    q('#capaian-tamu button').hidden = !tersedia;
     q('#tamu').hidden = !!p; form.hidden = pilih.hidden = !p;
     q('#tamu a').hidden = q('#tamu p').hidden = !tersedia; q('#tamu .kendala').hidden = tersedia;
     q('#progres-tamu').hidden = !tersedia || !!p;
@@ -76,6 +107,7 @@
       gambar(p?.wajah ?? 0); input.value = p?.nama || ''; diubah = false;
     }
     perubahan();
+    if (!p) pilih.open = false;
     if (pilih.open) sorot(wajah);
     q('#pencapaian').hidden = !p;
     if (p) {
@@ -102,6 +134,7 @@
     });
     if (baru.length && p && dialog.open) {
       const diraih = baru.filter(i => p.lencana[i] && daftar[i]);
+      if (diraih.length) pindah(q('#tab-lencana'));
       if (diraih.some(i => i >= 8) && lihat.getAttribute('aria-expanded') !== 'true') lihat.click();
       for (const i of diraih) daftar[i].classList.add('baru');
       const awal = daftar[diraih[0]];
@@ -111,7 +144,8 @@
       }
       baru = [];
     }
-    q('#rekor-akun').hidden = !p?.main;
+    q('#rekor-akun').hidden = !p;
+    q('#tanpa-rekor').hidden = !!p?.main;
     for (const li of dialog.querySelectorAll('[data-rekor]')) {
       const angka = p?.rekor[li.dataset.rekor];
       li.hidden = !angka;
@@ -134,17 +168,21 @@
       } : {});
       const akun = await res.json();
       if (id !== versi) return;
-      if (res.status === 401) { tampil(null); status.textContent = t('Sesi berakhir. Masuk lagi untuk menyimpan.'); return; }
+      if (res.status === 401) { pindah(q('#tab-profil'), true); tampil(null); status.textContent = t('Sesi berakhir. Masuk lagi untuk menyimpan.'); return; }
       if (res.status === 422 && akun.errors?.name) {
+        pindah(q('#tab-profil'));
         status.textContent = t(akun.errors.name[0]); input.setAttribute('aria-invalid', 'true');
         kunci(false); input.focus(); return;
       }
       if (!res.ok) throw Error();
       tersedia = akun.google ?? tersedia;
       if (data) diubah = false;
+      if (data?.keluar) pindah(q('#tab-profil'), true);
       tampil(akun.profil);
       if (data && !data.keluar) status.setAttribute('data-ok', '');
-      if (data && !data.keluar) input.focus({ preventScroll: true });
+      if (data && !data.keluar && !q('#panel-profil').hidden) {
+        kunci(false); input.focus({ preventScroll: true });
+      }
       status.textContent = gagal ? t('Masuk gagal. Coba lagi.') : data && !data.keluar ? t('Profil tersimpan.') : '';
       return true;
     } catch {
@@ -202,10 +240,10 @@
     lihat.textContent = t(open ? 'Sembunyikan' : 'Lencana tiap game');
     for (const li of dialog.querySelectorAll('#lencana li:nth-child(n+9)')) li.hidden = !open;
     if (open) for (const tpl of dialog.querySelectorAll('#lencana template')) tpl.replaceWith(tpl.content);
-    if (open) q('#lencana li:nth-child(9)').scrollIntoView({ block: 'center' });
+    if (open) q('#lencana li:nth-child(9)').focus();
   };
   for (const b of dialog.querySelectorAll('[data-arah]')) b.onclick = () => ganti(wajah + Number(b.dataset.arah));
-  buka.onclick = () => { dialog.showModal(); dialog.scrollTop = 0; if (!sibuk) muat(); };
+  buka.onclick = () => { pindah(q('#tab-profil')); dialog.showModal(); if (!sibuk) muat(); };
   q('#tutup-profil').onclick = () => dialog.close();
   q('#muat-ulang').onclick = () => muat();
   q('#keluar').onclick = () => muat({ keluar: true });
@@ -214,6 +252,7 @@
   form.onsubmit = e => { e.preventDefault(); if (!sibuk) muat(suntingan()); };
   dialog.addEventListener('close', () => { for (const li of dialog.querySelectorAll('.baru')) li.classList.remove('baru'); });
   if (tujuan || ['#profil', '#gagal-masuk'].includes(location.hash)) {
+    if (tujuan) pindah(q('#tab-lencana'));
     dialog.showModal(); muat(null, location.hash === '#gagal-masuk');
     history.replaceState(null, '', location.pathname + location.search);
   } else muat();

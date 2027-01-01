@@ -1,48 +1,66 @@
 #buka-profil,#tutup-profil,#potret button,#keluar{border:0;cursor:pointer;font-family:inherit}
 #buka-profil{display:flex;align-items:center;gap:6px;pointer-events:auto;min-height:44px}
-#profil{padding:0;color:var(--malam);background:var(--kapur);width:min(470px,94vw);border:0;border-radius:28px;max-height:90svh;margin:auto;overscroll-behavior:contain}
+html:has(#profil[open]){overflow:hidden}
+#profil{--tepi:clamp(16px,5vw,28px);padding:0;color:var(--malam);background:var(--kapur);width:min(470px,94vw);max-width:94vw;border:0;border-radius:28px;max-height:min(680px,92svh);margin:max(4svh,50svh - 340px) auto auto;overflow:hidden}
+#profil[open]{display:flex;flex-direction:column}
 #profil::backdrop{background:#1e103ec9}
-#profil .dalam{padding:24px clamp(16px,5vw,32px) 30px;text-align:center;font-size:17px;line-height:1.35}
-#profil h2{font-size:32px}
-#profil h3{margin:26px 0 12px;text-align:left;font-size:21px}
-#banyak{float:right;font-family:Gabarito,sans-serif}
-#potret{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px auto}
-#potret canvas{background:var(--kunyit);border-radius:50%;width:128px;height:128px}
+.kepala-profil{flex:none;padding:12px 12px 0;text-align:center}
+#profil h2{font-size:clamp(21px,6vw,28px);min-height:44px;display:grid;align-items:center;margin:0 52px 12px;overflow-wrap:anywhere}
+.tab-profil{display:flex;gap:2px;border-radius:16px;background:#f3e8d2;padding:4px}
+.tab-profil button{flex:1 1 auto;overflow-wrap:anywhere;min-width:0;min-height:44px;padding:6px 4px;color:var(--malam);background:transparent;border:none;border-radius:12px;cursor:pointer;font:800 clamp(15px,4.5vw,18px)/1.1 var(--isi)}
+.tab-profil button:hover{background:#fff7e8}
+.tab-profil button[aria-selected=true]{background:var(--kunyit);box-shadow:inset 0 -3px #e5981a}
+#profil :focus-visible{outline:3px solid var(--malam);outline-offset:2px;box-shadow:none}
+#profil [role=tabpanel]:focus-visible{outline-offset:6px}
+#profil .dalam{padding:20px var(--tepi) 24px;text-align:center;font-size:17px;line-height:1.35;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:12px;scrollbar-color:#c5ac84 transparent}
+#profil h3{margin:0 0 12px;text-align:left;font-size:clamp(18px,5vw,21px);overflow-wrap:anywhere}
+#judul-lencana{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#banyak{font:800 19px var(--isi);font-variant-numeric:tabular-nums}
+#potret{display:flex;align-items:center;justify-content:center;gap:clamp(8px,4vw,20px);margin:0 auto 4px}
+#potret canvas{background:var(--kunyit);border-radius:50%;width:min(128px,32vw,18svh);aspect-ratio:1;height:auto}
 #tutup-profil,#potret button{width:44px;height:44px;border-radius:50%;color:var(--malam);background:#efdcb9}
 #profil button svg{vertical-align:middle}
-#tutup-profil{position:absolute;right:14px;top:14px}
-#sunting label{display:block;font-weight:700}
+#tutup-profil{position:absolute;right:12px;top:12px}
+#sunting label{display:block;text-align:left;font-weight:700}
 #profil #kostum{margin-bottom:12px}
-#profil #kartu-profil{margin-top:14px}
+#profil #kartu-profil{margin-top:20px}
 #draf{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin-top:12px}
 #draf span{width:100%;font-weight:700}
 #draf .tombol{margin:4px 0}
 #batal-edit{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;min-height:44px}
-#progres-tamu,#syarat-lencana{text-align:left;font-size:16px;margin-bottom:12px}
+#tamu{margin-top:16px}
+#progres-tamu{margin-top:12px;text-align:center;font-size:16px}
+#syarat-lencana{text-align:left;font-size:16px;margin-bottom:12px}
 #profil .sinkron{color:#13593e}
-#galeri button:focus-visible{outline:3px solid var(--malam);outline-offset:-3px}
+#profil #galeri button:focus-visible{outline:3px solid var(--malam);outline-offset:-3px}
 #kostum,#panggilan{display:block;margin:6px auto 0;width:100%;padding:12px 16px;border:2px solid var(--malam);border-radius:14px;font:inherit;color:inherit;background:white}
-#profil .tombol{font-size:18px;margin:16px auto;padding:14px 18px;max-width:100%}
+#profil .tombol{background-color:var(--jambu-gelap);font-size:18px;margin:16px auto;padding:14px 18px;max-width:100%}
 #kartu-profil{display:block;margin:auto;padding:12px 16px;border:0;border-radius:16px;font:inherit;font-weight:800;color:inherit;background:var(--kunyit);cursor:pointer}
 #keluar{min-height:44px;background:transparent;display:block;margin:auto;font-weight:700;color:inherit;text-decoration:underline;padding:8px}
 #profil ul{list-style:none;padding:0;margin:0}
-#profil li{display:flex;align-items:center;text-align:left;gap:12px;padding:10px 0;border-top:1px solid #2a1a5226;font-size:16px}
+#profil li{display:flex;align-items:center;text-align:left;gap:12px;padding:12px 0;overflow-wrap:anywhere;border-top:1px solid #2a1a5226;font-size:16px}
 #profil li svg{flex:none}
 #profil li:not(.dapat) svg{filter:grayscale(1);opacity:.65}
-#profil li small{margin-left:auto;text-align:right;max-width:77px;font-weight:700}
+#profil li small{margin-left:auto;text-align:right;flex:none;max-width:30%;font-variant-numeric:tabular-nums;font-weight:700}
 #profil .dapat small{color:#116344}
 #rekor-akun li{justify-content:space-between}
-#status-akun[data-ok]{color:#116344}
+#status-akun[data-ok]{color:#116344;margin-bottom:8px}
 #status-akun:not([data-ok]):not(:empty),#profil .kendala{margin:10px 0;color:#8c2248;font-weight:700}
 #profil [hidden]{display:none}
 @media(max-width:680px){#buka-profil span{display:none}#buka-profil{padding:10px;width:44px;justify-content:center}}
 @media(max-width:390px){.atas .merek img{display:none}.atas .ke-papan{font-size:14px}}
-.kepala-profil{position:sticky;top:0;background:var(--kapur);z-index:2;text-align:center;padding:18px 60px 10px}
-#profil .dalam{padding-top:0}
-#pencapaian{margin:8px 0}
-#pencapaian strong{font-size:21px}
-#pencapaian progress{display:block;margin:8px auto;width:82%;height:12px;accent-color:#c91757}
-#pencapaian small{font-size:15px;font-weight:700}
+#pencapaian{text-align:left}
+#pencapaian strong{font-size:22px}
+#pencapaian progress{display:block;appearance:none;margin:12px 0 8px;width:100%;height:14px;accent-color:var(--jambu-gelap);background:#f3e8d2;border:0;border-radius:8px;overflow:hidden}
+#pencapaian progress::-webkit-progress-bar{background:#f3e8d2}
+#pencapaian progress::-webkit-progress-value{background:var(--jambu-gelap);border-radius:8px}
+#pencapaian progress::-moz-progress-bar{background:var(--jambu-gelap);border-radius:8px}
+#pencapaian small{font-size:16px;font-weight:700}
+#solo-profil{display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:24px}
+#pencapaian:not([hidden]) + #solo-profil{border-top:1px solid #2a1a5226;margin-top:20px;padding-top:20px}
+#solo-profil strong{font-size:20px}
+#solo-profil span,#tanpa-rekor,#capaian-tamu p{font-size:16px;text-align:left}
+#rekor-akun strong{font-variant-numeric:tabular-nums}
 #pilih-warga{margin-bottom:12px}
 #pilih-warga summary,#lihat-medali,#muat-ulang{font:inherit;font-weight:800;color:inherit;border:0;background:none;padding:12px 2px;cursor:pointer}
 #pilih-warga b{font-weight:600;margin-left:6px}
@@ -53,11 +71,12 @@
 #galeri canvas{width:100%;height:auto;display:block;border-radius:50%;background:#aee7de;margin-bottom:4px}
 #lihat-medali,#muat-ulang{text-decoration:underline;text-underline-offset:4px}
 #lencana li.baru{background:#ffefb7;border-radius:14px;padding-inline:8px}
-#lencana li:focus-visible{outline:3px solid var(--malam)}
 #lencana img{flex:none;border-radius:50%;object-fit:cover}
 #lencana li:not(.dapat) img{filter:grayscale(1)}
 #profil button:disabled{opacity:.6;cursor:wait}
 #panggilan[aria-invalid=true]{border-color:#ae194f}
 a.ke-papan svg{display:none}
 @media(max-width:415px){a.ke-papan{display:grid;place-items:center;min-width:44px;min-height:44px}a.ke-papan span{display:none}a.ke-papan svg{display:block}}
+@media(max-width:360px){.kepala-profil{padding-inline:8px}.tab-profil button{padding-inline:2px}#profil li{gap:8px}}
+@media(max-height:480px){.kepala-profil{padding-top:4px}#profil h2{margin-bottom:4px}#tutup-profil{top:4px}#profil .dalam{padding-block:12px}}
 @media(max-width:360px){#galeri{grid-template-columns:repeat(3,minmax(0,1fr))}}

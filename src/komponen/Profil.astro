@@ -18,63 +18,87 @@ const daftar = [
   <header class="kepala-profil">
     <button type="button" id="tutup-profil" aria-label={t('Tutup')}><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M4 4l16 16M4 20L20 4"/></svg></button>
     <h2 id="titre-profil">{t('Profil')}</h2>
+    <div class="tab-profil" role="tablist" aria-label={t('Profil')}>
+      {Object.entries({ profil: t('Profil'), lencana: t('Lencana'), pencapaian: t('Pencapaian') }).map(([id, label], i) =>
+        <button type="button" id={'tab-' + id} role="tab" aria-controls={'panel-' + id}
+          aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+          {label}
+        </button>)}
+    </div>
   </header>
   <div class="dalam">
-    <section id="pencapaian" hidden>
-      <strong></strong>
-      <progress max="200" aria-label="XP"></progress>
-      <small></small>
-    </section>
-    <Sinkron t={t} />
-    <div id="potret">
-      <button type="button" data-arah="-1" aria-label={t('Wajah sebelumnya')} hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M16 4L7 12l9 8" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
-      <canvas width="256" height="256" role="img"></canvas>
-      <button type="button" data-arah="1" aria-label={t('Wajah berikutnya')} hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
-    </div>
-    <details id="pilih-warga" hidden>
-      <summary>{t('Pilih wajah')} <b></b></summary>
-      <div id="galeri" role="group" aria-label={t('Pilih wajah')}></div>
-    </details>
     <p id="status-akun" role="status"></p>
     <button type="button" id="muat-ulang" hidden>{t('Coba lagi')}</button>
-    <div id="tamu" hidden>
-      <p>{t('Pertama kali masuk? Akunmu otomatis dibuat. Kirim skor harian untuk mengumpulkan lencana di semua perangkat.')}</p>
-      <p id="progres-tamu" hidden>{t('Bintang, favorit, dan riwayat tamu tetap di perangkat ini. Keluar dari akun untuk melihatnya lagi.')}</p>
-      <a href={'/api/google?mulai&lang=' + lang} class="tombol" hidden>{t('Lanjut dengan Google')}</a>
-      <p class="kendala" hidden>{t('Login Google belum tersedia. Kamu tetap bisa main sebagai tamu.')}</p>
-    </div>
-    <form id="sunting" hidden>
-      <label for="kostum">{t('Kostum')}</label>
-      <select id="kostum">
-        {[t('Baju asli'), t('Pasukan kilat'), t('Tukang foto'), t('Bintang balap')].map((nama, i) =>
-          <option value={i} data-level={levelKostum[i]}>{nama}{i ? ' · ' + t('Level {0}', levelKostum[i]) : ''}</option>)}
-      </select>
-      <label for="panggilan">{t('Nama panggilan')}</label>
-      <input id="panggilan" aria-describedby="status-akun" required minlength="2" maxlength="14" autocomplete="nickname"/>
-      <div id="draf" hidden>
-        <span role="status">{t('Perubahan belum disimpan')}</span>
-        <button type="submit" class="tombol">{t('Simpan profil')}</button>
-        <button type="button" id="batal-edit">{t('Batalkan perubahan')}</button>
+    <section id="panel-profil" role="tabpanel" aria-labelledby="tab-profil">
+      <div id="potret">
+        <button type="button" data-arah="-1" aria-label={t('Wajah sebelumnya')} hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M16 4L7 12l9 8" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
+        <canvas width="256" height="256" role="img"></canvas>
+        <button type="button" data-arah="1" aria-label={t('Wajah berikutnya')} hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
       </div>
-      <button type="button" id="kartu-profil">{t('Unduh kartu profil')}</button>
-      <button type="button" id="keluar">{t('Keluar')}</button>
-    </form>
-    <h3 id="judul-lencana" tabindex="-1"><span>{t('Lencana')}</span> <span id="banyak"></span></h3>
-    <p id="syarat-lencana" hidden>{t('Masuk dulu, lalu kirim skor tantangan harian untuk meraih lencana.')}</p>
-    <ul id="lencana">
-      {daftar.map(([nama, cara, d], i) => <li tabindex="-1" data-id={i < 8 ? i : koleksi[i - 8]} data-target={batas[i]} hidden={i >= 8}>
-        {i >= 8 ? <template><img width="48" height="48" loading="lazy" alt="" src={'/img/' + koleksi[i - 8] + '-640.webp'} /></template> : <svg viewBox="0 0 32 38" width="48" height="57" aria-hidden="true">
-          <path fill="#df2864" d="M8 22h16l4 15-12-6-12 6Z"/>
-          <circle cx="16" cy="15" r="14" stroke="#c97619" fill="#ffd23f" stroke-width="2"/>
-          <path d={d} stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="3"/>
-        </svg>}
-        <div><strong>{nama}</strong><br/>{cara}</div><small></small>
-      </li>)}
-    </ul>
-    <button type="button" id="lihat-medali" aria-controls="lencana" aria-expanded="false">{t('Lencana tiap game')}</button>
-    <section id="rekor-akun" hidden>
-      <h3>{t('Rekor harian')}</h3>
-      <ul>{Object.entries(games).map(([slug, game]) => <li hidden data-rekor={slug}>{game.name}<strong></strong></li>)}</ul>
+      <details id="pilih-warga" hidden>
+        <summary>{t('Pilih wajah')} <b></b></summary>
+        <div id="galeri" role="group" aria-label={t('Pilih wajah')}></div>
+      </details>
+      <div id="tamu" hidden>
+        <p>{t('Pertama kali masuk? Akunmu otomatis dibuat. Kirim skor harian untuk mengumpulkan lencana di semua perangkat.')}</p>
+        <p id="progres-tamu" hidden>{t('Bintang, favorit, dan riwayat tamu tetap di perangkat ini. Keluar dari akun untuk melihatnya lagi.')}</p>
+        <a href={'/api/google?mulai&lang=' + lang} class="tombol" hidden>{t('Lanjut dengan Google')}</a>
+        <p class="kendala" hidden>{t('Login Google belum tersedia. Kamu tetap bisa main sebagai tamu.')}</p>
+      </div>
+      <form id="sunting" hidden>
+        <label for="kostum">{t('Kostum')}</label>
+        <select id="kostum">
+          {[t('Baju asli'), t('Pasukan kilat'), t('Tukang foto'), t('Bintang balap')].map((nama, i) =>
+            <option value={i} data-level={levelKostum[i]}>{nama}{i ? ' · ' + t('Level {0}', levelKostum[i]) : ''}</option>)}
+        </select>
+        <label for="panggilan">{t('Nama panggilan')}</label>
+        <input id="panggilan" aria-describedby="status-akun" required minlength="2" maxlength="14" autocomplete="nickname"/>
+        <div id="draf" hidden>
+          <span role="status">{t('Perubahan belum disimpan')}</span>
+          <button type="submit" class="tombol">{t('Simpan profil')}</button>
+          <button type="button" id="batal-edit">{t('Batalkan perubahan')}</button>
+        </div>
+        <button type="button" id="kartu-profil">{t('Unduh kartu profil')}</button>
+        <button type="button" id="keluar">{t('Keluar')}</button>
+      </form>
+      <Sinkron t={t} />
+    </section>
+    <section id="panel-lencana" role="tabpanel" aria-labelledby="tab-lencana" tabindex="0" hidden>
+      <h3 id="judul-lencana" tabindex="-1"><span>{t('Lencana')}</span> <span id="banyak"></span></h3>
+      <p id="syarat-lencana" hidden>{t('Masuk dulu, lalu kirim skor tantangan harian untuk meraih lencana.')}</p>
+      <ul id="lencana">
+        {daftar.map(([nama, cara, d], i) => <li tabindex="-1" data-id={i < 8 ? i : koleksi[i - 8]} data-target={batas[i]} hidden={i >= 8}>
+          {i >= 8 ? <template><img width="48" height="48" loading="lazy" alt="" src={'/img/' + koleksi[i - 8] + '-640.webp'} /></template> : <svg viewBox="0 0 32 38" width="48" height="57" aria-hidden="true">
+            <path fill="#df2864" d="M8 22h16l4 15-12-6-12 6Z"/>
+            <circle cx="16" cy="15" r="14" stroke="#c97619" fill="#ffd23f" stroke-width="2"/>
+            <path d={d} stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="3"/>
+          </svg>}
+          <div><strong>{nama}</strong><br/>{cara}</div><small></small>
+        </li>)}
+      </ul>
+      <button type="button" id="lihat-medali" aria-controls="lencana" aria-expanded="false">{t('Lencana tiap game')}</button>
+    </section>
+    <section id="panel-pencapaian" role="tabpanel" aria-labelledby="tab-pencapaian" tabindex="0" hidden>
+      <div id="pencapaian" hidden>
+        <strong></strong>
+        <progress max="200" aria-label="XP"></progress>
+        <small></small>
+      </div>
+      <div id="solo-profil">
+        <svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 2l4.4 8.5 9.4 1.4-6.9 6.7 1.7 9.3-8.6-4.5-8.6 4.5 1.7-9.3-6.9-6.7 9.4-1.4Z" fill="var(--kunyit)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <div><strong></strong><br/><span></span></div>
+      </div>
+      <section id="rekor-akun" hidden>
+        <h3>{t('Rekor harian')}</h3>
+        <p id="tanpa-rekor" hidden>{t('Kirim skor tantangan harian pertamamu untuk mencatat rekor dan mendapat XP.')}</p>
+        <ul>{Object.entries(games).map(([slug, game]) => <li hidden data-rekor={slug}>{game.name}<strong></strong></li>)}</ul>
+      </section>
+      <div id="capaian-tamu" hidden>
+        <p>{t('Bintang tamu tersimpan di perangkat ini. Masuk untuk mengumpulkan XP dan mencatat rekor harian.')}</p>
+        <button type="button" class="tombol">{t('Masuk')}</button>
+      </div>
     </section>
   </div>
 </dialog>

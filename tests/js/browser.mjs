@@ -71,7 +71,7 @@ const checks = {
     assert.deepEqual(await p.run(hasil), ['kelereng']);
     return p;
   },
-  async 'lencana baru: kirim skor lalu buka hadiah di profil'() {
+  async 'lencana baru: kirim skor lalu buka hadiah di profil'(shot) {
     const { initializeApp } = await import('firebase-admin/app');
     const { getFirestore } = await import('firebase-admin/firestore');
     const { masuk } = await import('../../src/server/akun.js');
@@ -90,7 +90,32 @@ const checks = {
     assert.match(await p.run("return document.querySelector('#hadiah-akun').textContent"),/Skor perdana.*Balap Karung/);
     await p.run("document.querySelector('#hadiah-akun').click()");
     await until(p, "document.querySelectorAll('#lencana .baru.dapat').length===2");
-    assert.ok(await p.run("return document.querySelector('#profil').open && document.activeElement.matches('#lencana .baru')"));
+    assert.ok(await p.run("return document.querySelector('#profil').open && document.activeElement.matches('#lencana .baru') && document.querySelector('#tab-lencana').ariaSelected==='true'"));
+    assert.ok(await p.run("return document.querySelector('#profil').getBoundingClientRect().bottom <= innerHeight"));
+    await shot(p, 'profil-lencana');
+    await p.run("document.querySelector('#tab-pencapaian').click()");
+    assert.equal(await p.run("return document.querySelector('#rekor-akun li:not([hidden]) strong').textContent"), '100');
+    await shot(p, 'profil-pencapaian');
+    return p;
+  },
+  async 'profil tamu: ketiga tab muat dalam lima bahasa'(shot) {
+    const p = await open(base + '/robots.txt', { width: 320, height: 640, mobile: true });
+    for (const lang of ['en','ms','jv','su','id']) {
+      await p.send('Page.navigate', { url: base + (lang === 'id' ? '/' : '/' + lang) + '#profil' });
+      await until(p, `document.documentElement.lang==='${lang}' && document.querySelector('#profil')?.open && !document.querySelector('#tamu').hidden`);
+      await p.run("await document.fonts.ready");
+      for (const id of ['profil','lencana','pencapaian']) {
+        assert.ok(await p.run(`
+          const d=document.querySelector('#profil');
+          d.querySelector('#tab-${id}').click();
+          return d.getBoundingClientRect().bottom <= innerHeight &&
+            [...d.querySelectorAll('.dalam,.tab-profil,[role=tab],h2'),d].every(e=>e.scrollWidth<=e.clientWidth+1);
+        `), lang + ' ' + id);
+      }
+    }
+    await p.send('Emulation.setDeviceMetricsOverride', {width:1280,height:800,deviceScaleFactor:1,mobile:false});
+    await p.run("document.querySelector('#tab-profil').click()");
+    await shot(p,'profil-desktop');
     return p;
   },
   async 'profil Google: edit wajah dan nama lalu keluar di HP'(shot) {
@@ -115,13 +140,25 @@ const checks = {
     assert.deepEqual(await p.run("const g=document.querySelector('#galeri'),b=g.querySelector('[aria-pressed=true]');return [g.querySelectorAll('[tabindex=\\\"0\\\"]').length,b.offsetTop>=g.scrollTop,b.offsetTop+b.offsetHeight<=g.scrollTop+g.clientHeight]"), [1,true,true]);
     await p.run("const b=document.querySelector('#galeri [aria-pressed=true]');b.focus();b.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));document.activeElement.click()");
     assert.equal(await p.run("return document.querySelector('#draf').hidden"),false);
+    const tekan = key => p.run(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'${key}',bubbles:true}))`);
+    const aktif = () => p.run(`const t=document.activeElement,p=document.querySelectorAll('#profil [role=tabpanel]:not([hidden])');return [t.id,t.ariaSelected,p.length,p[0].id]`);
+    await p.run("document.querySelector('#tab-profil').focus()");
+    await tekan('ArrowRight');
+    assert.deepEqual(await aktif(), ['tab-lencana','true',1,'panel-lencana']);
+    await tekan('End');
+    assert.deepEqual(await aktif(), ['tab-pencapaian','true',1,'panel-pencapaian']);
+    assert.ok(await p.run("return !document.querySelector('#tanpa-rekor').hidden"));
+    await tekan('ArrowRight');
+    assert.deepEqual(await aktif(), ['tab-profil','true',1,'panel-profil']);
+    assert.equal(await p.run("return document.querySelector('#draf').hidden"),false);
     await p.run("document.querySelector('#batal-edit').click()");
     assert.match(await p.run("return document.querySelector('#pilih-warga b').textContent"), /60\/60/);
     await p.run("const i=document.querySelector('#panggilan');i.value='Rini';i.dispatchEvent(new Event('input'));window.teksKartu=[];HTMLAnchorElement.prototype.click=()=>{};const asli=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(...a){if(this.canvas.width===1080)teksKartu.push(a[0]);return asli.apply(this,a)};document.querySelector('#kartu-profil').click()");
     await until(p, "teksKartu.includes('Rini')");
     assert.equal(await p.run("return (await(await fetch('/api/akun')).json()).profil.nama"),'Rini');
-    await p.run("document.querySelector('#lihat-medali').click()");
+    await p.run("document.querySelector('#tab-lencana').click();document.querySelector('#lihat-medali').click()");
     assert.equal(await p.run("return document.querySelectorAll('#lencana img').length"), 22);
+    await p.run("document.querySelector('#tab-profil').click()");
     await p.run("window.normalFetch=window.fetch;window.fetch=async()=>new Response('{}',{status:503});Simpan.catat('sate-bakar',[2,1])");
     await until(p, "!document.querySelector('.sinkron button').hidden");
     assert.match(await p.run("return document.querySelector('.sinkron').textContent"),/Belum tersinkron/);
@@ -134,6 +171,13 @@ const checks = {
     assert.equal(await p.run("return localStorage.getItem(Simpan.kunci('sate-bakar:bintang'))"), '[1]');
     assert.equal(await p.run("return document.querySelector('#judul-lencana span').textContent"),'Pratinjau lencana');
     assert.equal(await p.run("return (await(await fetch('/api/akun')).json()).profil"), null);
+    await p.run("document.querySelector('#tab-pencapaian').click()");
+    assert.deepEqual(await p.run("return [document.querySelector('#pencapaian').hidden,document.querySelector('#capaian-tamu').hidden,document.querySelector('#solo-profil strong').textContent]"),[true,false,'1/462 bintang']);
+    await shot(p,'profil-tamu');
+    if (await p.run("return !document.querySelector('#capaian-tamu button').hidden")) {
+      await p.run("document.querySelector('#capaian-tamu button').click()");
+      assert.ok(await p.run("return document.activeElement.matches('#tamu a')"));
+    }
     return p;
   },
   async 'bahasa: panel dapat dibuka, ditutup dan dipilih dengan papan tombol'() {

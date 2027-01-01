@@ -132,7 +132,7 @@ const checks = {
     await until(p, "document.querySelector('#profil')?.open && !document.querySelector('#sunting').hidden");
     await p.run("document.querySelector('[data-arah=\"-1\"]').click();document.querySelector('#panggilan').value='Tari';document.querySelector('#sunting').requestSubmit()");
     await until(p, "document.querySelector('#status-akun').textContent==='Profil tersimpan.'");
-    assert.deepEqual(await p.run("const d=document.querySelector('#profil'),p=(await(await fetch('/api/akun')).json()).profil;return [p.nama,p.wajah,d.scrollWidth<=d.clientWidth,d.querySelectorAll('#lencana li').length]"), ['Tari',59,true,38]);
+    assert.deepEqual(await p.run("const d=document.querySelector('#profil'),p=(await(await fetch('/api/akun')).json()).profil;return [p.nama,p.wajah,d.scrollWidth<=d.clientWidth,d.querySelectorAll('#lencana li').length]"), ['Tari',59,true,39]);
     await shot(p, 'profil');
     assert.equal(await p.run("return document.querySelectorAll('#kostum option:disabled').length"), 3);
     await p.run("document.querySelector('#pilih-warga summary').click()");
@@ -157,7 +157,7 @@ const checks = {
     await until(p, "teksKartu.includes('Rini')");
     assert.equal(await p.run("return (await(await fetch('/api/akun')).json()).profil.nama"),'Rini');
     await p.run("document.querySelector('#tab-lencana').click();document.querySelector('#lihat-medali').click()");
-    assert.equal(await p.run("return document.querySelectorAll('#lencana img').length"), 30);
+    assert.equal(await p.run("return document.querySelectorAll('#lencana img').length"), 31);
     await p.run("document.querySelector('#tab-profil').click()");
     await p.run("window.normalFetch=window.fetch;window.fetch=async()=>new Response('{}',{status:503});Simpan.catat('sate-bakar',[2,1])");
     await until(p, "!document.querySelector('.sinkron button').hidden");
@@ -172,7 +172,7 @@ const checks = {
     assert.equal(await p.run("return document.querySelector('#judul-lencana span').textContent"),'Pratinjau lencana');
     assert.equal(await p.run("return (await(await fetch('/api/akun')).json()).profil"), null);
     await p.run("document.querySelector('#tab-pencapaian').click()");
-    assert.deepEqual(await p.run("return [document.querySelector('#pencapaian').hidden,document.querySelector('#capaian-tamu').hidden,document.querySelector('#solo-profil strong').textContent]"),[true,false,'1/630 bintang']);
+    assert.deepEqual(await p.run("return [document.querySelector('#pencapaian').hidden,document.querySelector('#capaian-tamu').hidden,document.querySelector('#solo-profil strong').textContent]"),[true,false,'1/651 bintang']);
     await shot(p,'profil-tamu');
     if (await p.run("return !document.querySelector('#capaian-tamu button').hidden")) {
       await p.run("document.querySelector('#capaian-tamu button').click()");
@@ -562,7 +562,7 @@ const checks = {
     const r = await fetch(base + '/tidak-ada'); assert.equal(r.status, 404); assert.match(await r.text(), /lang="id"[\s\S]*Layangannya nyasar/); return p;
   },
 };
-const GAMES = ['ulur-tarik', 'bakso-malam', 'kelereng', 'kejar-setoran', 'engklek', 'congklak', 'petak-umpet', 'ronda-malam', 'kembalian', 'air-ngalir', 'panjat-pinang', 'gobak-sodor', 'panen-mangga', 'pancing-kali', 'balap-karung', 'kartu-jajan', 'usir-hama', 'racik-es', 'antar-surat', 'tendang-bola', 'nyala-lampu', 'sate-bakar', 'bola-bekel', 'adu-gasing', 'batik-tulis', 'perahu-kertas', 'ular-naga', 'makan-kerupuk', 'kunang-kunang', 'giring-bebek'], OTO = `window.__pilot=Sim.pilot?(g,dt)=>Sim.pilot(g,dt,Sim.SKILL.jago):(g,dt)=>g.think(g.me,g.foes[0],dt,{aim:.18,rest:[.1,.4],aggr:.95,smart:true});`;
+const GAMES = ['ulur-tarik', 'bakso-malam', 'kelereng', 'kejar-setoran', 'engklek', 'congklak', 'petak-umpet', 'ronda-malam', 'kembalian', 'air-ngalir', 'panjat-pinang', 'gobak-sodor', 'panen-mangga', 'pancing-kali', 'balap-karung', 'kartu-jajan', 'usir-hama', 'racik-es', 'antar-surat', 'tendang-bola', 'nyala-lampu', 'sate-bakar', 'bola-bekel', 'adu-gasing', 'batik-tulis', 'perahu-kertas', 'ular-naga', 'makan-kerupuk', 'kunang-kunang', 'giring-bebek', 'angkat-jemuran'], OTO = `window.__pilot=Sim.pilot?(g,dt)=>Sim.pilot(g,dt,Sim.SKILL.jago):(g,dt)=>g.think(g.me,g.foes[0],dt,{aim:.18,rest:[.1,.4],aggr:.95,smart:true});`;
 const tekan = async (p, code) => { const key = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Space: 32, Enter: 13, Backspace: 8, KeyF: 70, Digit2: 50, Digit1: 49, Digit3: 51, KeyQ: 81 }[code]; for (const type of ['keyDown', 'keyUp']) { await p.send('Input.dispatchKeyEvent', { type, code, key: code, windowsVirtualKeyCode: key }); await sleep(40); } };
 const titik = (p, x, y) => p.run(`const V=__game.view,r=V.cv.getBoundingClientRect();return [r.left+V.ox+${x}*V.k,r.top+V.oy+${y}*V.k]`), sentuh = (p, type, [x, y] = [0, 0]) => p.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }), ketuk = async (p, x, y) => { const q = await titik(p, x, y); await sentuh(p, 'touchStart', q); await sleep(50); await sentuh(p, 'touchEnd', q); await sleep(60); };
 
@@ -634,7 +634,7 @@ Object.assign(checks, {
       return [panel.open,panel.querySelector('summary strong').textContent,panel.querySelector('summary span').textContent,
         panel.querySelectorAll('a').length,panel.querySelector('a').getAttribute('href'),
         panel.querySelector('[data-progres=congklak]').getAttribute('href'),document.documentElement.scrollWidth<=innerWidth];
-    `), [true,'22/630 bintang','9/210 hari selesai',30,'/ms/main/gobak-sodor?solo=2','/ms/main/congklak?solo=3',true]);
+    `), [true,'22/651 bintang','9/217 hari selesai',31,'/ms/main/gobak-sodor?solo=2','/ms/main/congklak?solo=3',true]);
     await p.run("document.querySelector('[data-progres=gobak-sodor]').click()");
     await until(p, "window.__game?.g.index===1 && document.querySelector('#menu').hidden");
     assert.ok(await p.run("return !__game.g.daily && location.search==='' && document.documentElement.lang==='ms'"));
@@ -657,7 +657,7 @@ Object.assign(checks, {
       const d=document.querySelector('#progres');
       return [d.querySelector('summary strong').textContent, d.querySelector('summary span').textContent,
         d.querySelectorAll('.lengkap').length,d.querySelectorAll('a[href*="?solo"]').length,document.querySelectorAll('.rak .koleksi').length];
-    `), ['630/630 bintang','210/210 hari selesai',30,0,30]);
+    `), ['651/651 bintang','217/217 hari selesai',31,0,31]);
     assert.ok(await p.run("localStorage.clear();dispatchEvent(new StorageEvent('storage'));return document.querySelector('#progres').hidden && !document.querySelector('.rak .koleksi')"));
     return p;
   },
@@ -791,6 +791,14 @@ Object.assign(checks, {
     await p.run("document.querySelector('#lanjut').click()");
     assert.ok(await p.run("return __game.g.duo && __game.g.side===1 && __game.g.cursor===11 && __game.g.turns===0"));
     return p;
+  },
+  async 'angkat-jemuran: latihan dengan jari, lalu papan tombol'() {
+    const p = await latihan('angkat-jemuran', true); assert.match(await teks(p), /^Tarik garis lewat tiga/);
+    const jalur = await p.run('return __game.g.saran(3).map(o=>{const q=Sim.pusat(o.r,o.k);return [q.x,q.y]})'); assert.equal(jalur.length, 3);
+    for (const [i, [x, y]] of jalur.entries()) { await sentuh(p, i ? 'touchMove' : 'touchStart', await titik(p, x, y)); await sleep(60); } assert.equal(await p.run('return __game.g.rantai.length'), 3); await sentuh(p, 'touchEnd');
+    await until(p, "__game.g.hits===3&&document.querySelector('#ajar span').textContent.startsWith('Ada jepitan')"); await sleep(400);
+    await ketuk(p, ...await p.run('const o=__game.g.semua.find(o=>o.longgar),q=Sim.pusat(o.r,o.k);return [q.x,q.y]')); await until(p, "document.querySelector('#ajar span').textContent.startsWith('Makin panjang')"); assert.deepEqual(await p.run('return [__game.g.hits,__game.g.lives]'), [4, 3]);
+    await p.run("localStorage.setItem('angkat-jemuran:latihan','true');__game.begin(0);const g=__game.g;g.tali[2].forEach((o,k)=>{o.jenis=k>1?0:1});"); await sleep(300); for (const k of ['Space', 'ArrowRight', 'ArrowRight']) await tekan(p, k); assert.equal(await p.run('return __game.g.keyboard&&__game.g.rantai.length'), 3); await tekan(p, 'Space'); assert.equal(await p.run('return __game.g.hits'), 3); return p;
   },
   async 'giring-bebek: latihan dengan jari, lalu papan tombol'() {
     const p = await latihan('giring-bebek', true); assert.match(await teks(p), /^Geser jarimu ke lingkaran merah muda/);

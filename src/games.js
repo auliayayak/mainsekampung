@@ -200,4 +200,10 @@ export default {
         description: 'Berdiri di belakang bebek, lalu giring semuanya ke kandang sebelum magrib. Awas padi tetangga, sepeda, dan biawak. Gembala bebek di sawah, gratis di browser.',
         limits: { hit: 100, bonus: 150, max_hits: 200, max_bonus: 40, seconds_per_hit: 0.6 },
     },
+    'angkat-jemuran': {
+        name: 'Angkat Jemuran', kind: 'sambung yang sama',
+        tagline: 'Mendung datang, jemurannya jangan basah.',
+        description: 'Tarik garis lewat pakaian yang sama di tali jemuran, lalu angkat sebelum hujan. Awas jepitan lepas, kucing, dan kambing lapar. Main gratis di browser.',
+        limits: { hit: 100, bonus: 0, max_hits: 700, seconds_per_hit: 0.15 },
+    },
 };

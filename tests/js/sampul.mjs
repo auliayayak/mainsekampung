@@ -9,9 +9,9 @@ const maju = 'const go=(s)=>{for(let i=0;i<s*60;i++){g.step(1/60);for(const e of
 const STAGE = {
   'panen-mangga': kamera(500, 826, 1220) + `g=new Sim.Game({day:4,seed:42});g.buah=[{lane:0,y:710,mangga:true},{lane:2,y:630,mangga:false},{lane:1,y:652,mangga:true}];V.draw(g,1/60);`,
   'pancing-kali': kamera(452, 461, 1640) + `g=new Sim.Game({day:4,seed:42});g.fase=.48;g.tali=.3;g.kena=true;V.draw(g,1/60);`,
-  'balap-karung': kamera(500, 539, 1120) + `g=new Sim.Game({day:4,seed:42});g.hits=9;g.wait=.1;g.time=13;V.draw(g,1/60);`,
-  'kartu-jajan': kamera(500, 655, 1170) + `g=new Sim.Game({day:4,seed:42});g.open=[0,2,3,5,6,7,9,11];V.draw(g,1/60);`,
-  'usir-hama': kamera(500, 683, 1050) + `g=new Sim.Game({day:4,seed:42});g.hama=4;g.kupu=5;V.draw(g,1/60);`,
+  'balap-karung': kamera(500, 505, 1180) + `g=new Sim.Game({day:4,seed:42});g.hits=9;g.wait=.1;g.time=13;V.draw(g,1/60);`,
+  'kartu-jajan': kamera(500, 395, 1300) + `g=new Sim.Game({day:4,seed:42});g.open=[0,2,3,5,6,7,9,11];V.draw(g,1/60);`,
+  'usir-hama': kamera(500, 400, 1180) + `g=new Sim.Game({day:4,seed:42});g.hama=1;g.kupu=2;g.sisa=g.batas*.5;V.draw(g,1/60);`,
   'racik-es': kamera(500, 552, 1200) + `g=new Sim.Game({day:4,seed:42});g.lapis=3;g.resep=[1,0,2,0];V.draw(g,1/60);`,
   'antar-surat': kamera(500, 729, 1080) + `g=new Sim.Game({day:4,seed:42});g.pos=11;g.tujuan=13;g.pagar=new Set([7,16,19,14,5,3]);V.draw(g,1/60);`,
   'tendang-bola': kamera(500, 570, 1180) + `g=new Sim.Game({day:4,seed:42});g.target=0;g.fase=.8;g.bola=0;g.wait=.34;V.draw(g,1/60);`,

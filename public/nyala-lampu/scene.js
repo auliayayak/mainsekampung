@@ -44,6 +44,10 @@ root.Scene = class extends Lapangan {
       if (on) bentuk(c, 'M0 -45 L26 0 L0 45 L-26 0Z', '#fffbd2');
       else garis(c, -32, 0, 32, 0, 13, tinta);
       c.restore();
+      if (on) for (let j = 0; j < 2; j++) { // laron mengitari lampion yang menyala
+        const q = t * (1.5 + j * .5) + i * 2 + j * 3, u = x + Math.cos(q) * (132 - j * 12), v = y + Math.sin(q * 1.3) * 96, k = Math.abs(Math.sin(t * 20 + j)) * 5;
+        for (const d of [-1, 1]) lonjong(c, u + d * 6, v - 2, 8, 3 + k, '#fff6d8cc', d * .5); lonjong(c, u, v, 3, 7, tinta);
+      }
       this.fokusPetak(c, g, i, x, y, 273);
     });
   }

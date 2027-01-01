@@ -27,20 +27,41 @@ function halangan(c, jenis, x, y, t) {
       c.save(); c.translate(a, 66); bentuk(c, 'M-10 0 L-17 -24 L-4 -9 L0 -32 L5 -9 L17 -23 L10 0Z', '#9bd935', '#1a6f47', 5); c.restore();
     }
   } else {
-    garis(c, 0, 0, 0, 51, 28, '#853740');
-    bulat(c, 0, -23, 81, '#1a6f47'); bulat(c, 0, -38, 71, '#329f38'); lonjong(c, -20, -74, 41, 25, '#9bd935', -.44);
+    // rumpun bugenvil, condongnya berganti di tiap petak
+    const daun = [[-46, 24, 36], [46, 24, 36], [0, 30, 40], [-54, -14, 34], [54, -14, 34], [-26, -50, 36], [28, -50, 36], [0, -18, 48]];
+    c.scale(x % 3 ? 1 : -1, 1);
+    for (const [a, b, r] of daun) bulat(c, a, b, r + 7, tinta);
+    for (const [a, b, r] of daun) bulat(c, a, b, r, '#1f7a4c');
+    for (const [a, b, r] of daun) bulat(c, a - 5, b - 8, r * .78, '#35a24c');
+    for (const [a, b, r] of daun.slice(3)) lonjong(c, a - 10, b - 20, r * .36, r * .2, '#96d84a', -.5);
+    for (const [a, b, s] of [[-50, -18, 1], [-16, -56, .9], [40, -40, 1.1], [6, -6, 1], [-34, 26, .9], [50, 20, 1]]) {
+      for (let k = 0; k < 3; k++) { const q = k * 2.094 + a; lonjong(c, a + 9 * s * Math.cos(q), b + 9 * s * Math.sin(q), 10 * s, 7 * s, k ? '#ff5f9e' : '#ff8fbd', q); }
+      bulat(c, a, b, 3.6 * s, '#fff3bd');
+    }
   }
   c.restore();
 }
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return g.pusat(i); }
-  latar(c) { this.kampung(c, 194, '#69d4ff', '#66b956'); }
+  latar(c) {
+    this.kampung(c, 194, '#69d4ff', '#66b956');
+    this.rombongan = ['onthel', 'balon', 'becak', 'kelinci']; this.lintasan = { s: .54, awal: .2 };
+  }
   main(c, g, t) {
+    // Jalan tanah: tepi gelap dulu, lalu isinya, supaya petak yang bersebelahan menyatu.
+    const s = g.size, buka = i => !g.pagar.has(i);
+    for (const [tebal, warna] of [[s * .68 + 18, '#dba45a'], [s * .68, '#f8d68e']]) for (let i = 0; i < g.cols * g.rows; i++) {
+      const [x, y] = g.pusat(i), r = (i + 1) % g.cols ? i + 1 : -1, b = i + g.cols;
+      if (!buka(i)) continue;
+      garis(c, x, y, x, y, tebal, warna);
+      for (const j of g.tetangga(i)) garis(c, x, y, ...g.pusat(j), tebal, warna);
+      if (r > 0 && b < g.cols * g.rows && buka(r) && buka(b) && buka(b + 1)) kotak(c, x, y, s, s, 0, warna);
+    }
     for (let i = 0; i < g.cols * g.rows; i++) {
-      const [x, y] = g.pusat(i), s = g.size;
-      if (g.pagar.has(i)) continue;
-      for (const j of g.tetangga(i)) garis(c, x, y, ...g.pusat(j), s * .68, '#f8d68e');
-      if (g.tetangga(g.pos).includes(i)) bulat(c, x, y, 22, '#b05b36');
+      if (!buka(i)) continue;
+      const [x, y] = g.pusat(i);
+      for (let k = 0; k < 3; k++) lonjong(c, x + ((i * 37 + k * 53) % 100) - 50, y + ((i * 61 + k * 29) % 96) - 48, 8 - k, 4, k ? '#e5b970' : '#d79c55');
+      if (g.tetangga(g.pos).includes(i)) { bulat(c, x, y, 26, '#fff3cf'); bulat(c, x, y, 18, '#b05b36'); }
     }
     for (const i of g.pagar) {
       const [x, y] = g.pusat(i);

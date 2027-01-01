@@ -232,19 +232,28 @@ const TUBUH = {
   sepuh: { kaki: 0.8, badan: 0.92, lebar: 0.98, kepala: 1, bungkuk: true },
 };
 // Urutannya sama dengan WARGA: tubuh, ciri wajah, lalu barang bawaan (gambarnya di hewan.js).
-const SOSOK = `biasa plester layangan, bocah ompong gulali, gempal nasi kerupuk, biasa lentik buku, sepuh keriput tongkat,
+const SOSOK = `biasa plester layangan, bocah ompong celengan, gempal nasi kerupuk, biasa lentik buku, sepuh keriput tongkat,
 jangkung lentik ukulele, bocah plester gasing, biasa lentik esteh, sepuh keriput kipas, gempal alis sapu,
-sepuh jenggot ikan, biasa bintik buku, bocah ompong bendera, biasa lentik gulali, biasa alis senter,
-gempal nasi radio, jangkung alis sapu, gempal bedak kipas, jangkung alis radio, bocah bintik balon,
-gempal alis kerupuk, biasa plester senter, jangkung bintik radio, bocah lentik gasing, jangkung alis payung,
-bocah ompong balon, biasa lentik kipas, biasa bintik ukulele, bocah nasi esteh, sepuh keriput tongkat,
+sepuh jenggot ikan, biasa bintik buku, bocah ompong kudalumping, biasa lentik gulali, biasa alis senter,
+gempal nasi radio, jangkung alis cangkul, gempal bedak sayur, jangkung alis merpati, bocah bintik balon,
+gempal alis jagung, biasa plester senter, jangkung bintik radio, bocah lentik gasing, jangkung alis wayang,
+bocah ompong balon, biasa lentik kipas, biasa bintik angklung, bocah nasi esteh, sepuh keriput suling,
 jangkung bintik senter, biasa alis surat, biasa bedak payung, biasa nasi esteh, bocah bintik buku,
-jangkung plester bendera, biasa lentik payung, jangkung jenggot bendera, biasa lentik gulali, gempal jenggot ikan,
-bocah ompong bendera, biasa bintik buku, biasa nasi sapu, biasa lentik kipas, gempal alis radio,
-jangkung bedak payung, biasa plester gasing, bocah lentik layangan, jangkung bintik ukulele, biasa bintik gulali,
-biasa alis senter, jangkung lentik esteh, biasa alis buku, bocah ompong layangan, biasa bedak kerupuk,
-jangkung plester layangan, biasa lentik kipas, gempal nasi kerupuk, bocah bintik balon, biasa plester ikan`.split(',').map(b => b.trim().split(' '));
+jangkung plester bendera, biasa lentik sayur, jangkung jenggot wayang, biasa lentik gulali, gempal jenggot ikan,
+bocah ompong bendera, biasa bintik merpati, biasa nasi cangkul, biasa lentik angklung, gempal alis suling,
+jangkung bedak payung, biasa plester gasing, bocah lentik layangan, jangkung bintik ukulele, biasa bintik jagung,
+biasa alis merpati, jangkung lentik esteh, biasa alis buku, bocah ompong kudalumping, biasa bedak sayur,
+jangkung plester layangan, biasa lentik kipas, gempal nasi jagung, bocah bintik celengan, biasa plester ikan`.split(',').map(b => b.trim().split(' '));
 WARGA.forEach((d, i) => { [d.tubuh, d.ciri, d.barang] = SOSOK[i]; });
+// Urutannya sama dengan WARGA: bawahan lalu alas kaki. Siluet bawah membedakan warga walau wajahnya kecil.
+const PAKAIAN = `celana sandal, rok sepatu, celana nyeker, gamis selop, sarung sandal, panjang sepatu, celana nyeker, rokpanjang sandal, jarik selop, sarung sandal,
+celana sandal, rok sepatu, celana nyeker, panjang sepatu, panjang sepatu, celana sandal, panjang bot, jarik sandal, panjang sepatu, training sepatu,
+panjang sepatu, panjang bot, panjang sepatu, rok sandal, jarik selop, rok sepatu, gamis selop, panjang sepatu, training sepatu, sarung sandal,
+celana bot, panjang sepatu, jarik selop, training sepatu, celana sandal, celana sepatu, rokpanjang sepatu, sarung selop, rok sandal, panjang bot,
+rok nyeker, panjang sepatu, panjang bot, rok sepatu, jarik selop, rokpanjang selop, celana sandal, rok sepatu, panjang sandal, celana sepatu,
+panjang bot, rok sandal, sarung sandal, celana nyeker, gamis sandal, training sepatu, jarik selop, celana sandal, rok sandal, celana nyeker`.split(',').map(b => b.trim().split(' '));
+const CELANA = ['#3a5f9e', '#7a3f63', '#3f6b57', '#7a4a33', '#a3423f', '#2f3f70'];
+WARGA.forEach((d, i) => { [d.bawah, d.alas] = PAKAIAN[i]; d.pants ??= CELANA[i % CELANA.length]; });
 // Pertahankan hasil pemetaan lama untuk dua dari tiap tiga kelompok nama tamu.
 function wajah(nama) {
   const kode = [...nama].reduce((a, h) => (a * 37 + h.codePointAt(0)) >>> 0, 7);
@@ -269,8 +278,71 @@ function bunga(c, x, y, r, warna) {
   bulat(c, x, y, r * 0.8, '#ffbc27');
 }
 
+/** Kain yang menutup lutut dan jatuh sampai mata kaki. */
+const KAIN = new Set(['sarung', 'jarik', 'gamis', 'rokpanjang', 'rok']);
+/** Alas kaki. Titik nol = tumit di tanah, sudah termasuk kemiringan saat melangkah. */
+function alasKaki(c, d, kain) {
+  const sol = d.sol || '#f6c343';
+  switch (d.alas) {
+    case 'sandal':
+    case 'nyeker':
+      kotak(c, -14, -13, 28, 16, 8, TINTA);
+      if (d.alas === 'sandal') kotak(c, -14, -4, 28, 6, 3, sol);
+      kotak(c, -11, -11, 22, d.alas === 'sandal' ? 8 : 11, 5, d.skin);
+      if (d.alas === 'sandal') bentuk(c, 'M-10 -4 L0 -11 L10 -4', null, '#ef3f6b', 4);
+      else for (const x of [-5, 0, 5]) garis(c, x, -4, x, -1, 2, BAYANG);
+      return;
+    case 'bot':
+      kotak(c, -14, -29, 28, 32, 8, TINTA); kotak(c, -16, -14, 32, 17, 8, TINTA);
+      kotak(c, -11, -26, 22, 24, 6, '#ffc93c'); kotak(c, -13, -11, 26, 11, 6, '#ffc93c');
+      kotak(c, -11, -26, 22, 5, 2, '#fff0b3'); kotak(c, -13, -3, 26, 3, 1.5, '#a8632a');
+      return;
+    case 'selop':
+      kotak(c, -14, -12, 28, 15, 7, TINTA); kotak(c, -11, -9, 22, 6, 4, d.skin);
+      kotak(c, -12, -7, 24, 8, 4, mix2(kain)); bulat(c, 0, -4, 2.6, '#ffd667');
+      return;
+    default:
+      kotak(c, -15, -14, 30, 17, 8, TINTA);
+      kotak(c, -12, -11, 24, 11, 6, '#fff5d6');
+      kotak(c, -12, -13, 24, 9, 5, kain);
+  }
+}
+/** Rok, sarung, dan jarik. Bagian bawahnya terangkat dan melebar saat kaki melangkah. */
+function kainBawah(c, d, w, gerak, condong) {
+  const jenis = d.bawah || 'sarung', kain = jenis === 'gamis' ? d.shirt : d.pants || '#253568';
+  c.save(); c.translate(0, -60);
+  c.transform(w * (1 + gerak * 0.14), 0, condong, 1 - gerak * (jenis === 'rok' ? 0.12 : 0.24), 0, 0); c.translate(0, 60);
+  if (jenis === 'rok') {
+    bentuk(c, 'M-29 -62 H29 L45 -30 Q23 -22 0 -24 Q-23 -22 -45 -30Z', kain, TINTA, 6);
+    bentuk(c, 'M-15 -57 L-22 -29 M0 -57 V-28 M15 -57 L22 -29', null, BAYANG, 4);
+    bentuk(c, 'M-40 -34 Q-21 -27 0 -29 Q21 -27 40 -34', null, KILAU, 4);
+  } else if (jenis === 'gamis' || jenis === 'rokpanjang') {
+    bentuk(c, 'M-30 -62 H30 Q36 -34 45 -13 Q22 -4 0 -6 Q-22 -4 -45 -13 Q-36 -34 -30 -62Z', kain, TINTA, 6);
+    bentuk(c, 'M-12 -57 Q-16 -34 -21 -11 M10 -57 Q13 -34 19 -11', null, BAYANG, 5);
+    if (jenis === 'gamis') {
+      bentuk(c, 'M-40 -19 Q-20 -11 0 -13 Q20 -11 40 -19', null, '#ffe08a', 4);
+      for (const x of [-28, -9, 10, 28]) bulat(c, x, -24 + Math.abs(x) * -0.06, 2.6, '#fff6de');
+    } else bentuk(c, 'M-38 -24 Q-20 -17 0 -19 Q20 -17 38 -24', null, KILAU, 4);
+  } else {
+    const jarik = jenis === 'jarik';
+    bentuk(c, jarik ? 'M-31 -62 H31 Q36 -38 28 -11 Q0 -5 -28 -11 Q-36 -38 -31 -62Z' : 'M-33 -62 H33 Q38 -36 35 -12 Q0 -5 -35 -12 Q-38 -36 -33 -62Z', kain, TINTA, 6);
+    if (jarik) { // batik dengan wiru di depan
+      for (const [x, y] of [[-20, -48], [-21, -28], [16, -50], [18, -30], [-4, -38]]) {
+        for (const a of [-1, 1]) lonjong(c, x + a * 3.4, y, 4.4, 2.4, '#f2c068', a * 0.8);
+        bulat(c, x, y, 1.6, '#fff3cf');
+      }
+      bentuk(c, 'M2 -59 L9 -10 M8 -59 L16 -10', null, '#f2c068', 2.6); bentuk(c, 'M5 -59 L12 -10', null, BAYANG, 3);
+    } else { // sarung kotak-kotak
+      for (const x of [-20, 0, 20]) garis(c, x, -58, x * 1.08, -11, 5, BAYANG);
+      for (const y of [-44, -24]) { garis(c, -32, y, 32, y, 6, 'rgba(255,239,196,.34)'); garis(c, -32, y, 32, y, 2, '#ffd98c'); }
+      for (const x of [-10, 10]) garis(c, x, -58, x * 1.08, -10, 2, '#ffd98c');
+    }
+  }
+  c.restore();
+}
 function kaki(c, d, w, pose, langkah, lompat) {
-  const kain = d.pants || '#253568';
+  const kain = d.pants || '#253568', bawah = d.bawah || (d.style === 'peci' ? 'sarung' : 'celana');
+  const rok = KAIN.has(bawah), panjang = bawah === 'panjang' || bawah === 'training';
   for (const o of [-1, 1]) {
     // Lutut terangkat saat melangkah, kaki tumpuan tetap menyentuh tanah.
     const tekuk = pose === 'engklek' ? (1 + o * langkah) / 2 : pose === 'lari' ? Math.max(0, o * langkah) : 0;
@@ -284,22 +356,33 @@ function kaki(c, d, w, pose, langkah, lompat) {
     c.save(); c.translate(x, -32); c.rotate(-o * tekuk * 0.91);
     garis(c, 0, -6, 0, 23, 18, TINTA);
     garis(c, 0, -6, 0, 23, 13, d.skin);
-    c.translate(o * 4, 32); c.rotate(o * tekuk * 0.6);
-    kotak(c, -15, -14, 30, 17, 8, TINTA);
-    kotak(c, -12, -11, 24, 11, 6, '#fff5d6');
-    kotak(c, -12, -13, 24, 9, 5, kain);
+    if (panjang && d.alas === 'bot') { garis(c, 0, -4, 0, 9, 27, TINTA); garis(c, 0, -4, 0, 9, 21, kain); } // celana masuk ke bot
+    c.save(); c.translate(o * 4, 32); c.rotate(o * tekuk * 0.6); alasKaki(c, d, kain); c.restore();
+    if (panjang && d.alas !== 'bot') {
+      kotak(c, -13, -12, 26, 34, 6, TINTA); kotak(c, -10, -12, 20, 31, 4, kain);
+      if (bawah === 'training') kotak(c, o > 0 ? 4 : -8, -12, 4, 31, 1, '#fff6de');
+      else kotak(c, -10, 14, 20, 5, 2, KILAU);
+    }
     c.restore();
-    kotak(c, x - 15 * w, -61, 30 * w, 36, 6, TINTA);
-    kotak(c, x - 12 * w, -58, 24 * w, 30, 4, kain);
-    kotak(c, x - 12 * w, -34, 24 * w, 4, 1, KILAU);
+    if (!rok) {
+      kotak(c, x - 15 * w, -61, 30 * w, 36, 6, TINTA);
+      kotak(c, x - 12 * w, -58, 24 * w, panjang ? 33 : 30, 4, kain);
+      if (!panjang) kotak(c, x - 12 * w, -34, 24 * w, 4, 1, KILAU);
+      if (bawah === 'training') kotak(c, x + (o > 0 ? 5 * w : -9 * w), -58, 4, 33, 1, '#fff6de');
+    }
     c.restore();
   }
-  if (d.style === 'peci') {
-    kotak(c, -33, -56, 66, 40, 6, TINTA);
-    kotak(c, -30, -54, 60, 35, 4, kain);
-    for (const x of [-18, 0, 18]) garis(c, x, -50, x, -21, 5, BAYANG);
-    for (const y of [-38, -26]) garis(c, -28, y, 28, y, 3, '#f3ae58');
+  if (rok) kainBawah(c, d.bawah ? d : { ...d, bawah }, w, Math.min(1, (pose === 'engklek' ? 0.55 : pose === 'jaga' ? 0.7 : 0) + (pose === 'lari' ? Math.abs(langkah) : 0) + lompat * 0.8), pose === 'lari' ? langkah * 0.1 : 0);
+}
+/** Duduk jongkok: lutut di samping badan, telapak tetap di tanah. */
+function jongkok(c, d, w) {
+  const bawah = d.bawah || (d.style === 'peci' ? 'sarung' : 'celana'), rok = KAIN.has(bawah), kain = bawah === 'gamis' ? d.shirt : d.pants || '#253568';
+  for (const o of [-1, 1]) {
+    garis(c, o * 33 * w, -28, o * 25 * w, -8, 19, TINTA); garis(c, o * 33 * w, -28, o * 25 * w, -8, 13, bawah === 'panjang' || bawah === 'training' ? kain : d.skin);
+    c.save(); c.translate(o * 27 * w, 0); alasKaki(c, d, kain); c.restore();
+    garis(c, o * 12 * w, -20, o * 32 * w, -31, 31, TINTA); garis(c, o * 12 * w, -20, o * 32 * w, -31, 25, kain);
   }
+  if (rok) { c.save(); c.scale(w, 1); bentuk(c, 'M-34 -40 H34 Q44 -24 30 -12 Q0 -4 -30 -12 Q-44 -24 -34 -40Z', kain, TINTA, 6); c.restore(); }
 }
 
 const busana = (i, kostum) => kostum ? BUSANA[kostum]?.[i] ?? WARGA[i] : WARGA[i];
@@ -425,8 +508,16 @@ const GAYA = {
   jinjing: o => o > 0 ? [49, -86, 55, -72] : null,
   dekap: () => [47, -75, 19, -70],
 };
+GAYA.tiup = o => o > 0 ? [48, -84, 25, -92] : [40, -80, -11, -106];
+GAYA.tunggang = o => o > 0 ? [47, -82, 25, -72] : [46, -80, 2, -68];
+GAYA.jongkok = () => [47, -79, 33, -57];
+GAYA.dorong = (o, t) => [o > 0 ? 50 : -2, -86, (o > 0 ? 74 : -54) + Math.sin(t * 7) * 1.5, -83];
+GAYA.pikul = (o, t) => o > 0 ? [52, -118, 38, -134 + Math.sin(t * 7) * 2] : null;
 /** Gaya yang tangannya melintas di depan badan. */
-const DEPAN = new Set(['tepuk', 'pinggang', 'dagu', 'pancing', 'dekap']);
+const DEPAN = new Set(['tepuk', 'pinggang', 'dagu', 'pancing', 'dekap', 'jongkok', 'dorong', 'tiup', 'tunggang']);
+/** Baju adat dan jaket berlengan panjang; yang berjilbab selalu berlengan panjang, apa pun kostumnya. */
+const LENGAN_PANJANG = new Set(['koko', 'beskap', 'kebaya', 'lurik', 'jaket']);
+const lenganPanjang = d => d.style === 'jilbab' || LENGAN_PANJANG.has(d.motif);
 function lengan(c, d, o, angkat, t, pose, langkah, lompat) {
   let ex = angkat ? 52 : 43, ey = angkat ? -128 : -85, x = angkat ? 54 : 38;
   let y = angkat ? -162 - Math.sin(t * 9 + o) * 6 : -63;
@@ -444,6 +535,14 @@ function lengan(c, d, o, angkat, t, pose, langkah, lompat) {
     c.strokeStyle = warna; c.lineWidth = tebal; c.beginPath();
     c.moveTo(25, -108); c.lineTo(ex, ey); c.lineTo(x, y); c.stroke();
     bulat(c, x, y, tebal * 0.56, warna);
+  }
+  if (lenganPanjang(d)) { // sampai pergelangan, telapak tetap terlihat
+    const u = x - ex, v = y - ey, p = Math.max(0.35, 1 - 9 / Math.hypot(u, v));
+    for (const [tebal, warna] of [[22, TINTA], [16, d.shirt]]) {
+      c.strokeStyle = warna; c.lineWidth = tebal; c.lineCap = tebal > 20 ? 'butt' : 'round'; c.beginPath();
+      c.moveTo(25, -108); c.lineTo(ex, ey); c.lineTo(ex + u * (tebal > 20 ? p + 0.06 : p - 0.16), ey + v * (tebal > 20 ? p + 0.06 : p - 0.16)); c.stroke();
+    }
+    c.lineCap = 'round';
   }
   if (angkat && !gaya) bulat(c, x - 7, y + 2, 4.5, d.skin);
   if (pose === 'tunjuk' && o > 0) { garis(c, x, y, x + 17, y - 4, 13, TINTA); garis(c, x, y, x + 17, y - 4, 7, d.skin); }
@@ -755,7 +854,7 @@ function ekspresi(c, d, mood, look, tutup, rasa = '') {
 
 /**
  * Orang menghadap depan. (x, y) = telapak kaki, tinggi sekitar 200 x s. mood: 0 marah sampai 1 senang.
- * rasa: raut kuat (lihat RAUT). pose: 'engklek', 'lari', 'jaga', 'hitung', 'bawa', atau salah satu GAYA.
+ * rasa: raut kuat (lihat RAUT). pose: 'engklek', 'lari', 'jaga', 'hitung', 'bawa', 'jongkok', atau salah satu GAYA.
  * rata: semua setinggi sama, untuk potret dan untuk permainan yang menghitung tinggi badan.
  */
 function orang(c, x, y, s, who, {
@@ -768,8 +867,8 @@ function orang(c, x, y, s, who, {
   const gaya = cara || pose, depan = DEPAN.has(gaya), joget = pose === 'joget' ? Math.sin(t * 6 || 0.9) : 0;
   c.save(); c.translate(x, y); c.scale(s, s); c.lineCap = 'round'; c.lineJoin = 'round';
   if (legs && shadow) lonjong(c, 0, 0, 46 * w, 9, 'rgba(30,16,60,.25)');
-  if (legs) { c.save(); c.scale(1, k.kaki); kaki(c, d, w, joget ? 'engklek' : pose, joget || langkah, lompat); c.restore(); }
-  c.translate(joget * 5, bob - 55 * k.kaki - Math.abs(joget) * 3); c.rotate(joget * 0.07);
+  if (legs) { c.save(); c.scale(1, k.kaki); if (pose === 'jongkok') jongkok(c, d, w); else kaki(c, d, w, joget ? 'engklek' : pose, joget || langkah, lompat); c.restore(); }
+  c.translate(joget * 5, bob - (pose === 'jongkok' ? 29 : 55) * k.kaki - Math.abs(joget) * 3); c.rotate(joget * 0.07);
   // Dari sini (0, 0) = pinggang.
   c.save(); c.scale(1, k.badan); c.translate(0, 55);
   if (d.style === 'jilbab') bentuk(c, 'M-43 -151 Q-58 -76 -36 -74 H36 Q58 -76 43 -151Z', h, TINTA);
@@ -777,8 +876,8 @@ function orang(c, x, y, s, who, {
   const pegang = o => lengan(c, d, o, arms > 0.5, t, gaya, langkah, lompat);
   const taruh = () => {
     if (!benda || !root.Kampung.barang) return;
-    const [, , u, v] = GAYA[cara](1, t);
-    root.Kampung.barang(c, benda, cara === 'dekap' ? 0 : u * w, cara === 'dekap' ? -74 : v, { t, tanah: 55 * k.kaki / k.badan - 55 - v, rona: parseInt(d.shirt.slice(1), 16) % 3 });
+    const [, , u, v] = GAYA[cara](1, t), tengah = cara === 'dekap' || cara === 'tunggang';
+    root.Kampung.barang(c, benda, tengah ? 0 : u * w, tengah ? -74 : v, { t, tanah: 55 * k.kaki / k.badan - 55 - v, rona: parseInt(d.shirt.slice(1), 16) % 3 });
   };
   c.save(); c.scale(w, 1);
   if (pose !== 'hitung' && !depan) { c.save(); c.scale(1 / w, 1); taruh(); c.restore(); for (const o of [-1, 1]) pegang(o); }
@@ -794,17 +893,19 @@ function orang(c, x, y, s, who, {
     garis(c, o * 28 * w, 50, o * 36 * w, 25, 24, TINTA);
     garis(c, o * 28 * w, 50, o * 36 * w, 25, 18, d.shirt);
     garis(c, o * 36 * w, 25, o * 14, 1, 20, TINTA);
-    garis(c, o * 36 * w, 25, o * 14, 1, 14, d.skin);
+    garis(c, o * 36 * w, 25, o * 14, 1, 14, lenganPanjang(d) ? d.shirt : d.skin);
     bulat(c, o * 14, 1, 13, TINTA); bulat(c, o * 14, 1, 10, d.skin);
   }
   c.restore();
 }
 
 /** Penonton: tiap warga punya tingkahnya sendiri, dan tetap sama selama ia menonton. */
-const TINGKAH = ['bawa', 'dada', 'tepuk', 'bawa', 'joget', 'sorak', 'bawa', 'pinggang', 'tepuk', 'tunjuk', 'bawa'];
+const TINGKAH = ['bawa', 'dada', 'tepuk', 'bawa', 'joget', 'sorak', 'bawa', 'pinggang', 'lompat', 'tunjuk', 'bawa', 'tepuk', 'jongkok'];
 function penonton(c, x, y, s, who, { giliran = who, ...o } = {}) {
-  const pose = TINGKAH[((giliran * 7 + 3) % TINGKAH.length + TINGKAH.length) % TINGKAH.length];
-  orang(c, x, y, s, who, { mood: giliran % 3 ? 0.92 : 1, pose: pose === 'sorak' ? '' : pose, arms: pose === 'sorak' ? 1 : 0, ...o });
+  const pose = TINGKAH[((giliran * 7 + 3) % TINGKAH.length + TINGKAH.length) % TINGKAH.length], sorak = pose === 'sorak' || pose === 'lompat';
+  const naik = pose === 'lompat' && !o.pose ? Math.abs(Math.sin((o.t || 0.35) * 5)) : 0;
+  if (naik) lonjong(c, x, y, 46 * s, 9 * s, 'rgba(30,16,60,.2)');
+  orang(c, x, y - naik * 24 * s, s, who, { mood: giliran % 3 ? 0.92 : 1, pose: sorak ? '' : pose, arms: sorak ? 1 : 0, lompat: naik, shadow: !naik, ...o });
 }
 
 // Titik pusat wajah. Ulur Tarik memakai kepala yang sama pada pose menarik benang.
@@ -917,6 +1018,8 @@ class Lapangan extends Panggung {
     const { L, R, cakrawala: y } = this;
     if (this.malam) root.Kampung.kunang(c, L, R, y - 190, 210, t, 16);
     else root.Kampung.kawanan(c, L, R, this.langit ?? y - 330, t);
+    // Hanya game yang cakrawalanya lega yang mengisi `rombongan` (lihat lewat.js).
+    if (this.rombongan) root.Kampung.lewat(c, this.rombongan, L, R, y + 8, t, { malam: this.malam, ...this.lintasan });
   }
   /** Raut warga yang ikut bereaksi: senang sesudah berhasil, kaget sesudah luput. */
   raut(g, biasa = '') {
@@ -1009,5 +1112,5 @@ function jajan(c, x, y, i, s = 1) {
   c.restore();
 }
 
-root.Kampung = { TAU, rgb, mix, mix2, along, ease, SKY, FLOOR, WARGA, busana, namaWarga, house, palm, town, cloud, tulis, kotak, bulat, lonjong, baju, kepala, orang, penonton, TUBUH, RAUT, GAYA, TINTA, wajah, Panggung, Lapangan, bentuk, garis, jajan };
+root.Kampung = { TAU, rgb, mix, mix2, along, ease, SKY, FLOOR, WARGA, busana, namaWarga, house, palm, town, cloud, tulis, kotak, bulat, lonjong, baju, kepala, orang, penonton, TUBUH, RAUT, GAYA, PAKAIAN, TINTA, BAYANG, wajah, Panggung, Lapangan, bentuk, garis, jajan };
 })(globalThis);

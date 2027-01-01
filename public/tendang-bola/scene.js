@@ -1,6 +1,6 @@
 (function (root) {
 'use strict';
-const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang, penonton, hewan } = Kampung;
+const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang, penonton, hewan, ondel } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return g.pusat(i); }
@@ -19,6 +19,7 @@ root.Scene = class extends Lapangan {
     lonjong(c, 500, 1087, 113, 30, '#3e913f');
   }
   main(c, g, t) {
+    for (const i of [0, 1]) if (i ? this.R > 1130 : this.L < -130) ondel(c, i ? 1092 : -92, 770, .95, i, t || .4);
     hewan(c, 'ayam', 946, 905, .8, { t, arah: -1, aksi: this.gerak('pas', 1) ? 'kokok' : 'patuk' });
     const [x, y] = g.pusat(g.target);
     c.save(); c.translate(x, y); c.rotate(.1 * Math.sin(t * 3));

@@ -18,6 +18,8 @@ root.Scene = class extends Lapangan {
     for (let i = 0; i < 3; i++) lonjong(c, 190 + i * 310, 1130, 130, 27, '#488b40');
   }
   main(c, g, t) {
+    if (this.L < -200) { hewan(c, 'kerbau', -150, 985, 1.15, { t, aksi: 'makan' }); hewan(c, 'bangau', -176, 856, .62, { t, bayang: false }); } // bangau menumpang di punggung kerbau
+    if (this.R > 1150) hewan(c, 'kelinci', 1110, 960, 1.1, { t, arah: -1 });
     hewan(c, 'kambing', 66, 1000, .92, { t, aksi: 'makan', warna: 'putih' });
     hewan(c, 'ayam', 944, 992, .82, { t, warna: 'betina', arah: -1, aksi: 'patuk' });
     for (const [x, f] of [[866, 0], [1002, 1.4]]) hewan(c, 'anakayam', x, 1014, .9, { t: t + f, arah: -1, aksi: 'patuk' });

@@ -92,7 +92,9 @@ Bintang, favorit dan riwayat tamu tersimpan di browser. Keluar dari akun untuk m
 
 <img src="docs/gambar/warga.png" alt="Enam puluh warga kampung dengan tubuh, wajah, dan barang bawaan yang berbeda" width="100%">
 
-Ada 60 warga: bocah ompong, kakek bertongkat, sampai tukang sate yang tidak lepas dari kipasnya. Mereka tertawa, kaget, atau kesal mengikuti permainanmu. Di sekitarnya ada kucing, ayam, bebek, dan kambing kampung.
+Ada 60 warga: bocah penunggang kuda lumping, kakek peniup suling, sampai tukang sate yang tidak lepas dari kipasnya. Ada yang bersarung, berkebaya, bergamis, pakai sepatu bot, atau nyeker. Mereka tertawa, kaget, atau kesal mengikuti permainanmu.
+
+Jalannya juga ramai. Becak, gerobak bakso, sepeda onthel, tukang balon, kereta kelinci, dan ondel-ondel lewat bergantian. Di sekitarnya ada kucing, ayam, bebek, kambing, kerbau, bangau, dan kelinci.
 
 ## Di balik layar
 
@@ -120,6 +122,7 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 | Kerangka bersama: menu, hari, jeda, kirim skor | `public/inti/main.js`, `main.css` |
 | Gambar bersama: langit, rumah, orang, percikan | `public/inti/kampung.js` |
 | Hewan kampung dan barang bawaan warga | `public/inti/hewan.js` |
+| Pedagang, kendaraan, ondel-ondel, dan perahu yang melintas | `public/inti/lewat.js` |
 | Suara dan musik | `public/inti/suara.js` |
 | Angka acak, waktu, dan nyawa | `public/inti/alat.js` |
 | Halaman game (satu untuk semua) | `src/pages/main/[game].astro` |
@@ -156,7 +159,8 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 - Judul memakai Chango putih bergaris tepi malam. Teks dan angka memakai Gabarito.
 - Tiap game punya latar dan warna utama sendiri; orang, rumah, dan pohon diambil dari `inti/kampung.js` supaya tetap satu kampung.
 - Tiap warga punya tubuh, ciri wajah, dan barang bawaan sendiri (`SOSOK`). Panggil `orang` dengan `pose` dan `rasa` supaya warga ikut bereaksi pada permainan, dan `penonton` untuk kerumunan. Pakai `rata: true` kalau tinggi badan menentukan permainan atau bingkai potret.
-- Hewan hanya penghias. Taruh di luar jalur dan sasaran, supaya tidak disangka rintangan.
+- Bawahan dan alas kaki tiap warga ada di `PAKAIAN`. Warga berjilbab selalu berlengan panjang, apa pun kostumnya.
+- Hewan dan rombongan yang melintas hanya penghias. Taruh di luar jalur dan sasaran, supaya tidak disangka rintangan. Di game yang memakai `Lapangan`, isi `this.rombongan` di `latar` kalau cakrawalanya lega.
 - Teks kecil di dalam gambar game memakai ukuran minimal 36 pada arena selebar 1000, supaya setinggi 14 px di HP.
 - Teks: bahasa sehari-hari, pendek, sedikit bercanda. Kalau pemain kalah, sebutkan apa yang bisa dicoba.
 

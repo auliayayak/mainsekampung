@@ -1,5 +1,8 @@
 {
     "regions": ["sin1"],
+    "env": {
+        "NODE_OPTIONS": "--experimental-require-module"
+    },
     "headers": [
         {
             "source": "/(.*)\\.(js|css|avif|webp|jpg)",

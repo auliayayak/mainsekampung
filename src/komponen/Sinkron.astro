@@ -1,0 +1,16 @@
+---
+const { t } = Astro.props;
+---
+<div class="sinkron" hidden
+  data-kirim={t('Menyinkronkan bintang…')}
+  data-siap={t('Bintang tersinkron')}
+  data-tunggu={t('Bintang tersimpan di perangkat ini. Menunggu koneksi.')}
+  data-gagal={t('Bintang tersimpan di perangkat ini. Belum tersinkron.')}
+  data-penuh={t('Bintang belum tersimpan. Periksa penyimpanan browser.')}>
+  <span role="status"></span>
+  <button type="button" hidden>{t('Coba lagi')}</button>
+</div>
+<style>
+  .sinkron{font:700 16px/1.3 var(--isi);text-align:center;margin:8px auto 0;text-wrap:balance}
+  .sinkron button{cursor:pointer;display:block;margin:auto;font:inherit;text-decoration:underline;text-underline-offset:4px;border:0;background:none;color:inherit;min-height:44px}
+</style>

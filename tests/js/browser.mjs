@@ -3,7 +3,21 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
-import { open, sleep } from './chrome.mjs';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { open as bukaChrome, sleep } from './chrome.mjs';
+
+// Jika pemeriksaan gagal sebelum mengembalikan halaman, tutup Chrome miliknya
+// tanpa mengganggu pemeriksaan lain yang masih berjalan.
+const sesiChrome = new AsyncLocalStorage();
+async function open(...args) {
+  const p = await bukaChrome(...args), sesi = sesiChrome.getStore();
+  if (sesi) {
+    const tutup = p.close;
+    sesi.add(p);
+    p.close = async () => { if (sesi.delete(p)) await tutup(); };
+  }
+  return p;
+}
 import { nyalakan } from './server.mjs';
 
 const { base, matikan } = await nyalakan(), out = process.env.SHOTS;
@@ -14,6 +28,71 @@ const until = async (p, code, ms = 15000) => { for (let t = 0; t < ms; t += 150)
 const overflow = `const w=innerWidth,h=innerHeight;return [...document.querySelectorAll('#game button,#game a,#game h1,#game h2,#game p,#game input,#poin,#tegang,#target,.hari')].filter(e=>e.offsetParent&&!e.closest('.papan')).map(e=>[e.id||e.textContent.trim().slice(0,18),e.getBoundingClientRect()]).filter(([,r])=>r.width&&(r.left<-1||r.right>w+1||r.top<-1)).map(([n])=>n)`;
 const game = '/main/ulur-tarik';
 const checks = {
+  async 'Kartu Jajan: posisi, pasangan dan petunjuk sesuai perangkat'() {
+    const p = await open(base + '/main/kartu-jajan', { width: 1280, height: 800 });
+    await p.run('__game.begin(0)');
+    await until(p, "!__game.g.wait && !!document.querySelector('.akses-kartu button')");
+    assert.match(await p.run("return document.querySelector('#ajar span').textContent"), /Spasi/);
+    const sel = '.akses-kartu button';
+    assert.equal(await p.run(`return [...document.querySelectorAll('${sel}')].filter(b=>b.ariaLabel.endsWith('Tertutup')).length`), 6);
+    const tekan = async code => {
+      for (const type of ['keyDown','keyUp']) await p.send('Input.dispatchKeyEvent',{type,code,key:code==='Space'?' ':code});
+    };
+    await tekan('ArrowRight');
+    assert.match(await p.run('return document.activeElement.ariaLabel'), /Baris 1, kolom 2/);
+    await tekan('Space');
+    await until(p, "__game.g.open.length===1 && !document.activeElement.ariaLabel.includes('Tertutup')");
+    await p.run(`const g=__game.g,i=g.cards.findIndex((v,j)=>j!==1&&v===g.cards[1]);document.querySelectorAll('${sel}')[i].click()`);
+    await until(p, "document.querySelector('.akses-kartu [role=status]').textContent.includes('Cocok!')");
+    await p.run("localStorage.setItem('kartu-jajan:latihan','true');__game.begin(0)");
+    await until(p, "!__game.g.wait");
+    await p.run(`const g=__game.g,b=document.querySelectorAll('${sel}');b[0].click();b[g.cards.lastIndexOf(g.cards[0])].click()`);
+    await until(p, "document.querySelector('.akses-kartu button').ariaLabel.endsWith('Sudah cocok')");
+    await p.run("document.querySelector('#jeda').click()");
+    assert.equal(await p.run("return document.querySelector('.akses-kartu').inert"),true);
+    assert.match(await p.run("return document.querySelector('#aturan').textContent"),/Spasi/);
+    return p;
+  },
+  async 'katalog HP: pencarian, favorit dan riwayat'() {
+    const p = await open(base + '/', { width: 390, height: 844, mobile: true });
+    await until(p, "!!document.querySelector('#cari-game')?.oninput");
+    const hasil = "return [...document.querySelectorAll('.rak li:not([hidden]) [data-game]')].map(a=>a.dataset.game)";
+    const grup = await p.run("const j=document.querySelector('#jenis-game');j.selectedIndex=1;j.onchange();return j.value.split(' ').sort()");
+    assert.deepEqual((await p.run(hasil)).sort(), grup);
+    await p.run("document.querySelector('#temuan button').click()");
+    await p.run("const c=document.querySelector('#cari-game');c.value='SATÉ';c.oninput()");
+    assert.deepEqual(await p.run(hasil), ['sate-bakar']);
+    await p.run("document.querySelector('.rak li:not([hidden]) .favorit').click();document.querySelector('#temuan button').click();document.querySelector('[data-pilah=favorit]').click()");
+    assert.deepEqual(await p.run(hasil), ['sate-bakar']);
+    assert.equal(await p.run("return document.querySelector('.rak li:not([hidden])').offsetWidth === document.querySelector('.rak').clientWidth"), true);
+    await p.run("document.querySelector('.rak li:not([hidden]) .favorit').click()");
+    assert.deepEqual(await p.run(hasil), []);
+    await p.run("localStorage.setItem('mainsekampung:riwayat',JSON.stringify(['kelereng']));dispatchEvent(new Event('pageshow'));document.querySelector('[data-pilah=riwayat]').click()");
+    assert.deepEqual(await p.run(hasil), ['kelereng']);
+    return p;
+  },
+  async 'lencana baru: kirim skor lalu buka hadiah di profil'() {
+    const { initializeApp } = await import('firebase-admin/app');
+    const { getFirestore } = await import('firebase-admin/firestore');
+    const { masuk } = await import('../../src/server/akun.js');
+    const db = getFirestore(initializeApp({ projectId: 'demo-uji-' + new URL(base).port }, 'hadiah-browser'));
+    const p = await open(base + '/robots.txt', { width: 390, height: 844, mobile: true });
+    await p.send('Network.setCookie', { name: 'kampung', value: await masuk(db, 'hadiah-browser'), url: base, httpOnly: true, path: '/' });
+    await p.send('Page.navigate', { url: base + '/main/balap-karung' });
+    await until(p, '!!window.__game');
+    await p.run("localStorage.setItem('balap-karung:latihan','true');return __game.daily()");
+    await until(p, "__game.g.daily && !document.querySelector('#hud').hidden");
+    await sleep(600);
+    await p.run("__game.g.hits=1;__game.g.score=100;__game.g.finish('win','cukup')");
+    await until(p, "!document.querySelector('#kirim').hidden");
+    await p.run("document.querySelector('#nama').value='Rina';document.querySelector('#kirim').requestSubmit()");
+    await until(p, "!document.querySelector('#hadiah-akun').hidden");
+    assert.match(await p.run("return document.querySelector('#hadiah-akun').textContent"),/Skor perdana.*Balap Karung/);
+    await p.run("document.querySelector('#hadiah-akun').click()");
+    await until(p, "document.querySelectorAll('#lencana .baru.dapat').length===2");
+    assert.ok(await p.run("return document.querySelector('#profil').open && document.activeElement.matches('#lencana .baru')"));
+    return p;
+  },
   async 'profil Google: edit wajah dan nama lalu keluar di HP'(shot) {
     // Identitas pengujian hanya masuk ke emulator. Tidak ada rute login khusus untuk pengujian.
     assert.ok(process.env.FIRESTORE_EMULATOR_HOST);
@@ -28,10 +107,32 @@ const checks = {
     await until(p, "document.querySelector('#profil')?.open && !document.querySelector('#sunting').hidden");
     await p.run("document.querySelector('[data-arah=\"-1\"]').click();document.querySelector('#panggilan').value='Tari';document.querySelector('#sunting').requestSubmit()");
     await until(p, "document.querySelector('#status-akun').textContent==='Profil tersimpan.'");
-    assert.deepEqual(await p.run("const d=document.querySelector('#profil'),p=(await(await fetch('/api/akun')).json()).profil;return [p.nama,p.wajah,d.scrollWidth<=d.clientWidth,d.querySelectorAll('#lencana li').length]"), ['Tari',39,true,5]);
+    assert.deepEqual(await p.run("const d=document.querySelector('#profil'),p=(await(await fetch('/api/akun')).json()).profil;return [p.nama,p.wajah,d.scrollWidth<=d.clientWidth,d.querySelectorAll('#lencana li').length]"), ['Tari',59,true,30]);
     await shot(p, 'profil');
+    assert.equal(await p.run("return document.querySelectorAll('#kostum option:disabled').length"), 3);
+    await p.run("document.querySelector('#pilih-warga summary').click()");
+    await until(p, "document.querySelectorAll('#galeri button').length === 60");
+    assert.deepEqual(await p.run("const g=document.querySelector('#galeri'),b=g.querySelector('[aria-pressed=true]');return [g.querySelectorAll('[tabindex=\\\"0\\\"]').length,b.offsetTop>=g.scrollTop,b.offsetTop+b.offsetHeight<=g.scrollTop+g.clientHeight]"), [1,true,true]);
+    await p.run("const b=document.querySelector('#galeri [aria-pressed=true]');b.focus();b.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));document.activeElement.click()");
+    assert.equal(await p.run("return document.querySelector('#draf').hidden"),false);
+    await p.run("document.querySelector('#batal-edit').click()");
+    assert.match(await p.run("return document.querySelector('#pilih-warga b').textContent"), /60\/60/);
+    await p.run("const i=document.querySelector('#panggilan');i.value='Rini';i.dispatchEvent(new Event('input'));window.teksKartu=[];HTMLAnchorElement.prototype.click=()=>{};const asli=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(...a){if(this.canvas.width===1080)teksKartu.push(a[0]);return asli.apply(this,a)};document.querySelector('#kartu-profil').click()");
+    await until(p, "teksKartu.includes('Rini')");
+    assert.equal(await p.run("return (await(await fetch('/api/akun')).json()).profil.nama"),'Rini');
+    await p.run("document.querySelector('#lihat-medali').click()");
+    assert.equal(await p.run("return document.querySelectorAll('#lencana img').length"), 22);
+    await p.run("window.normalFetch=window.fetch;window.fetch=async()=>new Response('{}',{status:503});Simpan.catat('sate-bakar',[2,1])");
+    await until(p, "!document.querySelector('.sinkron button').hidden");
+    assert.match(await p.run("return document.querySelector('.sinkron').textContent"),/Belum tersinkron/);
+    await p.run("window.fetch=normalFetch;document.querySelector('.sinkron button').click();localStorage.setItem('sate-bakar:bintang','[1]');Simpan.catat('sate-bakar',[3,1])");
+    await until(p, "document.querySelector('.sinkron span').textContent==='Bintang tersinkron' && localStorage.getItem(''+JSON.parse(localStorage.getItem('mainsekampung:ruang')).ruang+':antrean')==='{}'");
+    await until(p, "localStorage.getItem(Simpan.kunci('sate-bakar:bintang'))==='[3,1,0,0,0,0,0]'");
+    assert.equal(await p.run("return (await(await fetch('/api/akun')).json()).profil.bintang['sate-bakar'][0]"), 3);
     await p.run("document.querySelector('#keluar').click()");
     await until(p, "!document.querySelector('#tamu').hidden");
+    assert.equal(await p.run("return localStorage.getItem(Simpan.kunci('sate-bakar:bintang'))"), '[1]');
+    assert.equal(await p.run("return document.querySelector('#judul-lencana span').textContent"),'Pratinjau lencana');
     assert.equal(await p.run("return (await(await fetch('/api/akun')).json()).profil"), null);
     return p;
   },
@@ -321,15 +422,15 @@ const checks = {
     const p = await open(base + '/robots.txt', { width: 390, height: 844, mobile: true }), hari = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), buka = async q => { await p.send('Page.navigate', { url: base + '/main/kelereng?harian' + q }); await until(p, '!!window.__game&&location.search.length>5'); await sleep(400); };
     await buka('&dari=Budi&skor=300&hari=' + hari); await p.run("localStorage.setItem('kelereng:latihan','true')"); await shot(p, 'tantang-menu'); const isi = "return ['#tantang strong','#tantang span','#harian strong'].map(s=>document.querySelector(s).textContent)"; assert.deepEqual(await p.run(isi), ['Budi', ' menantangmu: 300 poin. Bisa lebih?', 'Terima tantangan']);
     await p.run("document.querySelector('#harian').click()"); await until(p, '__game.g.daily'); assert.match(await p.run("return document.querySelector('#kenalan').textContent"), /^Kejar 300 poin/); await p.run('__game.g.score=300'); await sleep(200); assert.doesNotMatch(await p.run("return document.querySelector('#kenalan').textContent"), /terlewati/); await p.run('__game.g.score=450'); await until(p, "/^Budi terlewati!/.test(document.querySelector('#kenalan').textContent)", 2000); await shot(p, 'tantang-salip');
-    await p.run("__game.g.hits=5;__game.g.finish('win','cukup')"); await until(p, "!document.querySelector('#panel').hidden"); await sleep(700); await shot(p, 'tantang-menang'); const hasil = "return [document.querySelector('#duel p').textContent,[...document.querySelectorAll('#duel li')].map(l=>l.textContent).join(),document.querySelector('#bagikan').textContent,document.querySelector('#dukung').hidden]"; assert.deepEqual(await p.run(hasil), ['Kamu mengalahkan Budi, lebih 150 poin!', '1Kamu450,2Budi300', 'Tantang balik', false]);
+    await p.run("__game.g.hits=5;__game.g.finish('win','cukup')"); await until(p, "!document.querySelector('#panel').hidden"); await sleep(700); await shot(p, 'tantang-menang'); const hasil = "return [document.querySelector('#duel p').textContent,[...document.querySelectorAll('#duel li')].map(l=>l.textContent).join(),document.querySelector('#bagikan').textContent,document.querySelector('#dukung').hidden]"; assert.deepEqual(await p.run(hasil), ['Kamu mengalahkan Budi, lebih 150 poin!', '1Kamu450,2Budi300', 'Tantang balik', true]);
     await p.run("document.querySelector('#lanjut').click()"); await until(p, "document.querySelector('#panel').hidden&&__game.g.state==='play'"); await p.run("__game.g.score=100;__game.g.finish('win','cukup')"); await until(p, "!document.querySelector('#panel').hidden"); assert.deepEqual(await p.run(hasil), ['Kurang 200 poin dari Budi.', '1Budi300,2Kamu100', 'Tantang teman', true]);
     await buka('&skor=2300&hari=2026-12-30'); assert.deepEqual(await p.run(isi), ['Temanmu', ' menantangmu: 2.300 poin pada 30 Desember. Bisa lebih?', 'Terima tantangan']);
     await buka('&dari=Wwwwwww%20Wwwwww&skor=9999999&hari=2026-12-30'); for (const [w, h] of [[390, 664], [320, 568], [740, 360], [1280, 720]]) { await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 900 }); await sleep(400); await shot(p, 'tantang-' + w); assert.deepEqual(await p.run(overflow), [], 'menu ' + w); const sisa = await p.run("const m=document.querySelector('#menu');return m.scrollHeight-m.clientHeight"); assert.ok(sisa <= 0, `menu tantangan lebih ${sisa} px di ${w}x${h}`); }
     await buka('&dari=%3Cb%3E&skor=abc&hari=' + hari); assert.equal(await p.run("return document.querySelector('#tantang').hidden"), true); return p;
   },
   async 'ajakan bintang GitHub: sekali sehari, dan berhenti setelah dibuka'(shot) {
-    const p = await open(base + '/main/kelereng', { width: 320, height: 568, mobile: true }), menang = async () => { await p.run("__game.begin(0);__game.g.finish('win','cukup')"); await until(p, "!document.querySelector('#panel').hidden"); return p.run("return !document.querySelector('#dukung').hidden"); };
-    await p.run("localStorage.setItem('kelereng:latihan','true')"); assert.equal(await menang(), true); await sleep(700); await p.run("document.querySelector('#panel').scrollTop=9999"); await shot(p, 'dukung-320'); assert.equal(await p.run("const a=document.querySelector('#panel');return a.scrollWidth-a.clientWidth"), 0); assert.equal(await menang(), false);
+    const p = await open(base + '/main/kelereng', { width: 320, height: 568, mobile: true }), menang = async () => { await p.run("__game.begin(0);__game.g.finish('win','cukup')"); await until(p, "!document.querySelector('#panel').hidden"); assert.equal(await p.run("return document.querySelector('#panel').contains(document.querySelector('#dukung'))"), false); return p.run("document.querySelector('#kembali').click();return !document.querySelector('#dukung').hidden"); };
+    await p.run("localStorage.setItem('kelereng:latihan','true')"); assert.equal(await menang(), true); await sleep(700); await p.run("document.querySelector('#menu').scrollTop=9999"); await shot(p, 'dukung-320'); assert.equal(await p.run("const a=document.querySelector('#menu');return a.scrollWidth-a.clientWidth"), 0); assert.equal(await menang(), false);
     await p.run("localStorage.setItem('mainsekampung:github','\"2026-01-01\"')"); assert.equal(await menang(), true); await p.run("const a=document.querySelector('#dukung a');a.addEventListener('click',e=>e.preventDefault());a.click();"); assert.equal(await p.run("return localStorage.getItem('mainsekampung:github')"), '"sudah"'); assert.equal(await menang(), false);
     await p.send('Page.navigate', { url: base + '/' }); await until(p, "!!document.querySelector('#ajak-teman')"); await p.run("window.__ajak=[];navigator.share=async d=>{__ajak.push(d.url)};document.querySelector('#ajak-teman').scrollIntoView({block:'center',behavior:'instant'})"); await sleep(400); await shot(p, 'dukung-depan'); await p.run("document.querySelector('#ajak-teman').click()"); await until(p, '__ajak.length===1'); assert.equal(await p.run('return __ajak[0]'), base + '/'); return p;
   },
@@ -653,6 +754,7 @@ Object.assign(checks, {
   async 'halaman depan: semua game, papan, dan ukuran HP'(shot) {
     const { run } = await (await fetch(base + '/api/bakso-malam/mulai', { method: 'POST' })).json(); await sleep(1500); const kirim = await fetch(base + '/api/bakso-malam/skor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ run, player: 'c'.repeat(32), name: 'Wati', score: 150, hits: 1, bonus: 0 }) }); assert.equal(kirim.status, 200);
     const p = await open(base + '/', { width: 1440, height: 860 }); await until(p, `!/Memuat/.test(document.querySelector('#kabar').textContent)`); assert.match(await p.run(`return document.querySelector('[data-juara=bakso-malam] button').textContent`), /Bakso MalamJuara hari ini: (Wati|Tono)[\d.]+$/); /* Tono dari uji Bakso Malam bisa lebih dulu masuk papan yang sama */ assert.match(await p.run(`return document.querySelector('[data-juara=bakso-malam] .rinci').textContent`), /Wati150/); assert.equal(await p.run(`return document.querySelector('[data-rebut=bakso-malam]')`), null); assert.match(await p.run(`return document.querySelector('[data-game=bakso-malam] .rekor').textContent`), /memimpin hari ini/); await sleep(300); await shot(p, 'depan'); assert.deepEqual(await p.run(`return [...document.querySelectorAll('.rak a')].map(a=>a.dataset.game).sort()`), [...GAMES].sort());
+    assert.match(await p.run("return document.querySelector('[data-juara=bakso-malam] .kejar a').getAttribute('href')"), /^\/main\/bakso-malam\?harian&dari=(Wati|Tono)&skor=/);
     await p.run(`for(const i of document.images)i.loading='eager';await Promise.all([...document.images].map(i=>i.decode()));document.querySelector('[data-juara=bakso-malam] button').click()`); const berat = await p.run(`return performance.getEntriesByType('resource').filter(r=>/\\.(avif|webp|jpg)/.test(r.name)).reduce((a,r)=>a+r.transferSize,0)/1024`); assert.equal(await p.run(`return document.querySelector('.dukung a').href`), 'https://github.com/auliayayak/mainsekampung'); assert.ok(berat > 50 && berat < 400, `gambar halaman depan ${Math.round(berat)} KB`); assert.deepEqual(await p.run(`const l=document.querySelector('[data-juara=bakso-malam]');return [l.querySelector('button').getAttribute('aria-expanded'),l.querySelector('.rinci').hidden,l.querySelectorAll('.rinci .papan li').length>=2,l.querySelector('a').getAttribute('href')]`), ['true', false, true, '/main/bakso-malam?harian']);
     const full = async n => { const h = await p.run('return document.documentElement.scrollHeight'); if (out) writeFileSync(join(out, n + '.png'), await p.shot(true, { x: 0, y: 0, width: await p.run('return innerWidth'), height: h, scale: 0.7 })); }; await full('depan-penuh');
     for (const w of [390, 320]) { await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: 760, deviceScaleFactor: 1, mobile: true }); await sleep(400); assert.ok(await p.run('return document.documentElement.scrollWidth<=innerWidth'), `melebar di ${w}`); assert.ok(await p.run(`const a=document.querySelector('.merek').getBoundingClientRect(),b=document.querySelector('.ke-papan').getBoundingClientRect();return a.right<b.left&&b.right<=innerWidth-16`), `kepala halaman sempit di ${w}`); if (w === 390) await full('depan-hp'); } return p;
@@ -664,7 +766,22 @@ Object.assign(checks, {
 const args = process.argv.slice(2), only = args.find(a => !a.startsWith('--')), fungsi = !args.includes('--kecepatan'), laju = !args.includes('--fungsi');
 // Uji yang mengejar ketukan sepersekian detik berjalan satu per satu setelah yang lain selesai.
 const peka = n => ['dua jempol', 'lepas dengan ketukan', 'latihan dengan sentuhan'].some(k => n.includes(k));
-let bad = 0, list = []; const semua = Object.entries(checks).filter(([n]) => fungsi && (!only || n.includes(only))); const [ke, dari] = (args.find(a => a.startsWith('--bagian=')) || '=1/1').split('=')[1].split('/').map(Number), sendiri = args.includes('--peka'); list = sendiri ? [] : semua.filter(([n]) => !peka(n)).filter((_, i) => i % dari === ke - 1); const next = async () => { for (let c; (c = list.shift());) { const [name, f] = c, shot = async (p, n) => { if (out) writeFileSync(join(out, n + '.png'), await p.shot()); }; let p; try { p = await f(shot); assert.deepEqual(p.errors.filter(e => !/422/.test(e)), []); console.log('ok   ' + name); } catch (e) { bad++; console.log('GAGAL ' + name + '\n  ' + e.message); } finally { await p?.close(); } } };
+let bad = 0, list = []; const semua = Object.entries(checks).filter(([n]) => fungsi && (!only || n.includes(only))); const [ke, dari] = (args.find(a => a.startsWith('--bagian=')) || '=1/1').split('=')[1].split('/').map(Number), sendiri = args.includes('--peka'); list = sendiri ? [] : semua.filter(([n]) => !peka(n)).filter((_, i) => i % dari === ke - 1); const next = async () => {
+  for (let c; (c = list.shift());) {
+    const [name, f] = c, sesi = new Set();
+    const shot = async (p, n) => { if (out) writeFileSync(join(out, n + '.png'), await p.shot()); };
+    try {
+      const p = await sesiChrome.run(sesi, () => f(shot));
+      assert.deepEqual(p.errors.filter(e => !/422/.test(e)), []);
+      console.log('ok   ' + name);
+    } catch (e) {
+      bad++;
+      console.log('GAGAL ' + name + '\n  ' + e.message);
+    } finally {
+      await Promise.all([...sesi].map(p => p.close()));
+    }
+  }
+};
 await Promise.all(dari > 1 ? [next(), next(), next()] : [next(), next(), next(), next()]); /* server uji melayani satu permintaan sekaligus; lebih dari empat Chrome membuatnya antre */ list = sendiri || dari === 1 ? semua.filter(([n]) => peka(n)) : []; await next();
 
 // Kecepatan diukur paling akhir, satu per satu, supaya Chrome lain tidak mengganggu angkanya.

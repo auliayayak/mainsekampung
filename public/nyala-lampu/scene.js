@@ -3,6 +3,7 @@
 const { Lapangan, bentuk, garis, kotak, bulat, lonjong } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
+  tunjuk(g, i) { return g.pusat(i); }
   latar(c) {
     this.kampung(c, 1040, '#291957', '#423160', true);
     for (let i = 0; i < 3; i++) {
@@ -14,6 +15,15 @@ root.Scene = class extends Lapangan {
   main(c, g) {
     g.lampu.forEach((on, i) => {
       const [x, y] = g.pusat(i); c.save(); c.translate(x, y);
+      if (this.aksi && !this.calm) {
+        const [a, b] = g.pusat(this.aksi.i);
+        const jarak = Math.abs(a - x) + Math.abs(b - y);
+        const p = (this.t - this.aksi.at - jarak / 3000) / .31;
+        if (jarak <= g.size && p >= 0 && p < 1) {
+          const s = 1 + .1 * Math.sin(p * Math.PI);
+          c.scale(s, s);
+        }
+      }
       if (on) {
         const cahaya = c.createRadialGradient(0, 0, 70, 0, 0, 191);
         cahaya.addColorStop(0, '#ffb44398'); cahaya.addColorStop(1, '#ffb44300');

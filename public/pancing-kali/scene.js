@@ -3,6 +3,7 @@
 const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
+  tunjuk(g, i) { return [500, 647]; }
   latar(c) {
     this.kampung(c, 415, '#ff9173', '#219db5');
     const grad = c.createLinearGradient(0, 420, 0, 1250);
@@ -17,7 +18,7 @@ root.Scene = class extends Lapangan {
   }
   main(c, g, t) {
     const pull = g.tali ? Math.sin(Math.PI * g.tali / .8) : 0;
-    orang(c, 220, 395, 1.37, 35, { t, look: 1, arms: true });
+    orang(c, 220, 395, 1.37, this.pemain(35), { t, look: 1, arms: true });
     garis(c, 281, 241, 500, 79, 21, tinta); garis(c, 281, 239, 500, 77, 12, '#ffb349');
     const y = 735 - pull * 367;
     garis(c, 500, 80, 500, y, 6, '#fff');
@@ -26,8 +27,14 @@ root.Scene = class extends Lapangan {
       garis(c, x, 590, x, 951, 5, '#fffabd95');
       lonjong(c, x, 583, 41, 21, tinta); lonjong(c, x, 580, 35, 15, kuning);
     }
+    for (let j = 0; j < 3; j++) {
+      const r = (t * .78 + j / 3) % 1;
+      c.save(); c.globalAlpha = 1 - r;
+      c.beginPath(); c.ellipse(500, 741, 27 + 105 * r, 8 + 21 * r, 0, 0, Math.PI * 2);
+      c.strokeStyle = '#e3ffff'; c.lineWidth = 6; c.stroke(); c.restore();
+    }
     c.save(); c.translate(g.x, 831 - (g.kena ? pull * 367 : 0)); c.scale(Math.cos(g.fase) > 0 ? 1 : -1, 1);
-    c.rotate(Math.sin(t * 6) * .07);
+    c.rotate(Math.sin(t * 6) * .07 + (g.kena ? Math.sin(t * 28) * pull * .39 : 0));
     bentuk(c, 'M-55 0 Q-147 -89 -127 0 Q-147 89 -55 0Z', jambu, tinta, 7);
     bentuk(c, 'M-48 -36 Q-18 -124 43 -40Z', kuning, tinta, 7);
     lonjong(c, 0, 0, 99, 66, tinta); lonjong(c, 0, 0, 92, 59, ['#ff8a22', '#ff5983', '#ffe14f'][g.ikan % 3]);

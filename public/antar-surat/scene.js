@@ -3,6 +3,7 @@
 const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
+  tunjuk(g, i) { return g.pusat(i); }
   latar(c) { this.kampung(c, 194, '#69d4ff', '#66b956'); }
   main(c, g, t) {
     for (let i = 0; i < g.cols * g.rows; i++) {
@@ -25,7 +26,13 @@ root.Scene = class extends Lapangan {
     bentuk(c, 'M-56 -34 H56 V42 H-56Z M-56 -34 L0 12 L56 -34', null, tinta, 7);
     bulat(c, 0, 9, 13, jambu); c.restore();
     const [a, b] = g.pusat(g.pos);
-    orang(c, a, b + 86, .99, 34, { t, look: Math.sign(x - a), pose: 'lari', langkah: Math.sin(g.wait * 22) });
+    const u = this.calm ? 0 : Math.max(0, 1 - (this.t - (this.aksi?.at ?? -1)) / .14);
+    const [d, e] = g.pusat(this.aksi?.from ?? g.pos);
+    if (this.gerak('pas', .45)) {
+      c.save(); c.translate(a, b - 124 * this.gerak('pas', .45));
+      kotak(c, -50, -31, 100, 62, 9, '#fff'); bentuk(c, 'M-50 -30 L0 8 L50 -30', null, tinta, 6); c.restore();
+    }
+    orang(c, a + (d - a) * u, b + 86 + (e - b) * u - 16 * Math.sin(Math.PI * u), .99, this.pemain(34), { t, look: Math.sign(x - a), pose: 'lari', langkah: Math.sin(g.wait * 22) });
   }
 };
 })(globalThis);

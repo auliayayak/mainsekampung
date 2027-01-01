@@ -3,6 +3,7 @@
 const { Lapangan, bentuk, garis, jajan, kotak, bulat, lonjong, tulis, orang } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
+  tunjuk(g, i) { return [177 + i * 323, 858]; }
   latar(c) {
     this.kampung(c, 680, '#ff9cb1', '#b95449');
     for (let i = -20; i < 28; i++) kotak(c, i * 130, this.T - 200, 131, 225 - this.T, 45, i % 2 ? jambu : '#fff5d6');
@@ -23,7 +24,12 @@ root.Scene = class extends Lapangan {
     bentuk(c, 'M-160 -171 H160 L110 176 H-110Z', '#dcf7ff', tinta, 12);
     for (let i = 0; i < g.lapis; i++) {
       const h = 312 / g.resep.length, w = 192 + i * h * .27;
-      kotak(c, -w / 2, 161 - (i + 1) * h, w, h, 12, [kuning, '#ff4c74', '#69c452'][g.resep[i]]);
+      const masuk = i === g.lapis - 1 ? this.gerak('isi', .23) : 0;
+      kotak(c, -w / 2, 161 - (i + 1) * h + masuk * 22, w, h - masuk * 22, 12, [kuning, '#ff4c74', '#69c452'][g.resep[i]]);
+    }
+    if (g.lapis) for (const d of [-1, 0, 1]) {
+      c.save(); c.translate(63 * d, 188 - g.lapis * 312 / g.resep.length + d * 5); c.rotate(.28 * d);
+      kotak(c, -22, -22, 44, 44, 11, '#ffffffa8'); kotak(c, -16, -16, 26, 10, 4, '#fff'); c.restore();
     }
     lonjong(c, 0, -171, 161, 32, tinta); lonjong(c, 0, -172, 151, 23, '#8bd6e3');
     garis(c, -113, -111, -89, 35, 19, '#fff9'); c.restore();

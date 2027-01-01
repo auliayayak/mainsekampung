@@ -3,6 +3,7 @@
 const { Lapangan, bentuk, garis, kotak, lonjong, orang } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
+  tunjuk(g, i) { return [259 + i * 483, 954]; }
   latar(c) {
     this.kampung(c, 380, '#f3835e', '#ffbc63');
     for (let i = 0; i < 14; i++) orang(c, 70 * i + 40, 411, .68, i + 9, { arms: i % 2 });
@@ -15,8 +16,13 @@ root.Scene = class extends Lapangan {
       const x = i ? 694 : 301, p = i ? (g.daily ? g.t % 15 / 15 : 1 - g.time / g.level.time) : maju;
       const hop = i ? Math.abs(Math.sin(t * 4)) : Math.sin(Math.min(g.wait, .26) * Math.PI / .26);
       const y = 922 - p * 343 - hop * 60;
+      const debu = this.gerak('pas', .48);
+      if (!i && debu) for (const d of [-1, 1]) {
+        lonjong(c, x + d * (64 + debu * 42), y + hop * 60 - 18, 41 * debu, 29 * debu, '#fff6ceaa');
+        lonjong(c, x + d * (65 + debu * 83), y + hop * 60 - 38, 18 * debu, 15 * debu, '#fff6ce95');
+      }
       lonjong(c, x, y + hop * 60, 114, 25, '#7234334a');
-      orang(c, x, y, 1.54, i ? 17 : 0, { shadow: false, t, look: i ? -1 : 1 });
+      orang(c, x, y, 1.54, i ? 17 : this.pemain(0), { shadow: false, t, look: i ? -1 : 1 });
       c.save(); c.translate(x, y);
       bentuk(c, 'M-104 -143 Q0 -118 104 -143 L88 -80 Q124 9 62 0 H-72 Q-117 -5 -84 -87Z', '#cc8747', tinta, 9);
       for (let a = -54; a < 60; a += 29) garis(c, a, -110, a + 13, -22, 13, '#fac475');

@@ -15,6 +15,18 @@ const main = (isi = {}, waktu = PAGI, lama = 125, game = 'ulur-tarik') => kirim(
 const papan = async (waktu = PAGI, game = 'ulur-tarik') => (await semuaPapan(db, waktu))[game];
 const ditolak = status => e => (assert.equal(e.status, status, e.stack), true);
 
+test('pekan baru dimulai Senin WIB, kiriman dari Minggu tidak menimpa peringkat baru', async () => {
+    const malam = jam('2027-01-03T23:59:00'), senin = malam + 60000;
+    await main({ score: 1500 }, PAGI);
+    assert.equal((await papan(malam)).mingguan[0].score, 1500);
+    assert.deepEqual((await papan(senin)).mingguan, []);
+    await main({ player: b, name: 'Sari', score: 800 }, senin);
+    await main({ score: 2000 }, malam, 200);
+    const hasil = await papan(senin);
+    assert.deepEqual(hasil.mingguan.map(r => r.name), ['Sari']);
+    assert.equal(hasil.semua[0].score, 2000);
+});
+
 test('semua orang mendapat bibit yang sama di hari yang sama', () => {
     const x = mulai(kunci, 'ulur-tarik', PAGI), y = mulai(kunci, 'ulur-tarik', PAGI);
     assert.equal(x.seed, y.seed); assert.notEqual(x.run, y.run);
@@ -46,7 +58,7 @@ test('hanya skor terbaik hari itu yang dihitung', async () => {
 
 test('papan sepanjang masa memuat tiap pemain satu kali', async () => {
     const besok = PAGI + 864e5; await main({ score: 2000 }); await main({ score: 500 }, besok);
-    assert.deepEqual(await papan(besok), { hari: [{ rank: 1, name: 'Budi', score: 500 }], semua: [{ rank: 1, name: 'Budi', score: 2000 }] });
+    assert.deepEqual(await papan(besok), { hari: [{ rank: 1, name: 'Budi', score: 500 }], mingguan: [{ rank: 1, name: 'Budi', score: 2000 }], semua: [{ rank: 1, name: 'Budi', score: 2000 }] });
     assert.deepEqual((await papan(besok + 864e5)).hari, [], 'papan kemarin tidak tampil sebagai papan hari ini');
 });
 
@@ -77,7 +89,7 @@ test('skor yang mustahil ditolak', async () => {
     await assert.rejects(main({}, PAGI, 3), ditolak(422)); await assert.rejects(main({ score: 999999 }), ditolak(422)); await assert.rejects(main({ bonus: 6 }), ditolak(422));
     for (const isi of [{ score: 0 }, { score: '900' }, { score: 1.5 }, { hits: -1 }, { player: 'x' }, { run: 7 }]) await assert.rejects(main(isi), ditolak(422));
     for (const isi of [null, 'teks', []]) await assert.rejects(kirim(db, kunci, 'ulur-tarik', isi, PAGI), ditolak(422));
-    assert.deepEqual(await papan(), { hari: [], semua: [] });
+    assert.deepEqual(await papan(), { hari: [], mingguan: [], semua: [] });
 });
 
 test('tiket palsu, kedaluwarsa, atau milik game lain ditolak', async () => {
@@ -98,7 +110,7 @@ test('kode pemain tidak pernah keluar dari server', async () => {
 });
 
 test('tiap game punya papan sendiri', async () => {
-    await main(); assert.deepEqual(await papan(PAGI, 'congklak'), { hari: [], semua: [] });
+    await main(); assert.deepEqual(await papan(PAGI, 'congklak'), { hari: [], mingguan: [], semua: [] });
 });
 
 test('halaman depan yang ramai hanya membaca Firestore sekali tiap 30 detik', async () => {
@@ -112,7 +124,7 @@ test('menghapus nama menyusun ulang papannya', async () => {
     await main({ score: 2000 }, PAGI - 864e5); await main({ score: 1500 }); await main({ player: b, name: 'Sari', score: 800 });
     const admin = getFirestore(initializeApp({ projectId: 'demo-uji-papan' }, 'admin')); // daftar tanggal butuh akses admin, yang hanya dikenali emulator lewat gRPC
     assert.equal(await hapusNama(admin, 'Budi'), 2); assert.equal(await hapusNama(admin, 'Budi'), 0);
-    assert.deepEqual(await papan(), { hari: [{ rank: 1, name: 'Sari', score: 800 }], semua: [{ rank: 1, name: 'Sari', score: 800 }] });
+    assert.deepEqual(await papan(), { hari: [{ rank: 1, name: 'Sari', score: 800 }], mingguan: [{ rank: 1, name: 'Sari', score: 800 }], semua: [{ rank: 1, name: 'Sari', score: 800 }] });
 });
 
 test('tiket lama dibersihkan sedikit demi sedikit', async () => {

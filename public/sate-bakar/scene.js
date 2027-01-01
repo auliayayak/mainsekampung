@@ -3,6 +3,7 @@
 const { Lapangan, garis, kotak, bulat, lonjong, tulis, orang, mix } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
+  tunjuk(g, i) { return [g.pusat(i)[0], 509]; }
   latar(c) {
     this.kampung(c, 386, '#46347c', '#874334', true);
     orang(c, 471, 486, 1.72, 39, { arms: true });
@@ -18,6 +19,8 @@ root.Scene = class extends Lapangan {
       c.save(); c.translate(x, 686);
       garis(c, 0, -237, 0, 339, 40, tinta); garis(c, 0, -237, 0, 339, 26, '#ffcb76');
       const d = Math.max(0, Math.min(1, s.panas)), siap = d === 1;
+      c.save();
+      if (this.aksi?.i === i) c.scale(1 - .81 * this.gerak('balik', .28), 1);
       for (let j = -1; j <= 1; j++) {
         c.save(); c.translate(0, j * 130); c.rotate(.13 * Math.sin(i + j * 5));
         kotak(c, -79, -68, 158, 137, 41, tinta);
@@ -26,9 +29,17 @@ root.Scene = class extends Lapangan {
         for (const a of [-1, 0, 1]) garis(c, a * 39 + 8, -7, a * 39 - 8, 33, 13, siap ? '#622136' : '#df684e');
         c.restore();
       }
+      c.restore();
       if (siap) for (let j = 0; j < 3; j++) lonjong(c, Math.sin(t * 3 + j) * 25, -229 - 31 * j, 17, 25, '#fff8');
       kotak(c, -103, 369, 206, 64, 18, tinta); kotak(c, -93, 379, 186, 44, 10, '#ff9b38');
       kotak(c, 11, 379, 82, 44, 10, '#45ce72');
+      if (siap) {
+        c.save(); c.translate(0, -292);
+        bulat(c, 0, 0, 47, tinta); bulat(c, 0, 0, 39, kuning);
+        if (s.balik) Kampung.bentuk(c, 'M-23 3 L-5 21 L26 -17', null, tinta, 12);
+        else Kampung.bentuk(c, 'M19 9 A22 22 0 1 1 12 -17 L22 -7 M23 -25 L23 -6 H4', null, tinta, 9);
+        c.restore();
+      }
       const px = -93 + Math.max(0, s.panas) * 104;
       garis(c, px, 370, px, 428, 13, '#fff');
       tulis(c, s.balik ? '2' : '1', 0, 281, 55, siap ? kuning : '#fff'); c.restore();

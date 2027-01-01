@@ -3,6 +3,7 @@
 const { Lapangan, garis, jajan, kotak, bulat, lonjong, orang } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
+  tunjuk(g, i) { return g.pusat(i); }
   latar(c) {
     this.kampung(c, 261, '#ffcc64', '#177f77');
     for (let x = this.L; x < this.R + 140; x += 96) garis(c, x, 261, x, this.B, 6, '#49ac85');
@@ -13,6 +14,11 @@ root.Scene = class extends Lapangan {
     g.cards.forEach((v, i) => {
       if (v < 0) return;
       const [x, y] = g.pusat(i), s = g.size * .89, open = g.open.includes(i);
+      c.save();
+      c.translate(x, y);
+      const putar = i === this.aksi?.i ? this.gerak('balik', .19) : 0;
+      const cocok = open && g.open.length === 2 && g.match ? this.gerak('pas', .38) : 0;
+      c.scale(1 - .82 * putar + .08 * cocok, 1 + .08 * cocok); c.translate(-x, -y);
       kotak(c, x - s / 2, y - s / 2, s, s + 9, 30, tinta);
       kotak(c, x - s / 2 + 6, y - s / 2 + 6, s - 12, s - 12, 25, open ? '#fff5ce' : '#ffb43c');
       if (open) jajan(c, x, y, v, s / 193);
@@ -24,7 +30,7 @@ root.Scene = class extends Lapangan {
         }
         bulat(c, x, y, s * .11, kuning);
       }
-      this.fokusPetak(c, g, i, x, y, s + 7);
+      c.restore(); this.fokusPetak(c, g, i, x, y, s + 7);
     });
   }
 };

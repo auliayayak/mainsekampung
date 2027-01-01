@@ -12,9 +12,19 @@
 #profil button svg{vertical-align:middle}
 #tutup-profil{position:absolute;right:14px;top:14px}
 #sunting label{display:block;font-weight:700}
-#panggilan{display:block;margin:6px auto 0;width:100%;padding:12px 16px;border:2px solid var(--malam);border-radius:14px;font:inherit;color:inherit;background:white}
+#profil #kostum{margin-bottom:12px}
+#profil #kartu-profil{margin-top:14px}
+#draf{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin-top:12px}
+#draf span{width:100%;font-weight:700}
+#draf .tombol{margin:4px 0}
+#batal-edit{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+#progres-tamu,#syarat-lencana{text-align:left;font-size:16px;margin-bottom:12px}
+#profil .sinkron{color:#13593e}
+#galeri button:focus-visible{outline:3px solid var(--malam);outline-offset:-3px}
+#kostum,#panggilan{display:block;margin:6px auto 0;width:100%;padding:12px 16px;border:2px solid var(--malam);border-radius:14px;font:inherit;color:inherit;background:white}
 #profil .tombol{font-size:18px;margin:16px auto;padding:14px 18px;max-width:100%}
-#keluar{background:transparent;display:block;margin:auto;font-weight:700;color:inherit;text-decoration:underline;padding:8px}
+#kartu-profil{display:block;margin:auto;padding:12px 16px;border:0;border-radius:16px;font:inherit;font-weight:800;color:inherit;background:var(--kunyit);cursor:pointer}
+#keluar{min-height:44px;background:transparent;display:block;margin:auto;font-weight:700;color:inherit;text-decoration:underline;padding:8px}
 #profil ul{list-style:none;padding:0;margin:0}
 #profil li{display:flex;align-items:center;text-align:left;gap:12px;padding:10px 0;border-top:1px solid #2a1a5226;font-size:16px}
 #profil li svg{flex:none}
@@ -27,3 +37,27 @@
 #profil [hidden]{display:none}
 @media(max-width:680px){#buka-profil span{display:none}#buka-profil{padding:10px;width:44px;justify-content:center}}
 @media(max-width:390px){.atas .merek img{display:none}.atas .ke-papan{font-size:14px}}
+.kepala-profil{position:sticky;top:0;background:var(--kapur);z-index:2;text-align:center;padding:18px 60px 10px}
+#profil .dalam{padding-top:0}
+#pencapaian{margin:8px 0}
+#pencapaian strong{font-size:21px}
+#pencapaian progress{display:block;margin:8px auto;width:82%;height:12px;accent-color:#c91757}
+#pencapaian small{font-size:15px;font-weight:700}
+#pilih-warga{margin-bottom:12px}
+#pilih-warga summary,#lihat-medali,#muat-ulang{font:inherit;font-weight:800;color:inherit;border:0;background:none;padding:12px 2px;cursor:pointer}
+#pilih-warga b{font-weight:600;margin-left:6px}
+#galeri{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:38svh;overflow-y:auto;padding:6px;overscroll-behavior:contain}
+#galeri button{min-width:0;cursor:pointer;border:2px solid transparent;border-radius:16px;background:transparent;font:700 14px var(--isi);color:inherit;padding:4px 2px;overflow-wrap:anywhere}
+#galeri button:hover{background:#f6eacb}
+#galeri button[aria-pressed=true]{background:var(--kunyit);border-color:var(--malam)}
+#galeri canvas{width:100%;height:auto;display:block;border-radius:50%;background:#aee7de;margin-bottom:4px}
+#lihat-medali,#muat-ulang{text-decoration:underline;text-underline-offset:4px}
+#lencana li.baru{background:#ffefb7;border-radius:14px;padding-inline:8px}
+#lencana li:focus-visible{outline:3px solid var(--malam)}
+#lencana img{flex:none;border-radius:50%;object-fit:cover}
+#lencana li:not(.dapat) img{filter:grayscale(1)}
+#profil button:disabled{opacity:.6;cursor:wait}
+#panggilan[aria-invalid=true]{border-color:#ae194f}
+a.ke-papan svg{display:none}
+@media(max-width:415px){a.ke-papan{display:grid;place-items:center;min-width:44px;min-height:44px}a.ke-papan span{display:none}a.ke-papan svg{display:block}}
+@media(max-width:360px){#galeri{grid-template-columns:repeat(3,minmax(0,1fr))}}

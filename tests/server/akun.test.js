@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nyalakan } from '../js/server.mjs';
 import { konfigurasi, begin, selesai } from '../../src/server/google.js';
-import { masuk, pengguna, profil, ubah, umur } from '../../src/server/akun.js';
+import { masuk, pengguna, profil, ubah, umur, sinkron } from '../../src/server/akun.js';
 import { firestore, kunciTiket } from '../../src/server/firestore.js';
 import { kirim, mulai } from '../../src/server/papan.js';
 
@@ -34,8 +34,9 @@ test('daftar sekali, profil lintas sesi dan lencana hanya dari transaksi sah', a
     process.env.GCLOUD_PROJECT = 'demo-akun';
     const db = firestore(), token = await masuk(db, 'orang-1'), ref = await pengguna(db, token);
     await ubah(ref, { nama: 'Ayu', wajah: 31 });
-    await assert.rejects(ubah(ref, { nama: 'Ayu', wajah: 40 }));
+    await assert.rejects(ubah(ref, { nama: 'Ayu', wajah: 60 }));
     await assert.rejects(ubah(ref, { nama: '<tag>', wajah: 1 }));
+    await assert.rejects(ubah(ref, { nama: 'Ayu', wajah: 31, kostum: 1 }));
     const kedua = await pengguna(db, await masuk(db, 'orang-1'));
     assert.equal(kedua.id, ref.id);
     assert.equal((await kedua.get()).get('nama'), 'Ayu');
@@ -44,14 +45,40 @@ test('daftar sekali, profil lintas sesi dan lencana hanya dari transaksi sah', a
     for (const game of ['panen-mangga', 'sate-bakar', 'antar-surat']) {
         const data = { run: mulai(k, game, waktu).run, player: 'f'.repeat(32), name: 'Ayu', score: 1000, hits: 10, bonus: 0 };
         await assert.rejects(kirim(db, k, game, data, waktu, ref));
-        await kirim(db, k, game, data, waktu + 40000, ref);
+        const hasil = await kirim(db, k, game, data, waktu + 40000, ref);
+        assert.equal(hasil.hadiah.xp, 170);
+        assert.equal(hasil.board[0].wajah, 31);
+        assert.ok(hasil.hadiah.lencana.some(i => i >= 8));
         await assert.rejects(kirim(db, k, game, data, waktu + 41000, ref));
     }
     const p = profil((await kedua.get()).data());
     assert.equal(p.main, 3);
+    assert.equal(p.xp, 510);
+    assert.equal(p.level, 3);
+    await ubah(ref, { nama: 'Ayu', wajah: 31, kostum: 2 });
+    assert.equal((await kedua.get()).get('kostum'), 2);
+    await assert.rejects(ubah(ref, { nama: 'Ayu', wajah: 31, kostum: 3 }));
+    assert.ok(p.diraih['sate-bakar']);
     assert.equal(p.rekor['sate-bakar'], 1000);
-    assert.deepEqual(p.lencana, [true, true, true, false, false]);
+    assert.equal(p.lencana.length, 30);
+    assert.deepEqual(p.lencana.slice(0, 5), [true, true, true, false, false]);
     assert.equal(profil((await (await pengguna(db, await masuk(db, 'orang-2'))).get()).data()).main, 0);
+});
+
+test('bintang dan hari terbuka menyatu lintas perangkat tanpa mengubah XP', async () => {
+    const db = firestore(), ref = await pengguna(db, await masuk(db, 'progres-uji'));
+    const { ruang } = profil((await ref.get()).data(), ref.id), game = 'sate-bakar';
+    const kirimProgres = (nilai, hari) => sinkron(ref, { ruang, bintang: { [game]: nilai }, terbuka: { [game]: hari } });
+    await assert.rejects(kirimProgres([4, 0, 0, 0, 0, 0, 0], 0));
+    await assert.rejects(kirimProgres([1, 0, 0, 0, 0, 0, 0], 7));
+    await assert.rejects(sinkron(ref, { ruang: 'lain', bintang: {} }));
+    await assert.rejects(sinkron(ref, { ruang, bintang: { palsu: [1, 0, 0, 0, 0, 0, 0] } }));
+    await Promise.all([kirimProgres([3, 0, 0, 0, 0, 0, 0], 1), kirimProgres([1, 2, 0, 0, 0, 0, 0], 3)]);
+    const p = profil((await ref.get()).data(), ref.id);
+    assert.deepEqual(p.bintang[game], [3, 2, 0, 0, 0, 0, 0]);
+    assert.equal(p.terbuka[game], 3);
+    assert.equal(p.xp, 0);
+    assert.ok(!p.lencana.some(Boolean));
 });
 
 test('API profil privat, perubahan profil, dan pencabutan sesi', async () => {

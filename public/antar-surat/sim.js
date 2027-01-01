@@ -27,7 +27,7 @@ class Game extends Alat.Babak {
   langkah(d) { this.pilih(this.arah(this.pos, d)); }
   aksi(i) {
     if (!this.tetangga(this.pos).includes(i)) return;
-    this.pos = i; this.wait = .14; this.emit('jalan');
+    this.emit('jalan', { from: this.pos }); this.pos = i; this.wait = .14;
     if (i === this.tujuan) {
       this.berhasil(...this.pusat(i)); this.wait = .55; this.peta();
     }

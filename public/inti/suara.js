@@ -34,6 +34,7 @@ class Sound {
   hit(name, n = 1) {
     if (!this.ac) return; const t = this.ac.currentTime; if (t - (this.last[name] || 0) < 0.05) return; this.last[name] = t;
     const run = (notes, gap, vol, type) => notes.forEach((f, i) => this.tone(f, t + i * gap, 0.24, vol, type));
+    if (name === 'desis') { this.click(t, .22, .28, 4300); this.click(t + .08, .13, .14, 6100); }
     if (name === 'flip') this.tone(620, t, 0.07, 0.12, 'triangle', 880);
     if (name === 'cut') { const up = Math.pow(1.122, Math.min(5, n)); this.click(t, 0.09, 0.7, 1800); this.tone(1500 * up, t, 0.16, 0.3, 'triangle', 320); run([523 * up, 659 * up, 784 * up], 0.07, 0.2, 'triangle'); }
     if (name === 'snapped') { this.click(t, 0.12, 0.8, 1200); this.tone(700, t, 0.5, 0.32, 'sawtooth', 90); }

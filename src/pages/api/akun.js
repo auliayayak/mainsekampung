@@ -1,6 +1,6 @@
 import { jawab } from '../../server/api.js';
 import { firestore } from '../../server/firestore.js';
-import { keluar, pengguna, profil, ubah } from '../../server/akun.js';
+import { keluar, pengguna, profil, ubah, sinkron } from '../../server/akun.js';
 import { konfigurasi, kuki, namaSesi, tokenSesi } from '../../server/google.js';
 import { Tolak } from '../../server/papan.js';
 
@@ -9,7 +9,7 @@ const gagal = () => jawab({}, 503);
 export async function GET({ cookies }) {
     try {
         const token = tokenSesi(cookies), ref = token && await pengguna(firestore(), token);
-        return jawab({ google: !!konfigurasi(), profil: ref ? profil((await ref.get()).data()) : null });
+        return jawab({ google: !!konfigurasi(), profil: ref ? profil((await ref.get()).data(), ref.id) : null });
     } catch { return gagal(); }
 }
 
@@ -27,7 +27,8 @@ export async function POST({ cookies, request }) {
         }
         const ref = await pengguna(firestore(), token);
         if (!ref) return jawab({}, 401);
+        if (data?.aksi === 'sinkron') return jawab({ profil: await sinkron(ref, data) });
         await ubah(ref, data);
-        return jawab({ profil: profil((await ref.get()).data()) });
+        return jawab({ profil: profil((await ref.get()).data(), ref.id) });
     } catch (e) { return e instanceof Tolak ? jawab(e.isi, e.status) : gagal(); }
 }

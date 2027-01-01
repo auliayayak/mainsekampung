@@ -1,4 +1,6 @@
 ---
+import { lencanaUmum } from '../../capaian.js';
+import Sinkron from '../../komponen/Sinkron.astro';
 import Page from '../../layouts/Page.astro';
 import katalog from '../../games.js';
 import { berkas } from '../../versi.js';
@@ -15,8 +17,8 @@ const lain = [...semua.slice(i + 1), ...semua.slice(0, i)].map(s => ({ slug: s, 
 const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
 ---
 <Page kamus={kamus} title={t('{0} di Main Sekampung', game.name + ': ' + game.kind)} description={game.description} image={`img/${slug}.jpg`} kelas="main" data={{ '@type': 'VideoGame', name: game.name, description: game.description, genre: game.kind, url: new URL(url(`/main/${slug}`), Astro.site), image: new URL(`/img/${slug}.jpg`, Astro.site), inLanguage: lang, gamePlatform: 'Web browser', playMode: katalog[slug].duo ? ['SinglePlayer', 'MultiPlayer'] : 'SinglePlayer', isAccessibleForFree: true }} gaya={['inti/main.css']}
-  skrip={['inti/alat.js', `${slug}/sim.js`, 'inti/kampung.js', `${slug}/scene.js`, 'inti/suara.js', 'inti/kartu.js', 'inti/main.js', `${slug}/game.js`]}>
-<main id="game" data-berdua={katalog[slug].duo} data-slug={slug} data-api={`/api/${slug}`} data-url={url(`/main/${slug}`)} data-seni={berkas(`img/${slug}.jpg`)} data-lain={JSON.stringify(lain)}>
+  skrip={['inti/alat.js', 'inti/simpan.js', `${slug}/sim.js`, 'inti/kampung.js', `${slug}/scene.js`, 'inti/suara.js', 'inti/kartu.js', 'inti/main.js', `${slug}/game.js`]}>
+<main id="game" data-berdua={katalog[slug].duo} data-slug={slug} data-medali={JSON.stringify(lencanaUmum.map(nama => t(nama)))} data-api={`/api/${slug}`} data-url={url(`/main/${slug}`)} data-seni={berkas(`img/${slug}.jpg`)} data-lain={JSON.stringify(lain)}>
   <canvas id="langit" aria-label={t('Arena {0}', game.name)}></canvas>
 
   <div id="hud" hidden>
@@ -26,7 +28,8 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
       <div id="target" hidden></div>
     </div>
     <div class="hari" role="progressbar" aria-label={t("Waktu berlalu")} aria-valuenow="0" hidden><i id="matahari"></i></div>
-    <output id="poin" aria-live="off">0</output>
+    <div class="skor-pemain"><canvas id="wajah-pemain" width="104" height="104" hidden aria-hidden="true"></canvas>
+    <output id="poin" aria-live="off">0</output></div>
     <span id="lokal" hidden>{t("Tanpa papan skor")}</span>
   </div>
   <nav id="alat" aria-label={t('Pengaturan')}>
@@ -55,6 +58,7 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
     <ol id="pilih"></ol>
     <p id="syarat"></p>
     <a class="asal" href={url(`/cerita/${slug}`)}><span>{t('Aturan dan cerita {0}', game.name)}</span></a>
+    <p id="dukung" hidden>{t("Suka game ini?")} <a href="https://github.com/auliayayak/mainsekampung" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 1.800l3 6.600 7.200.800-5.400 4.900 1.500 7.100L12 17.600 5.700 21.200l1.500-7.100L1.800 9.200 9 8.400z" fill="currentColor"/></svg>{t("Beri bintang di GitHub")}</a></p>
   </section>
 
   <dialog id="persiapan" aria-labelledby="menunggu" aria-describedby="kendala">
@@ -85,16 +89,16 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
       <div><input id="nama" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" aria-describedby="salah"><button class="tombol">{t("Kirim")}</button></div>
       <p id="salah" role="alert"></p>
     </form>
-    <div id="hasil" hidden><p id="peringkat" role="status" tabindex="-1"></p><ol class="papan"></ol><a href={url('/#papan')}>{t("Lihat juara semua game")}</a></div>
-    <div id="masuk" hidden><p></p><button type="button" class="tombol kuning">{t("Ikut tantangan harian")}</button></div>
+    <div id="hasil" hidden><p id="peringkat" role="status" tabindex="-1"></p><a id="hadiah-akun" hidden href={url('/#profil')}></a><ol class="papan"></ol><a href={url('/#papan')}>{t("Lihat juara semua game")}</a></div>
+    <div id="simpan-solo" hidden><Sinkron t={t} /></div>
     <div class="aksi">
       <button type="button" class="tombol" id="lanjut"></button>
       <button type="button" class="tombol kuning" id="kedua" hidden></button>
       <button type="button" class="tombol kuning" id="bagikan" hidden>{t("Bagikan")}</button>
       <button type="button" class="tombol kapur" id="kembali">{t("Menu")}</button>
     </div>
+    <div id="masuk" hidden><p></p><button type="button" class="tantangan">{t("Ikut tantangan harian")}</button></div>
     <p id="lain" hidden><span>{t("Coba juga")}</span> <a></a></p>
-    <p id="dukung" hidden>{t("Suka game ini?")} <a href="https://github.com/auliayayak/mainsekampung" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 1.800l3 6.600 7.200.800-5.400 4.900 1.500 7.100L12 17.600 5.700 21.200l1.500-7.100L1.800 9.200 9 8.400z" fill="currentColor"/></svg>{t("Beri bintang di GitHub")}</a></p>
   </section>
 
   <section id="berbagi" role="dialog" aria-labelledby="berbagi-judul" hidden>

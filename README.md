@@ -82,15 +82,17 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 - **Tantangan harian** yang sama untuk semua orang. Kirim tautan tantangan, dan temanmu langsung melihat skor yang harus dikejar.
 - **Bisa dengan sentuhan, tetikus, atau papan tombol.**
 - **Bisa tanpa internet** setelah dibuka sekali, dan bisa dipasang di layar HP.
-- **Papan skor bersama** untuk tantangan harian, tanpa mendaftar. Cukup tulis nama.
+- **Kartu Jajan** mendukung papan tombol dan pembaca layar. Pindah dengan panah, buka kartu dengan Spasi atau Enter. Kartu tertutup hanya menyebutkan posisi dan statusnya.
+- **Cari game** lewat nama dan saring dengan pilihan Jenis game. Tandai favorit dengan hati dan buka kembali enam game terakhir yang dimainkan di perangkat ini.
+- **Papan skor bersama** untuk hari ini, pekan ini (mulai Senin WIB), dan sepanjang masa. Pemain tamu cukup menulis nama. Ketuk nama di peringkat hari ini untuk mengejar skor pemain itu.
 
-Bintang dan progres tujuh hari tersimpan di browser masing-masing. Masuk dengan Google untuk menyimpan profil, rekor tantangan harian, dan lencana lintas perangkat. Pemain tamu tetap bisa mengirim skor.
+Bintang, favorit dan riwayat tamu tersimpan di browser. Keluar dari akun untuk melihatnya lagi. Favorit dan riwayat akun juga hanya tersimpan di perangkat itu. Masuk dengan Google untuk menyimpan progres akun, profil, rekor tantangan harian dan lencana lintas perangkat. Bintang terbaik dan hari yang terbuka disatukan setelah perangkat tersambung kembali. Pemain tamu tetap bisa mengirim skor.
 
 ## Di balik layar
 
 [Astro](https://astro.build), Firestore, HTML, CSS, dan JavaScript murni. Tidak ada mesin game, dan tidak ada framework JavaScript yang dikirim ke browser. Semua gambar, musik, dan efek suara dibuat lewat kode. Tidak ada berkas gambar di dalam game: rumah, layangan, sampai kuah baksonya digambar langsung ke canvas.
 
-Semua halaman dibuat saat build. Server hanya bekerja untuk papan skor.
+Semua halaman dibuat saat build. Server menangani papan skor, akun dan sinkronisasi progres.
 
 ## Menjalankan
 
@@ -165,7 +167,7 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 
 ## Ajakan bintang GitHub
 
-Ada di akhir halaman depan, dan satu baris di panel hasil saat pemain sedang senang: dapat tiga bintang, menang hari ketujuh, atau mengalahkan penantang. Baris itu muncul paling banyak sekali sehari, dan berhenti setelah tautannya pernah dibuka (`mainsekampung:github` di browser pemain).
+Ada di akhir halaman depan dan di menu game setelah pemain kembali dari hasil yang memuaskan, yaitu saat dapat tiga bintang, menang hari ketujuh, atau mengalahkan penantang. Baris itu muncul paling banyak sekali sehari, dan berhenti setelah tautannya pernah dibuka (`mainsekampung:github` di browser pemain).
 
 ## Main tanpa internet
 
@@ -202,9 +204,11 @@ Uji browser bisa dibagi supaya lebih cepat: `--fungsi --bagian=1/2` dan `--fungs
 
 Mode tamu tetap tersedia saat OAuth belum dikonfigurasi. Untuk mengaktifkan tombol Google di **Profil**, buat klien OAuth jenis **Web application** di Google Cloud. Tambahkan alamat pengalihan yang sama persis dengan `GOOGLE_REDIRECT_URI`, misalnya `http://localhost:4321/api/google` untuk pengembangan atau `https://mainsekampung.vercel.app/api/google` untuk produksi. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` di lingkungan server. Jangan memakai awalan `PUBLIC_`. Aktifkan ulang server setelah mengubahnya.
 
-Masuk pertama otomatis membuat profil dengan nama samaran dan pilihan 40 wajah. Google hanya diminta memberikan identitas OpenID. Server memeriksa state, PKCE, token ID dan nonce. Firestore menyimpan profil di `warga` dan sidik token sesi di `sesi`. Masa sesi 30 hari. Keluar mencabut sesi perangkat tersebut. Untuk membersihkan dokumen sesi kedaluwarsa, gunakan nilai `sampai` dalam milidetik Unix. Server menolak sesi yang lewat waktu meski dokumennya masih ada.
+Masuk pertama otomatis membuat profil dengan nama samaran dan pilihan 60 wajah. Google hanya diminta memberikan identitas OpenID. Server memeriksa state, PKCE, token ID dan nonce. Firestore menyimpan profil di `warga` dan sidik token sesi di `sesi`. Masa sesi 30 hari. Keluar mencabut sesi perangkat tersebut. Untuk membersihkan dokumen sesi kedaluwarsa, gunakan nilai `sampai` dalam milidetik Unix. Server menolak sesi yang lewat waktu meski dokumennya masih ada.
 
-Lencana dihitung dari kiriman tantangan harian yang diterima saat masuk. Syaratnya satu kiriman, tiga game berbeda, seribu poin sekali main, sepuluh kiriman, dan sepuluh game berbeda. Nama profil dipakai sebagai isian awal papan skor dan bisa diubah sebelum dikirim. Riwayat tamu dan progres lokal tidak disalin ke akun.
+Status sinkronisasi bintang muncul di profil dan hasil solo. Bila perangkat luring, kiriman menunggu sampai tersambung kembali. Jika server gagal menerima bintang, tekan **Coba lagi**. Di galeri wajah, pilih dengan tombol panah dan tekan Enter. **Batalkan perubahan** mengembalikan profil tersimpan. **Simpan lalu unduh** hanya membuat kartu setelah server mengonfirmasi perubahan.
+
+Ada 8 lencana umum dan satu untuk tiap game. Ketuk hadiah setelah mengirim skor untuk melihat lencana baru di profil. Profil menampilkan progres, tanggal perolehan lencana baru, serta kartu profil yang bisa diunduh. Hanya kiriman tantangan harian yang diterima saat masuk yang menghasilkan lencana dan XP. Setiap kiriman memberi 20 XP, tiap game berbeda memberi 50 XP, dan tiap 10 poin dari jumlah rekor pribadi memberi 1 XP. Level naik tiap 200 XP sampai level 50. Kostum tambahan terbuka di level 2, 3 dan 5. Aturan ada di `src/capaian.js`. Nama profil dipakai sebagai isian awal papan skor dan bisa diubah sebelum dikirim. Riwayat tamu dan progres lokal tidak disalin ke akun.
 
 ## Menayangkan
 

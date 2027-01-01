@@ -11,15 +11,32 @@ let game, last = 0, seen = true, siap = false, antre = 0, gulir = -1, mine = 0, 
 const fresh = () => { game = new Game({ width: scene.W, daily: true, seed: Math.floor(Math.random() * 1e9) }); game.t = 25; game.lives = 99; scene.clear(); };
 const size = () => { const w = scene.W, r = box.getBoundingClientRect(); scene.ruang = r.width <= 860 ? $('.ajak').getBoundingClientRect().bottom - r.top : 0; /* di HP tulisannya selebar layar, jadi layangan terbang di bawahnya */ scene.resize(r.width, r.height); gulir = -1; if (!game || w !== scene.W) fresh(); };
 const jalan = () => { if (siap && seen) antre ||= requestAnimationFrame(frame); };
+// Warna beranda mengikuti waktu kampung (WIB). Arena Ulur Tarik tetap memakai jam permainan.
+let warnaLangit, menitTerakhir;
+const judulSore = $('.judul-rak h2').textContent;
+function suasana() {
+  const menit = Math.floor(Date.now() / 60000);
+  if (menit !== menitTerakhir) {
+    menitTerakhir = menit;
+    const jam = (menit / 60 + 7) % 24;
+    scene.waktu = jam < 5 || jam >= 19 ? 'malam' : jam < 10 ? 'pagi' : jam < 15 ? 'siang' : jam < 17.5 ? 'sore' : 'senja';
+    box.dataset.waktu = scene.waktu;
+    const judul = { pagi: 'Pagi ini main apa?', siang: 'Siang ini main apa?', malam: 'Malam ini main apa?' };
+    $('.judul-rak h2').textContent = Alat.t(judul[scene.waktu] || judulSore);
+    warnaLangit = { pagi: .18, siang: 0, sore: .34, senja: .67, malam: 1 }[scene.waktu];
+  }
+  return warnaLangit;
+}
 function frame(now) {
   antre = 0; jalan(); if (now - last < 9.5) return; // berhenti selama langitnya tidak terlihat; layar 120 Hz ke atas cukup separuhnya
   let dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
   if (!seen || document.hidden) return;
+  const awal = suasana();
   if (calm && mine <= 0) { lag = dt = 0; if (gulir === scrollY) return; } else lag += dt; // gerak dikurangi: langit diam sampai pengunjung memegangnya
   gulir = scrollY;
   while (lag >= STEP) { lag -= STEP; if (kendali === null && (mine -= STEP) <= 0 && game.me.alive) { const foe = game.foes[0]; game.think(game.me, foe, STEP, PILOT); } game.time = 60; game.lives = 99; game.step(); }
   for (const e of game.events.splice(0)) scene.handle(e);
-  scene.draw(game, dt, clamp(0.16 + scrollY / box.offsetHeight * 0.95, 0, 1));
+  scene.draw(game, dt, clamp(awal + scrollY / box.offsetHeight * 0.95, 0, 1));
 }
 const ukuran = new ResizeObserver(size);
 ukuran.observe(box); ukuran.observe($('.ajak')); size();
@@ -69,7 +86,7 @@ document.fonts.ready.then(size); document.fonts.load('40px Chango').finally(() =
 
 // Satu pembacaan progres untuk pintasan, ringkasan dan bintang pada kartu game.
 function baca(kunci) {
-  try { return JSON.parse(localStorage.getItem(kunci)); } catch { return null; }
+  try { return JSON.parse(localStorage.getItem(Simpan.kunci(kunci))); } catch { return null; }
 }
 const panelProgres = $('#progres'), daftarProgres = all('[data-progres]', panelProgres);
 function tampilkanProgres() {
@@ -119,19 +136,70 @@ function tampilkanProgres() {
 }
 tampilkanProgres();
 addEventListener('pageshow', tampilkanProgres);
+addEventListener('progres-akun', tampilkanProgres);
 addEventListener('storage', e => {
   if (!e.key || e.key === 'mainsekampung:lanjut' || /:(bintang|lewati)$/.test(e.key)) tampilkanProgres();
 });
 
+// Filter memakai kartu asli agar tautan harian, rekor dan progres selalu sama.
+const rak = $('.rak'), cari = $('#cari-game'), tombol = all('[data-pilah]');
+const jenis = $('#jenis-game');
+const hasil = $('#temuan span'), reset = $('#temuan button');
+const kunciFavorit = 'mainsekampung:favorit', kunjungan = 'mainsekampung:riwayat';
+let pilihan = 'semua';
+const daftarLokal = key => { const x = baca(key); return Array.isArray(x) ? x : []; };
+const normal = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+function saring() {
+  const teks = normal(cari.value), kategori = jenis.value.split(' '), aktif = !!teks || !!jenis.value || pilihan !== 'semua';
+  const suka = daftarLokal(kunciFavorit), baru = daftarLokal(kunjungan);
+  const grup = pilihan === 'favorit' ? suka : pilihan === 'riwayat' ? baru : pilihan.split(' ');
+  $('[data-pilah="riwayat"]').hidden = !baru.length && pilihan !== 'riwayat';
+  for (const b of tombol) b.setAttribute('aria-pressed', String(b.dataset.pilah === pilihan));
+  rak.classList.toggle('disaring', aktif);
+  let n = 0;
+  for (const a of all('[data-game]', rak)) {
+    const k = a.dataset.game, li = a.parentElement;
+    const label = [$('h3', a).textContent, $('.jenis', a).textContent, k.replaceAll('-', ' ')].join(' ');
+    li.hidden = (!!jenis.value && !kategori.includes(k)) || (pilihan !== 'semua' && !grup.includes(k)) || !normal(label).includes(teks);
+    li.style.order = pilihan === 'riwayat' ? baru.indexOf(k) : '';
+    $('.favorit', li).setAttribute('aria-pressed', String(suka.includes(k)));
+    if (!li.hidden) n++;
+  }
+  rak.classList.toggle('tunggal', aktif && n === 1);
+  hasil.textContent = !aktif ? '' : n ? Alat.t('{0} game', n) : Alat.t(pilihan === 'favorit' && !suka.length ?
+    'Belum ada favorit. Ketuk hati di sampul game yang kamu suka.' : 'Belum ada yang cocok. Coba nama lain.');
+  reset.hidden = !aktif;
+}
+for (const b of tombol) b.onclick = () => { pilihan = b.dataset.pilah; saring(); };
+reset.onclick = () => { pilihan = 'semua'; cari.value = ''; jenis.value = ''; saring(); cari.focus(); };
+cari.oninput = jenis.onchange = saring;
+for (const b of all('.favorit', rak)) b.onclick = () => {
+  const k = $('[data-game]', b.parentElement).dataset.game, suka = new Set(daftarLokal(kunciFavorit));
+  if (suka.has(k)) suka.delete(k); else suka.add(k);
+  try { localStorage.setItem(Simpan.kunci(kunciFavorit), JSON.stringify([...suka])); }
+  catch { hasil.textContent = Alat.t('Favorit tidak tersimpan. Izinkan penyimpanan di browser.'); return; }
+  saring();
+  if (b.parentElement.hidden) $('[data-pilah="favorit"]').focus();
+};
+saring();
+addEventListener('pageshow', saring);
+addEventListener('progres-akun', saring);
+addEventListener('storage', e => { if (!e.key || [kunciFavorit, kunjungan].map(Simpan.kunci).includes(e.key)) saring(); });
+
 /* main beruntun: hanya tampil kalau hitungannya masih berjalan */
-{
-  let c = null; try { c = JSON.parse(localStorage.getItem('mainsekampung:beruntun')); } catch {}
+function tampilkanRentetan() {
+  const c = baca('mainsekampung:beruntun');
+  $('#sore').hidden = true;
   const hari = Alat.tanggal(), n = c?.jumlah | 0, sudah = c?.hari === hari;
   if (n && (sudah || c.hari === Alat.kemarin(hari))) {
     $('#sore span').innerHTML = Alat.matahari(n); $('#sore').hidden = false;
     $('#sore strong').textContent = sudah ? (n > 1 ? Alat.t("{0} sore berturut-turut. Sampai besok!", n) : Alat.t("Kamu sudah main hari ini. Sampai besok!")) : n > 1 ? Alat.t("{0} sore berturut-turut. Main hari ini supaya jadi {1}.", n, n + 1) : Alat.t("Kemarin kamu main. Main hari ini supaya jadi 2 sore berturut-turut.");
   }
 }
+
+tampilkanRentetan();
+addEventListener('progres-akun', tampilkanRentetan);
+addEventListener('pageshow', tampilkanRentetan);
 
 /* memasang di layar HP: tombolnya hanya muncul kalau browser mengizinkan */
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('#pasang').hidden = false; $('#pasang button').onclick = async () => { $('#pasang').hidden = true; await e.prompt(); }; });
@@ -156,12 +224,14 @@ const bagian = $('#papan'), kabar = $('#kabar'), kelompok = $('.kelompok').clone
     kotak(c, -10, 652, W + 20, 60, 0, '#6b3f2a'); kotak(c, -10, 652, W + 20, 10, 0, '#a8683f'); c.fillStyle = 'rgba(30,16,60,.35)'; for (let x = 60; x < W; x += 120) c.fillRect(x, 662, 4, 40);
   }).observe(wadah);
 }
-/** Kalau wajah dua juara kembar, yang di bawahnya bergeser. */
+/** Avatar pilihan pemain dipertahankan, termasuk jika ada dua yang sama. */
 function podium(baris, kosong) {
   const dipakai = [];
   all('.podium li').forEach((li, i) => {
-    const b = baris[i], cv = $('canvas', li), c = cv.getContext('2d'); let siapa = b ? Kampung.wajah(b.name) : [4, 3, 6][i]; while (dipakai.includes(siapa)) siapa = (siapa + 1) % Kampung.WARGA.length; dipakai.push(siapa);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cv.width, cv.height); c.scale(2, 2); Kampung.orang(c, 65, 209, 0.97, siapa, { mood: 0.95 - i * 0.12, t: 0.4, arms: b && !i ? 1 : 0, look: [0, 1, -1][i] });
+    const b = baris[i], cv = $('canvas', li), c = cv.getContext('2d'); let siapa = b ? b.wajah ?? Kampung.wajah(b.name) : [4, 3, 6][i];
+    if (b?.wajah == null) while (dipakai.includes(siapa)) siapa = (siapa + 1) % Kampung.WARGA.length;
+    dipakai.push(siapa);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cv.width, cv.height); c.scale(2, 2); Kampung.orang(c, 65, 209, 0.97, Kampung.busana(siapa, b?.kostum), { mood: 0.95 - i * 0.12, t: 0.4, arms: b && !i ? 1 : 0, look: [0, 1, -1][i] });
     if (!b) { c.globalCompositeOperation = 'source-in'; c.fillStyle = '#1d2359'; c.fillRect(0, 0, 130, 220); } // tempat yang belum terisi: bayangan orang
     li.className = b ? (b.me ? 'aku' : '') : 'lowong'; $('span', li).textContent = b ? b.name : i === baris.length ? kosong[0] : kosong[1]; $('strong', li).textContent = b ? ribu(b.score) : '';
   });
@@ -170,25 +240,39 @@ podium([], ['', '']);
 new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { $('.podium').classList.add('naik'); o.disconnect(); } }, { threshold: 0.35 }).observe($('.podium'));
 
 /* Skor yang pernah dikirim dari browser ini. Papan dari server bisa terlambat beberapa menit, jadi skor hari ini disisipkan sendiri. */
-const punyaku = slug => { try { return JSON.parse(localStorage.getItem(slug + ':papan')); } catch { return null; } };
+const punyaku = slug => { try { return JSON.parse(localStorage.getItem(Simpan.kunci(slug + ':papan'))); } catch { return null; } };
 function denganku(baris, aku, skor, hariIni) {
   if (!aku || !skor) return baris;
   let isi = baris.map(b => ({ ...b, me: b.name === aku.nama && b.score === skor }));
-  if (aku.hari === hariIni && !isi.some(b => b.me)) isi = [...isi.filter(b => !(b.name === aku.nama && b.score === aku.dulu)), { name: aku.nama, score: skor, me: true }].sort((a, b) => b.score - a.score).slice(0, 10).map((b, i) => ({ ...b, rank: i + 1 }));
+  if (aku.hari === hariIni && !isi.some(b => b.me)) isi = [...isi.filter(b => !(b.name === aku.nama && b.score === aku.dulu)), { name: aku.nama, score: skor, me: true, wajah: Simpan.wajah, kostum: Simpan.kostum }].sort((a, b) => b.score - a.score).slice(0, 10).map((b, i) => ({ ...b, rank: i + 1 }));
   return isi;
 }
 const jarak = (juara, skor) => juara.me ? Alat.t("Kamu juaranya!") : juara.score > skor ? Alat.t("Skormu {0}, kurang {1} dari {2}.", ribu(skor), ribu(juara.score - skor), juara.name) : Alat.t("Skormu {0}, sama dengan {1}.", ribu(skor), juara.name);
 
-function daftarSkor(judul, baris, kosong) {
+function daftarSkor(judul, baris, kosong, slug, tanggal) {
   const d = buat('div', ''); d.append(buat('h4', judul)); if (!baris.length) { d.append(buat('p', kosong)); return d; }
-  const ol = buat('ol', '', 'papan'); for (const b of baris) { const li = buat('li', '', b.me ? 'aku' : ''); li.append(buat('b', b.rank), buat('span', b.name), buat('strong', ribu(b.score))); ol.append(li); } d.append(ol); return d;
+  const ol = buat('ol', '', 'papan');
+  for (const b of baris) {
+    const li = buat('li', '', b.me ? 'aku' : '');
+    const kejar = slug && !b.me;
+    const nama = buat(kejar ? 'a' : 'span', b.name);
+    if (kejar) {
+      nama.href = Alat.url('/main/' + slug) + Alat.tautan({ nama: b.name, skor: b.score, hari: tanggal });
+      nama.setAttribute('aria-label', Alat.t('Kejar skor {0}', b.name));
+      li.className = 'kejar';
+    }
+    li.append(buat('b', b.rank), nama, buat('strong', ribu(b.score)));
+    ol.append(li);
+  }
+  d.append(ol);
+  return d;
 }
-function barisJuara({ slug, nama, hari, semua, aku }, hariIni) {
+function barisJuara({ slug, nama, hari, mingguan, semua, aku }, hariIni) {
   const li = buat('li', ''), b = buat('button', ''), juara = (hari[0] || semua[0]), skor = hari[0] ? aku?.hari === hariIni && aku.skor : aku?.terbaik, teks = buat('span', '', 'teks'), rinci = buat('div', '', 'rinci'), main = buat('a', Alat.t("Main"), 'tombol kuning');
   li.dataset.juara = slug; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', rinci.id = 'rinci-' + slug); rinci.hidden = true;
   teks.append(buat('span', nama, 'game'), buat('span', `${hari[0] ? Alat.t("Juara hari ini") : Alat.t("Rekor")}: ${juara.name}`)); if (skor) teks.append(buat('span', jarak(juara, skor), 'aku'));
   const gambar = $(`[data-rebut="${slug}"] picture`).cloneNode(true); b.append(gambar, teks, buat('strong', ribu(juara.score))); b.insertAdjacentHTML('beforeend', PANAH);
-  main.href = Alat.url(`/main/${slug}?harian`); main.setAttribute('aria-label', Alat.t("Main tantangan {0}", nama)); rinci.append(daftarSkor(Alat.t("Hari ini"), hari, Alat.t("Belum ada skor hari ini.")), daftarSkor(Alat.t("Sepanjang masa"), semua, ''));
+  main.href = Alat.url(`/main/${slug}?harian`); main.setAttribute('aria-label', Alat.t("Main tantangan {0}", nama)); rinci.append(daftarSkor(Alat.t("Hari ini"), hari, Alat.t("Belum ada skor hari ini."), slug, hariIni), daftarSkor(Alat.t("Pekan ini"), mingguan, Alat.t("Belum ada skor pekan ini.")), daftarSkor(Alat.t("Sepanjang masa"), semua, ''));
   b.addEventListener('click', () => { rinci.hidden = !rinci.hidden; b.setAttribute('aria-expanded', !rinci.hidden); }); li.append(b, main, rinci); return li;
 }
 async function muatPapan() {
@@ -205,7 +289,7 @@ async function muatPapan() {
     return;
   }
   if (bagian.dataset.hari !== hariIni) return;
-  const game = all('[data-rebut]').map(a => { const slug = a.dataset.rebut, aku = punyaku(slug); return { slug, nama: a.textContent, aku, hari: denganku(papan[slug].hari, aku, aku?.hari === hariIni && aku.skor, hariIni), semua: denganku(papan[slug].semua, aku, aku?.terbaik, hariIni) }; });
+  const game = all('[data-rebut]').map(a => { const slug = a.dataset.rebut, aku = punyaku(slug); return { slug, nama: a.textContent, aku, hari: denganku(papan[slug].hari, aku, aku?.hari === hariIni && aku.skor, hariIni), mingguan: papan[slug].mingguan || [], semua: denganku(papan[slug].semua, aku, aku?.terbaik, hariIni) }; });
   const pusat = game.find(g => g.slug === utama), [juara] = pusat.hari, rekor = pusat.semua[0]; podium(juara ? pusat.hari : pusat.semua, [Alat.t("Kamu?"), Alat.t("Temanmu?")]);
   if (!juara && rekor) { bagian.dataset.rekor = '1'; $('#pusat .kecil').textContent = Alat.t("Rekor sepanjang masa"); }
   kabar.textContent = !juara ? rekor ? Alat.t("Belum ada skor {0} hari ini. Skor pertama langsung memimpin.", pusat.nama) : Alat.t("Podium {0} masih kosong. Skor pertama langsung jadi juara.", pusat.nama) : pusat.aku?.hari === hariIni ? jarak(juara, pusat.aku.skor) + (juara.me ? Alat.t(" Bertahan sampai tengah malam?") : Alat.t(" Naik lagi?")) : Alat.t("{0} memimpin {1} dengan {2} poin.", juara.name, pusat.nama, ribu(juara.score));

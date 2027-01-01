@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { capaian, koleksi, levelKostum } from '../capaian.js';
 import { rapikan, salahNama } from './nama.js';
 import { Tolak } from './papan.js';
 
@@ -32,13 +33,49 @@ export async function keluar(db, token) {
 export async function ubah(ref, data) {
     const nama = rapikan(data?.nama), wajah = data?.wajah, salah = salahNama(nama);
     if (salah) throw new Tolak(422, salah, 'name');
-    if (!Number.isInteger(wajah) || wajah < 0 || wajah >= 40) throw new Tolak(422, 'Pilih wajah.');
-    await ref.update({ nama, wajah });
+    if (!Number.isInteger(wajah) || wajah < 0 || wajah >= 60) throw new Tolak(422, 'Pilih wajah.');
+    const kostum = data.kostum;
+    if (kostum !== undefined) {
+        if (!Number.isInteger(kostum) || !levelKostum[kostum] ||
+            (kostum && capaian((await ref.get()).data()).level < levelKostum[kostum]))
+            throw new Tolak(422, 'Kostum belum tersedia.');
+    }
+    await ref.update(kostum === undefined ? { nama, wajah } : { nama, wajah, kostum });
 }
 
 // Hanya skor yang lolos pemeriksaan tiket di transaksi papan boleh membuka lencana.
-export function profil({ nama, wajah, main, rekor }) {
-    const skor = Object.values(rekor);
-    const lencana = [main >= 1, skor.length >= 3, skor.some(n => n >= 1000), main >= 10, skor.length >= 10];
-    return { nama, wajah, main, rekor, lencana };
+export function profil({ nama, wajah, kostum = 0, main, rekor, bintang = {}, terbuka = {}, diraih = {} }, id = '') {
+    return { nama, wajah, kostum, main, rekor, bintang, terbuka, diraih, ruang: ruang(id), ...capaian({ main, rekor }) };
+}
+
+const ruang = id => sidik('progres|' + id).slice(0, 20);
+
+// Bintang solo tidak memberi XP, lencana, atau skor publik. Ambil hasil terbaik
+// per hari agar dua perangkat yang bermain luring tidak saling menimpa.
+export async function sinkron(ref, data) {
+    if (data.ruang !== ruang(ref.id)) throw new Tolak(409, 'Akun berganti.');
+    if (!data.bintang || typeof data.bintang !== 'object' || Array.isArray(data.bintang))
+        throw new Tolak(422, 'Progres tidak sah.');
+    for (const [key, angka] of Object.entries(data.bintang)) {
+        const hari = data.terbuka?.[key] ?? 0;
+        if (!Number.isInteger(hari) || hari < 0 || hari > 6 ||
+            !koleksi.includes(key) || !Array.isArray(angka) || angka.length !== 7 ||
+            angka.some(n => !Number.isInteger(n) || n < 0 || n > 3)) throw new Tolak(422, 'Progres tidak sah.');
+    }
+    return ref.firestore.runTransaction(async tx => {
+        const doc = (await tx.get(ref)).data(), bintang = doc.bintang ?? {}, terbuka = doc.terbuka ?? {};
+        let berubah = false;
+        for (const [key, angka] of Object.entries(data.bintang)) {
+            const hari = Math.max(data.terbuka?.[key] ?? 0, terbuka[key] ?? 0);
+            if (hari !== terbuka[key]) berubah = true;
+            terbuka[key] = hari;
+            bintang[key] = angka.map((n, i) => {
+                const lama = bintang[key]?.[i] ?? 0;
+                if (n > lama) berubah = true;
+                return Math.max(n, lama);
+            });
+        }
+        if (berubah) tx.update(ref, { bintang, terbuka });
+        return profil({ ...doc, bintang, terbuka }, ref.id);
+    });
 }

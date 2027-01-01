@@ -3,6 +3,7 @@
 const { Lapangan, garis, kotak, bulat, lonjong } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
+  tunjuk(g, i) { return g.pusat(i); }
   latar(c) {
     this.kampung(c, 246, '#89deee', '#82bc36');
     for (let i = 0; i < 9; i++) {
@@ -25,8 +26,12 @@ root.Scene = class extends Lapangan {
       bulat(c, a + d * 60, b - 43, 18, '#ffe688');
     }
     lonjong(c, a, b, 16, 55, tinta);
+    for (const d of [-1, 1]) {
+      const r = this.gerak('pas', .27);
+      if (r) lonjong(c, x + d * 56, y - 44 * r, 75, 26, '#b0e03f', d * (.4 + r));
+    }
     if (!g.wait) {
-      c.save(); c.translate(x, y + 6 * Math.sin(t * 7));
+      c.save(); c.translate(x, y + 6 * Math.sin(t * 7)); c.rotate(.08 * Math.sin(t * 5));
       for (let j = 3; j >= 0; j--) {
         const px = j * 47 - 45, py = j ? 31 : -17, r = j ? 51 - j * 4 : 69;
         bulat(c, px, py, r, tinta); bulat(c, px, py - 2, r - 8, '#b8ee39'); bulat(c, px - 8, py - 20, 11, '#f2ff8d');

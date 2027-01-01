@@ -3,6 +3,7 @@
 const { Lapangan, bentuk, garis, jajan, kotak, bulat, lonjong, orang } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
+  tunjuk(g, i) { return [190 + i * 310, 704]; }
   latar(c) {
     this.kampung(c, 855, '#4dbde7', '#8ecc45');
     for (const x of [6, 994]) {
@@ -33,8 +34,11 @@ root.Scene = class extends Lapangan {
         c.restore();
       }
     }
-    orang(c, g.x, 1130, 1.17, 32, { arms: true, look: g.lane - 1, t });
-    c.save(); c.translate(g.x, 837);
+    orang(c, g.x, 1130, 1.17, this.pemain(32), { arms: true, look: g.lane - 1, t });
+    const pantul = this.gerak('pas', .36);
+    c.save(); c.translate(g.x, 837 + 31 * pantul);
+    for (let j = 0; j < Math.min(3, g.hits); j++)
+      jajan(c, (j - 1) * 72, -37 - (j === 1 ? 29 : 0), 0, .68);
     bentuk(c, 'M-132 -20 H132 L103 62 Q0 80 -103 62Z', '#da7433', tinta, 9);
     for (let x = -90; x <= 90; x += 30) garis(c, x, 0, x * .9, 57, 13, '#ffae42');
     kotak(c, -141, -35, 282, 41, 16, tinta); kotak(c, -134, -28, 268, 26, 11, kuning);

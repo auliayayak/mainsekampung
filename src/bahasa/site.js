@@ -60,4 +60,9 @@ export default [
   ["Setelah main, kirim skormu ke papan skor.","Submit your score after playing.","Hantar skor selepas main.","Kirim skormu bubar main.","Kirim skor sanggeus maén."],
   ["Menangkan satu hari untuk membuka hari berikutnya, dari Senin sampai Minggu.","Win each day to unlock the next, from Monday to Sunday.","Menang setiap hari untuk buka hari berikutnya, dari Isnin hingga Ahad.","Menang kanggo mbukak dina sabanjuré, saka Senèn tekan Minggu.","Meunang pikeun muka poé salajengna, ti Senén nepi ka Minggu."],
   ["{0} di Main Sekampung","{0} on Main Sekampung","{0} di Main Sekampung","{0} ing Main Sekampung","{0} di Main Sekampung"],
+  ["Menyinkronkan bintang…","Syncing stars…","Menyelaras bintang…","Nyelarasaké lintang…","Nyinkronkeun béntang…"],
+  ["Bintang tersinkron","Stars synced","Bintang diselaraskan","Lintang wis selaras","Béntang geus sinkron"],
+  ["Bintang tersimpan di perangkat ini. Menunggu koneksi.","Stars saved on this device. Waiting for a connection.","Bintang disimpan pada peranti ini. Menunggu sambungan.","Lintang kasimpen ing piranti iki. Ngentèni sambungan.","Béntang disimpen dina alat ieu. Ngantosan sambungan."],
+  ["Bintang tersimpan di perangkat ini. Belum tersinkron.","Stars saved on this device. Not synced yet.","Bintang disimpan pada peranti ini. Belum diselaraskan.","Lintang kasimpen ing piranti iki. Durung selaras.","Béntang disimpen dina alat ieu. Can sinkron."],
+  ["Bintang belum tersimpan. Periksa penyimpanan browser.","Stars not saved. Check browser storage.","Bintang belum disimpan. Semak storan pelayar.","Lintang durung kasimpen. Priksa panyimpenan browser.","Béntang can disimpen. Pariksa panyimpenan panyungsi."],
 ];

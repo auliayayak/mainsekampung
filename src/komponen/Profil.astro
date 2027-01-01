@@ -1,45 +1,77 @@
 ---
+import Sinkron from './Sinkron.astro';
+import { batas, koleksi, lencanaUmum, levelKostum } from '../capaian.js';
 const { lang, games, t } = Astro.props;
 const daftar = [
-  [t('Skor perdana'), t('Kirim skor harian pertamamu.'), 'M8 12l5 5L24 6'],
-  [t('Keliling gang'), t('Kirim skor di 3 game.'), 'M5 7l7-3 8 3 7-3v19l-7 3-8-3-7 3zM12 4v19m8-16v19'],
-  [t('Jagoan seribu'), t('Raih 1.000 poin sekali main.'), 'M17 3L7 17h8l-1 10L25 12h-9z'],
-  [t('Rajin main'), t('Kirim 10 skor harian.'), 'M4 10l6 5 5-9 6 9 6-5-3 13H7z'],
-  [t('Jelajah kampung'), t('Kirim skor di 10 game.'), 'M4 15L16 5l12 10M8 13v13h16V13M14 26v-8h4v8'],
+  [t(lencanaUmum[0]), t('Kirim skor harian pertamamu.'), 'M8 12l5 5L24 6'],
+  [t(lencanaUmum[1]), t('Kirim skor di 3 game.'), 'M5 7l7-3 8 3 7-3v19l-7 3-8-3-7 3zM12 4v19m8-16v19'],
+  [t(lencanaUmum[2]), t('Raih 1.000 poin sekali main.'), 'M17 3L7 17h8l-1 10L25 12h-9z'],
+  [t(lencanaUmum[3]), t('Kirim 10 skor harian.'), 'M4 10l6 5 5-9 6 9 6-5-3 13H7z'],
+  [t(lencanaUmum[4]), t('Kirim skor di 10 game.'), 'M4 15L16 5l12 10M8 13v13h16V13M14 26v-8h4v8'],
+  [t(lencanaUmum[5]), t('Kirim 50 skor harian.'), 'M7 10h17v6a9 9 0 0 1-17 0zM15 24v4M10 28h10'],
+  [t(lencanaUmum[6]), t('Kumpulkan 10.000 poin dari rekor terbaik.'), 'M5 12l10-8 11 8-11 14zM5 12h21M11 12l4 14 5-14'],
+  [t(lencanaUmum[7]), t('Kirim skor di semua game.'), 'M6 27V5l19 6-19 6'],
+  ...koleksi.map(k => [games[k].name, t('Kirim skor harian.'), 'M8 12l5 5L24 6']),
 ];
 ---
 <dialog id="profil" aria-labelledby="titre-profil">
-  <div class="dalam">
+  <header class="kepala-profil">
     <button type="button" id="tutup-profil" aria-label={t('Tutup')}><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M4 4l16 16M4 20L20 4"/></svg></button>
     <h2 id="titre-profil">{t('Profil')}</h2>
+  </header>
+  <div class="dalam">
+    <section id="pencapaian" hidden>
+      <strong></strong>
+      <progress max="200" aria-label="XP"></progress>
+      <small></small>
+    </section>
+    <Sinkron t={t} />
     <div id="potret">
       <button type="button" data-arah="-1" aria-label={t('Wajah sebelumnya')} hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M16 4L7 12l9 8" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
-      <canvas width="256" height="256"></canvas>
+      <canvas width="256" height="256" role="img"></canvas>
       <button type="button" data-arah="1" aria-label={t('Wajah berikutnya')} hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
     </div>
+    <details id="pilih-warga" hidden>
+      <summary>{t('Pilih wajah')} <b></b></summary>
+      <div id="galeri" role="group" aria-label={t('Pilih wajah')}></div>
+    </details>
     <p id="status-akun" role="status"></p>
+    <button type="button" id="muat-ulang" hidden>{t('Coba lagi')}</button>
     <div id="tamu" hidden>
       <p>{t('Pertama kali masuk? Akunmu otomatis dibuat. Kirim skor harian untuk mengumpulkan lencana di semua perangkat.')}</p>
+      <p id="progres-tamu" hidden>{t('Bintang, favorit, dan riwayat tamu tetap di perangkat ini. Keluar dari akun untuk melihatnya lagi.')}</p>
       <a href={'/api/google?mulai&lang=' + lang} class="tombol" hidden>{t('Lanjut dengan Google')}</a>
       <p class="kendala" hidden>{t('Login Google belum tersedia. Kamu tetap bisa main sebagai tamu.')}</p>
     </div>
     <form id="sunting" hidden>
+      <label for="kostum">{t('Kostum')}</label>
+      <select id="kostum">
+        {[t('Baju asli'), t('Pasukan kilat'), t('Tukang foto'), t('Bintang balap')].map((nama, i) =>
+          <option value={i} data-level={levelKostum[i]}>{nama}{i ? ' · ' + t('Level {0}', levelKostum[i]) : ''}</option>)}
+      </select>
       <label for="panggilan">{t('Nama panggilan')}</label>
-      <input id="panggilan" required minlength="2" maxlength="14" autocomplete="nickname"/>
-      <button type="submit" class="tombol">{t('Simpan profil')}</button>
+      <input id="panggilan" aria-describedby="status-akun" required minlength="2" maxlength="14" autocomplete="nickname"/>
+      <div id="draf" hidden>
+        <span role="status">{t('Perubahan belum disimpan')}</span>
+        <button type="submit" class="tombol">{t('Simpan profil')}</button>
+        <button type="button" id="batal-edit">{t('Batalkan perubahan')}</button>
+      </div>
+      <button type="button" id="kartu-profil">{t('Unduh kartu profil')}</button>
       <button type="button" id="keluar">{t('Keluar')}</button>
     </form>
-    <h3>{t('Lencana')} <span id="banyak"></span></h3>
+    <h3 id="judul-lencana" tabindex="-1"><span>{t('Lencana')}</span> <span id="banyak"></span></h3>
+    <p id="syarat-lencana" hidden>{t('Masuk dulu, lalu kirim skor tantangan harian untuk meraih lencana.')}</p>
     <ul id="lencana">
-      {daftar.map(([nama, cara, d]) => <li>
-        <svg viewBox="0 0 32 38" width="48" height="57" aria-hidden="true">
+      {daftar.map(([nama, cara, d], i) => <li tabindex="-1" data-id={i < 8 ? i : koleksi[i - 8]} data-target={batas[i]} hidden={i >= 8}>
+        {i >= 8 ? <template><img width="48" height="48" loading="lazy" alt="" src={'/img/' + koleksi[i - 8] + '-640.webp'} /></template> : <svg viewBox="0 0 32 38" width="48" height="57" aria-hidden="true">
           <path fill="#df2864" d="M8 22h16l4 15-12-6-12 6Z"/>
           <circle cx="16" cy="15" r="14" stroke="#c97619" fill="#ffd23f" stroke-width="2"/>
           <path d={d} stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="3"/>
-        </svg>
+        </svg>}
         <div><strong>{nama}</strong><br/>{cara}</div><small></small>
       </li>)}
     </ul>
+    <button type="button" id="lihat-medali" aria-controls="lencana" aria-expanded="false">{t('Lencana tiap game')}</button>
     <section id="rekor-akun" hidden>
       <h3>{t('Rekor harian')}</h3>
       <ul>{Object.entries(games).map(([slug, game]) => <li hidden data-rekor={slug}>{game.name}<strong></strong></li>)}</ul>

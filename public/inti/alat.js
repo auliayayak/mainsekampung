@@ -170,5 +170,5 @@ function jalurHarian(cari) {
   const lawan = penantang(cari);
   return lawan ? tautan(lawan) : new URLSearchParams(cari).has('harian') ? '?harian' : '';
 }
-root.Alat = { STEP, random, clamp, HARI, progres, Dasar, Babak, babak, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian, t, url, locale, JUMLAH_WARGA: 40 };
+root.Alat = { STEP, random, clamp, HARI, progres, Dasar, Babak, babak, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian, t, url, locale, JUMLAH_WARGA: 60 };
 })(globalThis);

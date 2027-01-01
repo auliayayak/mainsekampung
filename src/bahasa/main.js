@@ -129,4 +129,8 @@ export default [
   ["Pakai panah lalu Spasi untuk memilih.","Use the arrows and Space to select.","Guna anak panah dan Space untuk memilih.","Pilih nganggo panah lan Spasi.","Pilih ku panah jeung Spasi."],
   ["Ingat!","Remember!","Ingat!","Éling!","Inget!"],
   ["Giliranmu!","Your turn!","Giliran anda!","Giliranmu!","Giliran hidep!"],
+  ["Level {0}","Level {0}","Tahap {0}","Tingkat {0}","Tingkat {0}"],
+  ["{0} lencana baru","{0} new badges","{0} lencana baharu","{0} lencana anyar","{0} lencana anyar"],
+  ["Hati habis!","Out of hearts!","Hati habis!","Atiné entèk!","Haté béak!"],
+  ["Waktunya habis!","Time’s up!","Masa tamat!","Wektuné entèk!","Waktuna béak!"],
 ];

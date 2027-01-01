@@ -196,12 +196,33 @@ const WARGA = [
   { shirt: '#ebf3d3', skin: '#8f5233', hair: '#211824', style: 'tanjak', motif: 'beskap', wide: 1.13 },
   { shirt: '#ff858e', skin: '#97583a', hair: '#311b2b', style: 'bando', motif: 'kamera' },
   { shirt: '#36967d', skin: '#c78451', hair: '#50372f', style: 'pelaut', motif: 'kelasi', kumis: true },
+  { shirt: '#b054b5', skin: '#a05a36', hair: '#391f2e', style: 'kepang', motif: 'bunga', hias: 'bunga', pants: '#2a3858' },
+  { shirt: '#309a91', skin: '#86492f', hair: '#2c1c22', style: 'ikal', motif: 'jaket', glasses: true, pants: '#5a3058' },
+  { shirt: '#e95d37', skin: '#c37c4e', hair: '#372432', style: 'caping', motif: 'overall', hias: 'selendang', pants: '#194952' },
+  { shirt: '#2373b2', skin: '#e8a776', hair: '#42262c', style: 'bob', motif: 'kelasi', hias: 'bintang', pants: '#694236' },
+  { shirt: '#367e60', skin: '#8b5035', hair: '#312432', style: 'blangkon', motif: 'beskap', kumis: true, pants: '#2a3858' },
+  { shirt: '#f2ab3f', skin: '#b87745', hair: '#843e82', style: 'jilbab', motif: 'kebaya', hias: 'bunga', pants: '#5a3058' },
+  { shirt: '#e63754', skin: '#c57f49', hair: '#321b26', style: 'cepak', motif: 'bola', hias: 'ikat', pants: '#194952' },
+  { shirt: '#6f40ad', skin: '#8a4f39', hair: '#331f24', style: 'kuncir', motif: 'kamera', hias: 'pita', pants: '#694236' },
+  { shirt: '#147c98', skin: '#b97847', hair: '#282130', style: 'belah', motif: 'lurik', hias: 'headset', pants: '#2a3858' },
+  { shirt: '#ff8154', skin: '#e3a571', hair: '#332128', style: 'cepol', motif: 'cat', hias: 'bintang', pants: '#5a3058' },
+  { shirt: '#824fb3', skin: '#925132', hair: '#267580', style: 'kupluk', motif: 'tas', hias: 'selendang', pants: '#194952' },
+  { shirt: '#40c0aa', skin: '#b6724d', hair: '#452636', style: 'panjang', motif: 'garis', hias: 'bunga', pants: '#694236' },
+  { shirt: '#e7d285', skin: '#8f5432', hair: '#302830', style: 'peci', motif: 'koko', glasses: true, pants: '#2a3858' },
+  { shirt: '#34a76d', skin: '#ca8356', hair: '#b1392f', style: 'topi', motif: 'rompi', hias: 'selendang', pants: '#5a3058' },
+  { shirt: '#ef657a', skin: '#945238', hair: '#157579', style: 'jilbab', motif: 'celemek', hias: 'bintang', pants: '#194952' },
+  { shirt: '#245ab1', skin: '#b9774d', hair: '#2e1f20', style: 'jambul', motif: 'balap', hias: 'ikat', pants: '#694236' },
+  { shirt: '#ac344d', skin: '#c88255', hair: '#282032', style: 'sanggul', motif: 'kawung', hias: 'bunga', pants: '#2a3858' },
+  { shirt: '#f5b632', skin: '#9e5d3a', hair: '#2e2021', style: 'cepak', motif: 'kilat', hias: 'headset', pants: '#5a3058' },
+  { shirt: '#268496', skin: '#e1a36a', hair: '#35252f', style: 'kepang', motif: 'tas', hias: 'pita', pants: '#194952' },
+  { shirt: '#4274ab', skin: '#985334', hair: '#312333', style: 'ikal', motif: 'kelasi', hias: 'ikat', pants: '#694236' },
 ];
-/** Pertahankan tiga dari empat kelompok avatar lama. Sisanya mendapat warga baru. */
+const namaWarga = 'Rani Bayu Ical Nisa Pak-Budi Maya Doni Amel Bu-Sri Pak-Darto Abah Nina Yudi Bagas Sari Dini Yana Wawan Murni Anto Dodo Vina Dika Lilis Raka Joko Rina Wati Rudi Mbah-Seno Hana Adit Ayu Gilang Intan Damar Imah Agung Icha Pak-Jaya Wulan Tio Nanda Arum Yanto Putri Tegar Tuti Ujang Dewi Jati Nala Reza Kiki Jihan Ali Tari Niko Lisa Kunto'.split(' ').map(n => n.replace('-', ' '));
+// Pertahankan hasil pemetaan lama untuk dua dari tiap tiga kelompok nama tamu.
 function wajah(nama) {
   const kode = [...nama].reduce((a, h) => (a * 37 + h.codePointAt(0)) >>> 0, 7);
-  const lama = 30;
-  return Math.floor(kode / lama) % 4 === 3 ? lama + kode % (WARGA.length - lama) : kode % lama;
+  if (Math.floor(kode / 120) % 3 === 2) return 40 + kode % 20;
+  return Math.floor(kode / 30) % 4 === 3 ? 30 + kode % 10 : kode % 30;
 }
 
 const TINTA = '#291c36', BAYANG = 'rgba(49,13,51,.19)', KILAU = 'rgba(255,246,208,.35)';
@@ -253,6 +274,13 @@ function kaki(c, d, w, pose, langkah, lompat) {
     for (const y of [-38, -26]) garis(c, -28, y, 28, y, 3, '#f3ae58');
   }
 }
+
+const busana = (i, kostum) => kostum ? BUSANA[kostum]?.[i] ?? WARGA[i] : WARGA[i];
+const BUSANA = [null,
+  { motif: 'kilat', hias: 'ikat', shirt: '#1561bf', pants: '#202557' },
+  { motif: 'kamera', hias: 'headset', shirt: '#0e876f', pants: '#532c58' },
+  { motif: 'balap', hias: 'bintang', shirt: '#ca1551', pants: '#3b257c' },
+].map(pola => pola && WARGA.map(d => ({ ...d, ...pola })));
 
 function baju(c, d) {
   const kain = d.pants || '#23335c';
@@ -643,6 +671,32 @@ function kepala(c, d, mood, look, tutup) {
   bulat(c, 0, 0, 39, TINTA); bulat(c, 0, 0, 36, d.skin);
   bentuk(c, 'M23 -27 A36 36 0 0 1 -27 23 Q8 46 28 11 Q36 -7 23 -27', BAYANG);
   rambut(c, d);
+  if (d.hias === 'bunga') {
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      lonjong(c, -34 + 9 * Math.cos(a), -22 + 9 * Math.sin(a), 8, 5, '#fff6dd', a);
+    }
+    bulat(c, -34, -22, 5, '#ff9d21');
+  } else if (d.hias === 'ikat') {
+    bentuk(c, 'M30 -23 Q58 -43 59 -29 L43 -15 L60 -8 L56 3 L30 -10Z', '#f63948', TINTA);
+    bentuk(c, 'M-39 -28 Q0 -19 39 -28 V-14 Q0 -8 -39 -14Z', '#f63948', TINTA);
+    bentuk(c, 'M-38 -20 Q0 -14 38 -20 V-15 Q0 -9 -38 -15Z', '#fff4de');
+  } else if (d.hias === 'bintang') {
+    bentuk(c, 'M31 -40 L35 -31 L46 -30 L38 -23 L40 -12 L31 -18 L22 -12 L24 -23 L16 -30 L27 -31Z', '#ffd241', TINTA, 2);
+  } else if (d.hias === 'pita') {
+    bentuk(c, 'M-26 -32 Q-51 -57 -49 -28 Q-49 -11 -26 -25 Q-5 -10 -8 -36 Q-8 -51 -26 -32Z', '#ff427b', TINTA);
+    bulat(c, -27, -29, 6, '#ffec7a');
+  } else if (d.hias === 'headset') {
+    bentuk(c, 'M-41 0 C-46 -64 46 -64 41 0', null, '#ffc232', 7);
+    for (const o of [-1, 1]) {
+      kotak(c, o * 41 - 10, -10, 20, 32, 8, TINTA);
+      kotak(c, o * 41 - 6, -6, 12, 24, 5, '#ffb429');
+    }
+    garis(c, 42, 13, 25, 24, 4, TINTA); bulat(c, 24, 24, 5, TINTA);
+  } else if (d.hias === 'selendang') {
+    bentuk(c, 'M-31 29 L-22 60 L2 43 L30 49 L33 26 Q0 40 -31 29Z', '#ed4163', TINTA);
+    garis(c, -18, 42, 15, 38, 4, '#ffda50');
+  }
   ekspresi(c, d, mood, look, tutup);
   c.restore();
 }
@@ -696,8 +750,20 @@ class Lapangan extends Panggung {
     c.lineWidth = 18; c.strokeStyle = '#241442'; c.stroke();
     c.lineWidth = 9; c.strokeStyle = '#fff'; c.stroke();
   }
-  handle(e) {
+  mulaiGame() { this.aksi = this.pas = null; }
+  pemain(defaultId) { return this.menu || this.bare ? defaultId : root.Simpan?.pemain ?? defaultId; }
+  gerak(jenis, lama) {
+    const e = jenis === 'pas' ? this.pas : this.aksi;
+    if (this.calm || !e || e.type !== jenis) return 0;
+    const fase = (this.t - e.at) / lama;
+    return fase >= 1 ? 0 : Math.sin(fase * Math.PI);
+  }
+  handle(e, g) {
+    if (!['pas', 'win', 'lose', 'luput'].includes(e.type)) {
+      this.aksi = { ...e, at: this.t, i: g.cursor };
+    }
     if (e.type === 'pas') {
+      this.pas = { ...e, at: this.t };
       this.percik(e.x, e.y, 15, ['#fff5cb', '#ffca26', '#ff548b'], 310);
       this.kata(e.x, e.y - 64, '+100', '#ffe337');
     }
@@ -707,6 +773,14 @@ class Lapangan extends Panggung {
     const c = this.mulai(dt);
     c.save(); c.lineJoin = c.lineCap = 'round';
     this.main(c, g, this.calm ? 0 : this.t);
+    if (g.calm && !g.hits && !g.wait && g.t > 1 && this.tunjuk) {
+      const i = g.saran();
+      if (i != null) {
+        const [x, y] = this.tunjuk(g, i);
+        c.translate(x, y + (this.calm ? 0 : 8 * Math.sin(this.t * 5)));
+        bentuk(c, 'M-19 -70 H19 V-39 H45 L0 6 L-45 -39 H-19Z', '#fff4c5', TINTA, 8);
+      }
+    }
     c.restore(); this.selesai(dt);
   }
 }
@@ -759,5 +833,5 @@ function jajan(c, x, y, i, s = 1) {
   c.restore();
 }
 
-root.Kampung = { TAU, rgb, mix, mix2, along, ease, SKY, FLOOR, WARGA, house, palm, town, cloud, tulis, kotak, bulat, lonjong, baju, kepala, orang, wajah, Panggung, Lapangan, bentuk, garis, jajan };
+root.Kampung = { TAU, rgb, mix, mix2, along, ease, SKY, FLOOR, WARGA, busana, namaWarga, house, palm, town, cloud, tulis, kotak, bulat, lonjong, baju, kepala, orang, wajah, Panggung, Lapangan, bentuk, garis, jajan };
 })(globalThis);

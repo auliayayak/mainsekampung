@@ -14,7 +14,7 @@ const { WARGA, wajah } = box.Kampung;
 test('semua indeks warga di simulasi punya gambar dan bisa muncul sebagai avatar', () => {
   assert.equal(box.Alat.JUMLAH_WARGA, WARGA.length);
   const muncul = new Set();
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 1000; i++) {
     const nama = 'Warga ' + i;
     const id = wajah(nama);
     assert.ok(WARGA[id]);
@@ -24,20 +24,41 @@ test('semua indeks warga di simulasi punya gambar dan bisa muncul sebagai avatar
   assert.equal(muncul.size, WARGA.length);
 });
 
-test('avatar lama tetap pada tiga kelompok dan kelompok keempat masuk daftar baru', () => {
+test('setiap potret punya nama dan kesempatan yang sama untuk tampil sebagai tamu', () => {
+  const nama = box.Kampung.namaWarga;
+  assert.equal(nama.length, WARGA.length);
+  assert.equal(new Set(nama).size, WARGA.length);
   const hasil = new Map();
-  for (const a of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') for (const b of 'abcdefghijklmnopqrstuvwxyz') {
-    const nama = a + b;
-    const kode = (7 * 37 + a.charCodeAt(0)) * 37 + b.charCodeAt(0);
-    const slot = kode % 120;
-    if (hasil.has(slot)) continue;
-    const id = wajah(nama);
-    if (slot < 90) assert.equal(id, kode % 30);
-    else assert.ok(id >= 30 && id < WARGA.length);
-    hasil.set(slot, id);
+  for (let i = 0; i < 360; i++) {
+    const id = wajah(String.fromCharCode(400 + i));
+    hasil.set(id, (hasil.get(id) || 0) + 1);
   }
-  assert.equal(hasil.size, 120);
-  for (let i = 0; i < WARGA.length; i++) assert.equal([...hasil.values()].filter(id => id === i).length, 3);
+  for (let i = 0; i < WARGA.length; i++) assert.equal(hasil.get(i), 6);
+});
+
+test('tiga kostum dapat dipakai semua warga tanpa mengubah wajah atau baju asli', () => {
+  for (const [i, asli] of WARGA.entries()) {
+    assert.equal(box.Kampung.busana(i, 0), asli);
+    const gaya = [1, 2, 3].map(k => box.Kampung.busana(i, k));
+    assert.equal(new Set(gaya.map(d => d.shirt)).size, 3);
+    for (const d of gaya) {
+      assert.notEqual(d, asli);
+      assert.equal(d.skin, asli.skin);
+      assert.equal(d.style, asli.style);
+    }
+  }
+});
+
+test('petunjuk latihan Sate Bakar menunggu tusuk yang sama matang di kedua sisi', () => {
+  const { Sim } = load('sate-bakar');
+  const g = new Sim.Game({ day: 0, seed: 12 });
+  g.calm = true;
+  g.update(3);
+  assert.equal(g.saran(), 0);
+  g.aksi(0);
+  assert.equal(g.saran(), undefined);
+  g.update(2.5);
+  assert.equal(g.saran(), 0);
 });
 
 test('antrean Kembalian bergilir satu kampung sebelum mengulang', () => {

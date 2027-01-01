@@ -210,9 +210,14 @@ class Scene {
     c.fillStyle = sky; c.fillRect(-30, top - 30, W + 60, this.tall + 60);
     if (night > 0.05) { const rnd = random(9); c.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { const x = rnd() * W, y = top + rnd() * (460 - top), r = 0.8 + rnd() * 1.5; c.globalAlpha = night * (0.4 + rnd() * 0.5); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } c.globalAlpha = 1; }
     // matahari
-    const ux = W * 0.7, uy = 360 + ease(0, 1, dusk) * 440, col = along(SKY.sun, dusk), glow = c.createRadialGradient(ux, uy, 30, ux, uy, 420);
-    glow.addColorStop(0, 'rgba(255,240,170,.75)'); glow.addColorStop(0.3, 'rgba(255,214,120,.28)'); glow.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = glow; c.fillRect(ux - 420, uy - 420, 840, 840);
+    const bulan = this.waktu === 'malam';
+    const ux = W * 0.7, uy = bulan ? 270 : 360 + ease(0, 1, dusk) * 440, col = bulan ? '#fff7cf' : along(SKY.sun, dusk), glow = c.createRadialGradient(ux, uy, 30, ux, uy, 420);
+    if (bulan) { glow.addColorStop(0, '#d5edff66'); glow.addColorStop(.5, '#acdfff1a'); glow.addColorStop(1, '#acdfff00'); }
+    else { glow.addColorStop(0, 'rgba(255,240,170,.75)'); glow.addColorStop(0.3, 'rgba(255,214,120,.28)'); glow.addColorStop(1, 'rgba(255,190,90,0)'); } c.fillStyle = glow; c.fillRect(ux - 420, uy - 420, 840, 840);
     c.fillStyle = col; c.beginPath(); c.arc(ux, uy, 66 + dusk * 16, 0, TAU); c.fill();
+    if (bulan) {
+      for (const [x, y, r] of [[-21,-26,17],[29,16,12],[-6,42,8]]) Kampung.bulat(c, ux+x, uy+y, r, '#eadba8');
+    }
     for (const q of this.clouds) { q.x += (q.v + g.wind * 0.25) * dt / W; if (q.x > 1.15) q.x -= 1.3; if (q.x < -0.15) q.x += 1.3; cloud(c, q.x * W, q.y - this.oy * 0.4, q.s, along(['#ffffff', '#fff6e0', '#ffd9b8', '#a9749f'], dusk), along(['#cfeaf0', '#ffd9a8', '#f0987f', '#6a4584'], dusk)); }
     // gunung
     c.fillStyle = along(SKY.far, dusk); c.beginPath(); c.moveTo(-20, 860); c.lineTo(-20, 760); c.quadraticCurveTo(W * 0.12, 735, W * 0.22, 600); c.quadraticCurveTo(W * 0.25, 575, W * 0.28, 600); c.quadraticCurveTo(W * 0.38, 740, W * 0.6, 765); c.quadraticCurveTo(W * 0.8, 772, W + 20, 700); c.lineTo(W + 20, 860); c.fill();
@@ -223,6 +228,33 @@ class Scene {
 
     for (const i of [0, 1]) { if (i && night < 0.01) break; const n = this.kota(i); c.globalAlpha = i ? night : 1; c.drawImage(n.o, 0, n.y0, W, n.o.height / this.s); } c.globalAlpha = 1;
 
+    if (this.waktu) {
+      // Seekor kucing lewat di tepi jalan. Bentuk tetap terbaca saat gerak dikurangi.
+      const t = this.calm ? 0 : this.t;
+      c.save(); c.translate(((t * 45 + W * .35) % (W + 180)) - 90, 960);
+      const bulu = bulan ? '#80536a' : '#c8612f';
+      for (const i of [-1, 1]) {
+        const kaki = Math.sin(t * 11) * i * 6;
+        Kampung.garis(c, i * 15, -15, i * 15 + kaki, -2, 8, bulu);
+      }
+      c.lineCap = 'round'; c.strokeStyle = bulu; c.lineWidth = 9;
+      c.beginPath(); c.moveTo(-18, -15); c.quadraticCurveTo(-57, -21, -42 + Math.sin(t * 2) * 8, -48); c.stroke();
+      Kampung.lonjong(c, 0, -17, 27, 14, bulu);
+      Kampung.bentuk(c, 'M9 -33 L8 -53 L23 -44 L39 -54 L40 -33Z', bulu);
+      Kampung.bulat(c, 24, -30, 17, bulu);
+      for (const o of [-1, 1]) Kampung.bulat(c, 27 + o * 7, -30, 2.7, bulan ? '#ffdf86' : '#29163b');
+      c.restore();
+      if (bulan || this.waktu === 'senja') for (let i = 0; i < 16; i++) {
+        const x = W * (i + .5) / 16 + Math.sin(t + i) * 25, y = 715 + Math.cos(t * .8 + i * 4) * 114;
+        const r = 3 + 1.4 * Math.sin(t * 2 + i * 5);
+        Kampung.bulat(c, x, y, r * 2.8, '#ffef8444'); Kampung.bulat(c, x, y, r, '#fff680');
+      }
+      if (this.waktu === 'pagi') for (let j = 0; j < 4; j++) {
+        c.save(); c.translate((t * 32 + j * 61 + W * .54) % (W + 60), 314 + 39 * Math.sin(j * 4));
+        c.scale(1, .6 + .36 * Math.cos(t * 4 + j));
+        Kampung.bentuk(c, 'M-20 -9 Q-5 -10 0 2 Q6 -10 20 -9', null, '#392954', 4); c.restore();
+      }
+    }
     const all = g.foes.concat(g.me); for (const k of all) kid(c, k, this.t);
     for (const l of g.loose) { l.trail ??= {}; kite(c, l, 1, night); if (!l.mine) { c.strokeStyle = `rgba(255,255,255,${0.55 + Math.sin(this.t * 9) * 0.35})`; c.lineWidth = 4; c.setLineDash([10, 12]); c.lineDashOffset = -this.t * 40; c.beginPath(); c.arc(l.x, l.y, 72, 0, TAU); c.stroke(); c.setLineDash([]); } }
     for (const b of g.gifts) this.gift(b);

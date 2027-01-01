@@ -3,6 +3,7 @@
 const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
+  tunjuk(g, i) { return g.pusat(i); }
   latar(c) {
     this.kampung(c, 640, '#53c5f3', '#67c24e');
     for (let i = 0; i < 22; i++) orang(c, i * 67 - 140, 641, .74, i, { arms: true });
@@ -21,7 +22,17 @@ root.Scene = class extends Lapangan {
     c.save(); c.translate(x, y); c.rotate(.1 * Math.sin(t * 3));
     bentuk(c, 'M0 -102 L29 -32 L107 -28 L48 20 L63 98 L0 54 L-63 98 L-48 20 L-107 -28 L-29 -32Z', kuning, tinta, 12);
     bulat(c, 0, 0, 24, '#fff5bc'); c.restore();
-    orang(c, g.kiper, 773, 2.1, 37, { t, pose: 'jaga', langkah: Math.sin(g.fase * 5), arms: true, look: Math.sign(x - g.kiper) });
+    const goyang = this.gerak('pas', .48);
+    if (goyang) {
+      c.save(); c.translate(this.pas.x, this.pas.y);
+      for (let i = -2; i <= 2; i++) {
+        c.beginPath(); c.moveTo(i * 45, -110); c.quadraticCurveTo(i * 27, -50 * goyang, i * 45, 110);
+        c.strokeStyle = '#fff9'; c.lineWidth = 5; c.stroke(); c.rotate(Math.PI / 2);
+      }
+      c.restore();
+    }
+    const loncat = g.bola != null && !this.calm ? Math.sin(Math.PI * g.wait / .58) : 0;
+    orang(c, g.kiper, 773 - 87 * loncat, 2.1, 37, { t, pose: 'jaga', langkah: Math.sin(g.fase * 5), arms: true, look: Math.sign(x - g.kiper) });
     this.fokusPetak(c, g, g.cursor, ...g.pusat(g.cursor), 263);
     const p = g.bola == null ? 0 : 1 - g.wait / .58, [a, b] = g.pusat(g.bola ?? 0);
     c.save(); c.translate(500 + (a - 500) * p, 1004 + (b - 1004) * p - Math.sin(p * Math.PI) * 98);

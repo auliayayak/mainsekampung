@@ -22,6 +22,10 @@ class Game extends Alat.Babak {
     }
   }
   saran() {
+    if (this.calm) {
+      const i = this.sate.findIndex(s => s.balik);
+      if (i >= 0) return this.sate[i].panas >= 1 ? i : undefined;
+    }
     const max = Math.max(...this.sate.map(s => s.panas));
     if (max >= 1) return this.sate.findIndex(s => s.panas === max);
   }

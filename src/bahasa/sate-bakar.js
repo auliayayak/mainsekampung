@@ -5,4 +5,5 @@ export default [
   ["Dahulukan penanda yang paling kanan di tiap garis.","Prioritise the marker furthest along its bar.","Utamakan penanda paling kanan pada bar.","Dhisikna tandha paling tengen ing garis.","Tiheulakeun tanda pangkatuhuna dina garis."],
   ["{0} tusuk","{0} skewers","{0} cucuk","{0} sunduk","{0} tusuk"],
   ["Matangkan kedua sisi sate sebelum gosong. Kumpulkan poin sebanyak mungkin dalam dua menit.","Grill both sides before the satay burns. Score as much as you can in two minutes.","Masak kedua-dua sisi sate sebelum hangus. Kumpul mata sebanyak mungkin dalam dua minit.","Matengna loro sisih saté sadurungé gosong. Kumpulna poin sakakèhé sajroné rong menit.","Asakkeun dua sisi saté saméméh tutung. Kumpulkeun poin saloba-lobana dina dua menit."],
+  ["Tunggu tanda centang di tusuk yang tadi kamu balik. Ketuk lagi untuk mengangkatnya.","Wait for the check mark on the skewer you flipped. Tap it again to serve.","Tunggu tanda betul pada sate yang kamu balikkan. Ketik lagi untuk mengangkatnya.","Entèni centhang ing saté sing kokwalik. Tutul manèh kanggo ngangkat.","Antosan tanda céntang dina saté anu tadi dibalikkeun. Ketok deui pikeun ngangkat."],
 ];

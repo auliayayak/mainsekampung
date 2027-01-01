@@ -5,7 +5,7 @@ const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return g.pusat(i); }
   latar(c) {
-    this.kampung(c, 1040, '#291957', '#423160', true);
+    this.kampung(c, 1040, '#291957', '#423160', true, [['masjid', 60, 1], ['bianglala', 1060, 1.1]]);
     for (let i = 0; i < 3; i++) {
       const x = 204 + i * 296, y = i * 296 + 369;
       garis(c, x, 369, x, 961, 17, tinta); garis(c, 204, y, 796, y, 17, tinta);

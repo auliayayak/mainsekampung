@@ -5,7 +5,7 @@ const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return [500, 647]; }
   latar(c) {
-    this.kampung(c, 415, '#ff9173', '#219db5');
+    this.kampung(c, 415, '#ff9173', '#219db5', false, [['gunung', 560, 0.92], ['gadang', 850, 0.98]]);
     const grad = c.createLinearGradient(0, 420, 0, 1250);
     grad.addColorStop(0, '#43dacc'); grad.addColorStop(1, '#135790');
     c.fillStyle = grad; c.fillRect(this.L, 422, this.R - this.L, this.B - 422);

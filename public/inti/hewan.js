@@ -2,7 +2,7 @@
 // Ukuran dan garis tepinya sama dengan orang(): (x, y) = tapak kaki, s = 1 untuk warga setinggi 200.
 (function (root) {
 'use strict';
-const { TAU, bulat, lonjong, kotak, bentuk, garis, TINTA } = root.Kampung;
+const { TAU, bulat, lonjong, kotak, bentuk, garis, mix, TINTA } = root.Kampung;
 
 /** Garis lengkung bertepi tinta: ekor, tali, tangkai. */
 function sulur(c, titik, tebal, warna, tepi = 6) {
@@ -228,6 +228,29 @@ function barang(c, id, x, y, { t = 0, tanah = 90, s = 1, rona = 0 } = {}) {
   c.save(); c.translate(x, y); c.scale(s, s); c.lineCap = c.lineJoin = 'round'; BARANG[id](c, t, tanah, RONA[rona % 3]); c.restore();
 }
 
+/* ---------- teman setia ---------- */
+/** Yang selalu ikut pemiliknya. bagian: 'bahu' di belakang baju, 'badan' di depan baju, 'kepala' dengan titik nol di pusat wajah. */
+const TEMAN = {
+  kucing: { bahu(c, d, t) {
+    c.translate(-49, -113); c.scale(0.46, 0.46); sulur(c, [10, -8, -30, 6, -26 + Math.sin(t * 2.2) * 9, 52], 11, BULU.oren[0]); HEWAN.kucing(c, { t, warna: 'oren', lirik: 0.6 });
+  } },
+  anakayam: { kepala(c, d, t, rata) { if (rata) return; c.translate(-3, -47); c.scale(0.86, 0.86); HEWAN.anakayam(c, { t, aksi: Math.sin(t * 0.7) > 0.5 ? 'patuk' : '' }); } },
+  burung: { kepala(c, d, t, rata) { // rambut Mbah dikira sarang
+    if (rata) return; const loncat = Math.max(0, Math.sin(t * 1.3)) ** 8 * 9; c.translate(8, -45); c.scale(0.72, 0.72);
+    bentuk(c, 'M-27 -4 L20 2 M-22 4 L28 -4 M-10 6 L16 -6', null, '#a4622f', 5); c.translate(0, -loncat); HEWAN.burung(c, { t, warna: '#3d78b8' });
+  } },
+  bayi: { badan(c, d, t) { // digendong dengan jarik
+    c.translate(0, Math.sin(t * 2) * 0.8);
+    bentuk(c, 'M33 -113 L20 -119 L-31 -79 L-24 -60Z', '#a8344d', TINTA, 5);
+    bentuk(c, 'M-38 -84 Q-4 -94 29 -80 Q35 -47 0 -43 Q-36 -43 -38 -84Z', '#a8344d', TINTA, 6);
+    for (const [x, y] of [[-22, -66], [0, -58], [19, -67], [14, -104], [0, -94]]) { for (const a of [-1, 1]) lonjong(c, x + a * 3.4, y, 4.4, 2.4, '#ffd08a', a * 0.8); }
+    telur(c, -13, -91, 16, 15, mix(d.skin, '#ffe0bd', 0.28)); bentuk(c, 'M-29 -94 Q-28 -109 -13 -109 Q2 -109 3 -94 Q-13 -102 -29 -94Z', '#ffcf35', TINTA, 4); bulat(c, -13, -110, 4.5, '#ffcf35');
+    for (const o of [-1, 1]) { c.strokeStyle = TINTA; c.lineWidth = 2.6; c.beginPath(); c.arc(-13 + o * 6, -90, 2.8, 0.2, Math.PI - 0.2); c.stroke(); lonjong(c, -13 + o * 10, -85, 3, 2, 'rgba(248,79,76,.55)'); }
+    bulat(c, -13, -82.5, 3.4, TINTA); bulat(c, -13, -82.5, 2, '#7fd6e8');
+  } },
+};
+function teman(c, d, bagian, t, rata) { const f = TEMAN[d.teman]?.[bagian]; if (f) { c.save(); f(c, d, t, rata); c.restore(); } }
+
 /* ---------- hewan ---------- */
 const BULU = {
   oren: ['#f5943b', '#c65a2a', '#ffecc9'],
@@ -383,6 +406,22 @@ const HEWAN = {
     sulur(c, [44, -78, 58, -48, 84, -58], 5, '#e5324b', 4); bulat(c, 64, -50, 10, TINTA); bulat(c, 64, -50, 7, '#ffc632');
   },
 
+  kuda(c, { t, aksi }) {
+    const bulu = '#a8633a', gelap = '#7c4227', surai = '#3a2238';
+    for (const [x, f, jauh] of [[-30, 1, 1], [40, 0, 1], [-46, 0, 0], [26, 1, 0]]) {
+      const a = aksi === 'jalan' ? Math.sin(t * 8 + f * Math.PI) * 13 : 0;
+      garis(c, x, -62, x + a, -12, 20, TINTA); garis(c, x, -62, x + a, -14, 14, jauh ? gelap : bulu); garis(c, x + a, -6, x + a + 3, -5, 15, TINTA);
+    }
+    bentuk(c, 'M-60 -98 Q-92 -104 -90 -44 Q-74 -52 -72 -74 Q-66 -82 -56 -82Z', surai, TINTA, 5);
+    bentuk(c, 'M-64 -84 Q-64 -114 -30 -112 Q4 -104 30 -116 Q54 -114 56 -84 Q52 -56 20 -54 Q-20 -48 -48 -56 Q-64 -64 -64 -84Z', bulu, TINTA, 6);
+    c.save(); c.translate(40, -98); c.rotate(Math.sin(t * (aksi === 'jalan' ? 8 : 1.3)) * 0.05);
+    bentuk(c, 'M-18 14 Q-8 -30 12 -62 L18 -82 L30 -66 Q52 -52 68 -30 Q70 -16 56 -14 Q40 -18 32 -26 Q30 0 20 24Z', bulu, TINTA, 6);
+    bentuk(c, 'M-22 12 Q-22 -34 8 -68 L16 -60 Q2 -30 -4 8Z', surai, TINTA, 4); bentuk(c, 'M54 -40 Q70 -30 66 -18 Q58 -12 48 -18Z', '#f0c79a');
+    bulat(c, 32, -50, 4, TINTA); bulat(c, 31, -51.500, 1.4, '#fff'); bulat(c, 61, -28, 2, TINTA); bentuk(c, 'M22 -64 L44 -20 M30 -30 L56 -42', null, '#e5324b', 4);
+    for (const [x, y, w] of [[16, -84, '#ed3372'], [22, -92, '#ffc632'], [28, -84, '#25a99d']]) { bulat(c, x, y, 7, TINTA); bulat(c, x, y, 4.6, w); } // jambul delman
+    c.restore();
+  },
+
   bangau(c, { t, aksi }) {
     const u = aksi === 'patuk' ? Math.max(0, Math.sin(t * 0.9)) ** 6 : 0;
     garis(c, -4, -46, -4, -2, 7, TINTA); garis(c, -4, -46, -4, -2, 3, '#ffb13b'); // satu kaki ditekuk
@@ -418,7 +457,7 @@ function bentukKaki(c, x) { c.save(); c.translate(x, 0); bentuk(c, 'M-6 -5 L15 0
 /** aksi tergantung hewannya: jalan, tidur, patuk, kokok, renang, makan, terbang. arah: 1 kanan, -1 kiri. */
 function hewan(c, jenis, x, y, s = 1, { arah = 1, bayang = true, ...o } = {}) {
   c.save(); c.translate(x, y); c.scale(s * arah, s); c.lineCap = c.lineJoin = 'round';
-  if (bayang && jenis !== 'capung' && o.aksi !== 'terbang' && o.aksi !== 'renang') lonjong(c, 0, 0, { anakayam: 18, burung: 18, ayam: 34, kambing: 62, kerbau: 96, bangau: 26, kelinci: 36 }[jenis] || 46, 8, 'rgba(30,16,60,.22)');
+  if (bayang && jenis !== 'capung' && o.aksi !== 'terbang' && o.aksi !== 'renang') lonjong(c, 0, 0, { anakayam: 18, burung: 18, ayam: 34, kambing: 62, kerbau: 96, kuda: 70, bangau: 26, kelinci: 36 }[jenis] || 46, 8, 'rgba(30,16,60,.22)');
   HEWAN[jenis](c, { t: 0, ...o }); c.restore();
 }
 /** Burung yang melintas di langit dari kiri ke kanan. */
@@ -436,5 +475,5 @@ function kunang(c, L, R, y, tinggi, t, n = 14) {
   }
 }
 
-Object.assign(root.Kampung, { PEGANG, BARANG, barang, HEWAN, hewan, kawanan, kunang });
+Object.assign(root.Kampung, { PEGANG, BARANG, barang, TEMAN, teman, HEWAN, hewan, kawanan, kunang });
 })(globalThis);

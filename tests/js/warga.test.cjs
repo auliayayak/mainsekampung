@@ -13,7 +13,7 @@ const { WARGA, wajah } = box.Kampung;
 
 test('tiap warga punya sosok, dan semua pose, raut, barang, serta hewan bisa digambar', () => {
   const layar = vm.createContext({ Path2D: class {} });
-  for (const file of ['alat.js', 'kampung.js', 'hewan.js', 'lewat.js']) {
+  for (const file of ['alat.js', 'kampung.js', 'hewan.js', 'lewat.js', 'tempat.js']) {
     vm.runInContext(readFileSync(join(__dirname, '../../public/inti', file), 'utf8'), layar, { filename: file });
   }
   // Kanvas tiruan: semua ukuran harus berupa angka, dan save/restore harus seimbang.
@@ -33,6 +33,10 @@ test('tiap warga punya sosok, dan semua pose, raut, barang, serta hewan bisa dig
     assert.ok(d.tubuh === 'biasa' || K.TUBUH[d.tubuh], 'tubuh ' + i);
     assert.ok(K.BARANG[d.barang], 'barang ' + i);
     assert.match(d.bawah, /^(celana|panjang|training|rok|rokpanjang|sarung|jarik|gamis)$/, 'bawahan ' + i);
+    assert.match(d.rahang, /^(bulat|lonjong|lancip|kotak|tembem)$/, 'rahang ' + i);
+    assert.match(d.mata, /^(titik|bulat|sipit|sayu)$/, 'mata ' + i);
+    assert.match(d.hidung, /^(kecil|lebar|besar|mancung)$/, 'hidung ' + i);
+    assert.ok(!d.teman || K.TEMAN[d.teman] || ['bilah', 'dengar'].includes(d.teman), 'teman ' + i);
     assert.match(d.alas, /^(sepatu|sandal|nyeker|bot|selop)$/, 'alas kaki ' + i);
     for (const pose of ['', 'lari', 'engklek', 'jaga', 'jongkok']) gambar(i, { pose, langkah: 0.8, lompat: 0.5 });
     gambar(i, { pose: 'bawa', t: 1 }); gambar(i, { rata: true });
@@ -50,6 +54,17 @@ test('tiap warga punya sosok, dan semua pose, raut, barang, serta hewan bisa dig
   }
   for (let t = 0; t < 400; t += 7) { K.lewat(c, Object.keys(K.ROMBONGAN), -300, 1300, 200, t); assert.equal(dalam, 0); }
   for (const t of [0, 1]) { K.ondel(c, 0, 0, 1, t, t); K.perahu(c, 0, 0, 1, 10, t); assert.equal(dalam, 0); }
+  // Penanda tempat dan suasana, siang dan malam, bergerak dan diam.
+  for (const malam of [false, true]) {
+    for (const jenis of Object.keys(K.TEMPAT)) for (const t of [null, 0, 1.7]) { K.tempat(c, [[jenis, 10, 0.8]], 400, { malam, t }); assert.equal(dalam, 0, jenis); }
+    for (let hari = 0; hari < 7; hari++) {
+      assert.ok(K.suasana(hari, malam).nama);
+      for (const t of [0, 0.4, 9.3, 77]) { K.cuaca(c, { hari, malam, L: -200, R: 1200, T: -150, B: 1300, cakrawala: 400, atap: hari % 2 ? 50 : undefined }, t); assert.equal(dalam, 0); }
+    }
+    assert.equal(new Set(K.SUASANA[malam ? 'malam' : 'siang'].map(s => s.nama)).size, 7);
+  }
+  for (const index of [0, 6]) assert.equal(K.hariSuasana({ index }), index);
+  assert.ok([0, 1, 2, 3, 4, 5, 6].includes(K.hariSuasana({ daily: true, index: 0 })));
   // Warga rekaan sebuah game tidak perlu punya sosok.
   gambar({ shirt: '#ffffff', skin: '#c98a58', hair: '#d8443a', style: 'topi' }, { pose: 'bawa' });
 });
@@ -141,4 +156,15 @@ test('rombongan yang dipanggil setiap game memang ada gambarnya', () => {
     for (const [, isi] of daftar) for (const nama of isi.match(/\w+/g)) { jumlah++; assert.match(ada, new RegExp('^  ' + nama + ': \\[', 'm'), slug + ': ' + nama); }
   }
   assert.ok(jumlah > 20);
+});
+
+test('penanda tempat yang dipanggil setiap game memang ada gambarnya', () => {
+  const folder = join(__dirname, '../../public'), ada = readFileSync(join(folder, 'inti/tempat.js'), 'utf8');
+  let jumlah = 0;
+  for (const slug of readdirSync(folder)) {
+    const file = join(folder, slug, 'scene.js');
+    if (!existsSync(file)) continue;
+    for (const [, nama] of readFileSync(file, 'utf8').matchAll(/\['(\w+)', (?:-?\d+|w \* [\d.]+), [\d.]+\]/g)) { jumlah++; assert.match(ada, new RegExp('^  ' + nama + ': \\{ diam', 'm'), slug + ': ' + nama); }
+  }
+  assert.ok(jumlah > 25, String(jumlah));
 });

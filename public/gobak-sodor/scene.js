@@ -16,6 +16,7 @@ class Lapangan extends Panggung {
     c.fillStyle = sky; c.fillRect(L, T, R - L, B - T);
     bulat(c, 645, 29, 103, '#ffbb71'); bulat(c, 645, 29, 78, '#fff0a4');
     for (let x = L; x < R; x += 640) cloud(c, x, -70 + rnd() * 100, 0.86, '#ffe1b4', '#ffa47b');
+    root.Kampung.tempat(c, [['gapura', 500, 0.92], ['gunung', -330, 0.9]], 174);
     for (let x = L - 220; x < R + 220; x += 230) {
       if (x < 300 || x > 780) palm(c, x, 174, 240 + 100 * rnd(), rnd, false);
       house(c, x, 235, 48 + rnd() * 48, 182, rnd, false);
@@ -69,7 +70,7 @@ class Lapangan extends Panggung {
     const u = m ? Math.min(1, m.elapsed / Sim.LANGKAH) : 0, f = m?.blocked ? 0.45 * Math.sin(u * Math.PI) : u;
     const x = X(m ? m.from + (m.lane - m.from) * Math.min(1, u * 2) : g.lane), y = Y(g, g.row + g.dir * f);
     // Penonton dan ternak tetap di luar garis lapangan.
-    root.Kampung.lewat(c, ['kelinci', 'balon', 'ondel', 'bakso'], this.L, this.R, 186, t, { s: 0.42, awal: 0.5 });
+    root.Kampung.lewat(c, ['reog', 'kelinci', 'balon', 'ondel', 'bakso'], this.L, this.R, 186, t, { s: 0.42, awal: 0.5 });
     [[150, 9], [300, 23], [706, 12], [858, 45], [-90, 3], [-210, 20], [1090, 17], [1210, 36]].forEach(([px, who], i) => penonton(c, px, 204, 0.5, who, { t: t && t + i, giliran: i + 2, look: px < 500 ? 0.8 : -0.8 }));
     hewan(c, 'kucing', 430, 206, 0.5, { t, warna: 'hitam' }); hewan(c, 'ayam', 580, 206, 0.5, { t, arah: -1, aksi: 'patuk' });
     if (this.L < -90) hewan(c, 'kambing', -130, 760, 1, { t, aksi: 'makan' });

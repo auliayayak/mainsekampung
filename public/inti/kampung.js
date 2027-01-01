@@ -252,6 +252,14 @@ panjang sepatu, panjang bot, panjang sepatu, rok sandal, jarik selop, rok sepatu
 celana bot, panjang sepatu, jarik selop, training sepatu, celana sandal, celana sepatu, rokpanjang sepatu, sarung selop, rok sandal, panjang bot,
 rok nyeker, panjang sepatu, panjang bot, rok sepatu, jarik selop, rokpanjang selop, celana sandal, rok sepatu, panjang sandal, celana sepatu,
 panjang bot, rok sandal, sarung sandal, celana nyeker, gamis sandal, training sepatu, jarik selop, celana sandal, rok sandal, celana nyeker`.split(',').map(b => b.trim().split(' '));
+// Urutannya sama dengan WARGA: rahang, mata, hidung, lalu teman setia kalau ada (gambarnya di hewan.js).
+const RUPA = `lancip bulat kecil, tembem bulat kecil, kotak titik lebar, lonjong titik kecil, lonjong sayu besar, lancip bulat mancung, bulat titik kecil, tembem titik kecil, tembem sayu besar, kotak sayu besar,
+lonjong sipit besar, tembem bulat kecil, bulat bulat lebar, lancip titik kecil, lonjong sipit mancung, tembem titik lebar, kotak sipit mancung anakayam, bulat titik lebar, kotak titik besar, tembem bulat lebar,
+tembem sayu besar, kotak titik mancung, lancip bulat mancung, tembem titik lebar, lonjong sayu mancung, bulat bulat kecil, lonjong bulat mancung bayi, kotak titik lebar, bulat titik lebar, kotak sayu besar burung,
+lancip titik mancung, lonjong sayu lebar, lancip sayu kecil, kotak titik besar, tembem bulat kecil, lonjong bulat mancung bilah, tembem titik mancung, lonjong sipit besar, bulat titik kecil, lonjong sayu lebar,
+tembem bulat lebar, lonjong bulat besar kucing, lancip titik lebar, lancip titik kecil, kotak sipit besar, tembem bulat mancung, lancip bulat lebar, bulat titik lebar, lonjong titik mancung, lancip sipit kecil dengar,
+kotak bulat besar, lonjong sayu kecil bayi, kotak bulat lebar, tembem titik lebar, lancip bulat kecil, lancip sipit mancung, tembem bulat kecil, kotak bulat lebar, lonjong titik kecil, kotak sayu besar`.split(',').map(b => b.trim().split(' '));
+WARGA.forEach((d, i) => { [d.rahang, d.mata, d.hidung, d.teman] = RUPA[i]; });
 const CELANA = ['#3a5f9e', '#7a3f63', '#3f6b57', '#7a4a33', '#a3423f', '#2f3f70'];
 WARGA.forEach((d, i) => { [d.bawah, d.alas] = PAKAIAN[i]; d.pants ??= CELANA[i % CELANA.length]; });
 // Pertahankan hasil pemetaan lama untuk dua dari tiap tiga kelompok nama tamu.
@@ -354,6 +362,13 @@ function kaki(c, d, w, pose, langkah, lompat) {
     c.translate(-o * 14 * w, 55);
     const x = o * 16 * w;
     c.save(); c.translate(x, -32); c.rotate(-o * tekuk * 0.91);
+    if (d.teman === 'bilah' && o > 0) { // kaki palsu lari: soket lalu bilah melengkung
+      bentuk(c, 'M1 13 Q-9 17 -6 24 Q-3 30 13 30', null, TINTA, 14); bentuk(c, 'M1 13 Q-9 17 -6 24 Q-3 30 13 30', null, '#37cedc', 8);
+      kotak(c, -12, -9, 24, 24, 7, TINTA); kotak(c, -9, -6, 18, 18, 5, '#ffcf35');
+      c.restore();
+      if (!rok) { kotak(c, x - 15 * w, -61, 30 * w, 36, 6, TINTA); kotak(c, x - 12 * w, -58, 24 * w, 30, 4, kain); kotak(c, x - 12 * w, -34, 24 * w, 4, 1, KILAU); }
+      c.restore(); continue;
+    }
     garis(c, 0, -6, 0, 23, 18, TINTA);
     garis(c, 0, -6, 0, 23, 13, d.skin);
     if (panjang && d.alas === 'bot') { garis(c, 0, -4, 0, 9, 27, TINTA); garis(c, 0, -4, 0, 9, 21, kain); } // celana masuk ke bot
@@ -556,6 +571,52 @@ function lengan(c, d, o, angkat, t, pose, langkah, lompat) {
   garis(c, 24, -107, sx, sy, 26, TINTA);
   garis(c, 24, -107, sx, sy, 20, d.shirt);
   garis(c, sx - 3, sy - 3, sx + 3, sy + 3, 4, KILAU);
+  c.restore();
+}
+
+/** Rahang. Setengah lingkaran atas selalu sama supaya semua rambut dan topi tetap pas. */
+const RAHANG = {
+  bulat: 'A37.5 37.5 0 0 1 -37.5 0Z',
+  lonjong: 'C37.5 25 21 45 0 45 C-21 45 -37.5 25 -37.5 0Z',
+  lancip: 'C37.5 19 20 42 0 42 C-20 42 -37.5 19 -37.5 0Z',
+  kotak: 'C38.5 24 31 40 10 40 H-10 C-31 40 -38.5 24 -37.5 0Z',
+  tembem: 'C45 17 35 40.5 0 40.5 C-35 40.5 -45 17 -37.5 0Z',
+};
+for (const k in RAHANG) RAHANG[k] = 'M-37.5 0 A37.5 37.5 0 0 1 37.5 0 ' + RAHANG[k];
+function muka(c, d) {
+  const garisMuka = RAHANG[d.rahang] || RAHANG.bulat;
+  bentuk(c, garisMuka, d.skin);
+  c.save(); c.clip(pola.get(garisMuka));
+  bentuk(c, 'M23 -27 Q37 -7 28 11 Q8 44 -29 23 L-40 60 H60 V-27Z', BAYANG);
+  c.restore();
+  bentuk(c, garisMuka, null, TINTA, 3);
+}
+function hidung(c, d) {
+  const gelap = mix(d.skin, '#5a1f2c', 0.34), terang = mix(d.skin, '#ffe9cf', 0.4);
+  if (d.hidung === 'besar') { lonjong(c, 0, 6.5, 7.5, 5.6, gelap); lonjong(c, -1, 5.2, 5.6, 4, mix(d.skin, '#e0564a', 0.22)); bulat(c, -2.6, 3.8, 1.5, terang); }
+  else if (d.hidung === 'lebar') { bentuk(c, 'M-7 8 Q-6 3.500 -2.500 6 Q0 8.500 2.500 6 Q6 3.500 7 8', null, gelap, 3); }
+  else if (d.hidung === 'mancung') { bentuk(c, 'M1 -5 Q6.500 4 5.500 7 Q2 9.500 -2.500 8', null, gelap, 2.8); }
+  else bentuk(c, 'M-3 6.500 Q0 9.500 3 6.500', null, gelap, 2.8);
+}
+/** Mata sehari-hari. Raut kuat di RAUT menggantikannya. */
+function mata(c, d, o, x, lirik) {
+  const kacamata = d.glasses ? 0.86 : 1;
+  c.save(); c.translate(x, 1); c.scale(kacamata, kacamata);
+  if (d.mata === 'bulat') {
+    lonjong(c, 0, 0, 8.6, 9.4, TINTA); lonjong(c, 0, 1.4, 6.8, 7.2, '#fffdf4');
+    lonjong(c, lirik * 1.8, 1, 5.4, 6.6, '#6a3424'); lonjong(c, lirik * 1.8, 1, 3.6, 4.8, '#1c1022'); bulat(c, lirik * 1.8 - 1.8, -1.6, 2, '#fff');
+    bentuk(c, 'M-9 -2.500 Q0 -13 9 -2.500', null, TINTA, 3.4);
+  } else if (d.mata === 'sipit') {
+    lonjong(c, lirik * 2, 1.5, 6, 4.2, '#211428'); bulat(c, lirik * 2 - 1.6, 0.4, 1.4, '#fff6db');
+    bentuk(c, 'M-8.500 0.500 Q0 -5 8.500 0.500', null, TINTA, 3.2);
+  } else {
+    lonjong(c, lirik * 2, 0, 5.2, 6.6, '#211428'); bulat(c, lirik * 2 - 1.5, -2.2, 1.9, '#fff6db');
+    if (d.mata === 'sayu') { // kelopak setengah turun dan kantung mata
+      bentuk(c, 'M-8 -1.500 Q0 -4 8 -1.500 V-9 H-8Z', d.skin); bentuk(c, 'M-8 -1 Q0 -4 8 -1', null, TINTA, 3);
+      bentuk(c, 'M-5 9.500 Q0 11.500 5 9.500', null, BAYANG, 2);
+    }
+  }
+  if (d.ciri === 'lentik') for (const k of [0, 1]) garis(c, lirik * 2 + o * (d.mata === 'bulat' ? 7 : 5), -3 - k * 2.4, lirik * 2 + o * ((d.mata === 'bulat' ? 12 : 9) - k), -5 - k * 4, 2.2, TINTA);
   c.restore();
 }
 
@@ -810,7 +871,7 @@ const RAUT = {
 function ekspresi(c, d, mood, look, tutup, rasa = '') {
   const kumis = d.kumis || d.style === 'peci', senang = mood > 0.87;
   c.translate(look * 3, 0);
-  ciriWajah(c, d);
+  ciriWajah(c, d); hidung(c, d);
   const raut = RAUT[rasa || (mood >= 0.99 ? 'tawa' : mood <= 0.06 ? 'marah' : '')];
   if (raut) {
     if (d.glasses) { for (const o of [-1, 1]) { bulat(c, o * 14, 2, 14.5, TINTA); bulat(c, o * 14, 2, 11.5, mix(d.skin, '#fff2e4', 0.25)); } garis(c, -2, 1, 2, 1, 3.5, TINTA); }
@@ -827,12 +888,8 @@ function ekspresi(c, d, mood, look, tutup, rasa = '') {
       bulat(c, x, 2, 9.5, 'rgba(255,242,228,.22)');
     }
     if (tutup) garis(c, iris - 4, 2, iris + 4, 2, 3.6, TINTA);
-    else {
-      lonjong(c, iris, 1, 5.2, 6.6, '#211428');
-      bulat(c, iris - 1.5, -1.6, 1.9, '#fff6db');
-      if (d.ciri === 'lentik') for (const k of [0, 1]) garis(c, iris + o * 4, -2 - k * 2, iris + o * (9 - k), -4 - k * 4, 2.2, TINTA);
-    }
-    const y = d.glasses ? -14 : -10;
+    else mata(c, d, o, x, look);
+    const y = d.glasses || d.mata === 'bulat' ? -14 : -10;
     if (mood < 0.4) garis(c, o * 20, y - 3, o * 9, y + 4, 3.5, TINTA);
     else {
       c.strokeStyle = TINTA; c.lineWidth = d.ciri === 'alis' ? 5.5 : 3; c.beginPath(); c.moveTo(o * 19, y);
@@ -881,13 +938,15 @@ function orang(c, x, y, s, who, {
   };
   c.save(); c.scale(w, 1);
   if (pose !== 'hitung' && !depan) { c.save(); c.scale(1 / w, 1); taruh(); c.restore(); for (const o of [-1, 1]) pegang(o); }
-  baju(c, d, k.perut);
+  const teman = bagian => { if (d.teman) root.Kampung.teman?.(c, d, bagian, t, rata); };
+  teman('bahu'); baju(c, d, k.perut); teman('badan');
   if (depan) { c.save(); c.scale(1 / w, 1); taruh(); c.restore(); for (const o of [-1, 1]) pegang(o); }
   c.restore(); c.restore();
   c.translate(k.bungkuk ? 4 : 0, -101 * k.badan + (k.bungkuk ? 8 : 0));
   c.rotate((t ? Math.sin(t * 1.5 + x) * 0.025 : 0) + (k.bungkuk ? 0.05 : 0) + (gaya === 'dagu' ? 0.09 : 0) - joget * 0.13);
   c.save(); c.scale(k.kepala, k.kepala);
   kepala(c, d, mood, look, t > 0 && Math.sin(t * 1.6 + x) > 0.994, rasa);
+  teman('kepala');
   c.restore();
   if (pose === 'hitung') for (const o of [-1, 1]) {
     garis(c, o * 28 * w, 50, o * 36 * w, 25, 24, TINTA);
@@ -928,9 +987,9 @@ function kepala(c, d, mood, look, tutup, rasa = '') {
     }
     bulat(c, o * 36, 5, 10, TINTA); bulat(c, o * 36, 5, 7, d.skin);
     bulat(c, o * 37, 6, 3.6, BAYANG);
+    if (d.teman === 'dengar' && o > 0) { bentuk(c, 'M38 -8 Q52 -7 47 11 Q45 17 39 13', null, TINTA, 8); bentuk(c, 'M38 -8 Q52 -7 47 11 Q45 17 39 13', null, '#37cedc', 4); } // alat bantu dengar
   }
-  bulat(c, 0, 0, 39, TINTA); bulat(c, 0, 0, 36, d.skin);
-  bentuk(c, 'M23 -27 A36 36 0 0 1 -27 23 Q8 46 28 11 Q36 -7 23 -27', BAYANG);
+  muka(c, d);
   rambut(c, d);
   if (d.hias === 'bunga') {
     for (let i = 0; i < 6; i++) {
@@ -990,21 +1049,35 @@ class Panggung {
 }
 // Arena potret. Latar kampung dan pernak-pernik digambar sekali tiap ukuran.
 class Lapangan extends Panggung {
-  kampung(c, horizon, sky, tanah, malam = false) {
-    const { L, R, T, B } = this, r = Alat.random(33);
-    this.cakrawala = horizon; this.malam = malam;
-    const warna = c.createLinearGradient(0, T, 0, horizon);
-    warna.addColorStop(0, sky); warna.addColorStop(1, malam ? '#9f619b' : '#ffe3a3');
+  /** tempat: penanda di belakang rumah (lihat tempat.js). Langitnya mengikuti suasana hari. */
+  kampung(c, horizon, sky, tanah, malam = false, tempat = []) {
+    const { L, R, T, B } = this, r = Alat.random(33), K = root.Kampung, s = K.suasana?.(this.hari, malam) || {};
+    this.cakrawala = horizon; this.malam = malam; this.tempat = tempat; // isi this.atap kalau ada tenda: hujan dan lampion mulai di bawahnya
+    const warna = c.createLinearGradient(0, T, 0, horizon), campur = (h, m) => m ? mix(h, ...m) : h;
+    warna.addColorStop(0, campur(sky, s.atas)); warna.addColorStop(1, campur(malam ? '#9f619b' : '#ffe3a3', s.bawah));
     c.fillStyle = warna; c.fillRect(L, T, R - L, B - T);
-    bulat(c, 770, horizon - 290, 94, malam ? '#fff1bb' : '#ffdd75');
+    const [x0, tinggi, jari, surya] = s.surya || [770, 290, 94, malam ? '#fff1bb' : '#ffdd75'];
+    if (s.bulan === 'sabit') K.sabit(c, x0, horizon - tinggi, 78, surya);
+    else if (s.surya !== null) bulat(c, x0, horizon - tinggi, jari, surya);
     if (malam) {
       for (let i = 0; i < 160; i++) bulat(c, L + r() * (R - L), T + r() * (horizon - T), r() * 3, '#fff8cf');
     } else {
-      for (let x = L; x < R; x += 520) cloud(c, x, horizon - 290 - r() * 150, 1.6, '#fff7dd', '#ffdbb9');
+      const [terang, teduh] = s.awanWarna || ['#fff7dd', '#ffdbb9'];
+      for (let x = L; x < R; x += 520 * (s.awan || 1)) cloud(c, x, horizon - 290 - r() * 150, 1.6, terang, teduh);
     }
+    if (s.pelangi) K.pelangi(c, 400, horizon + 30, 440);
+    K.tempat?.(c, tempat, horizon, { malam });
     c.save(); c.translate(L, horizon - 940); town(c, R - L, 990, malam); c.restore();
     c.fillStyle = tanah; c.fillRect(L, horizon, R - L, B - horizon);
     for (let i = 0; i < 250; i++) lonjong(c, L + r() * (R - L), horizon + r() * (B - horizon), 4 + r() * 22, 4, i % 2 ? '#fff5c52e' : '#4327521c');
+    if (s.selubung) { c.fillStyle = s.selubung; c.fillRect(L, T, R - L, B - T); }
+  }
+  resize(w, h) { this.layar = [w, h]; super.resize(w, h); }
+  /** Latar digambar ulang hanya saat harinya berganti. */
+  ikutiHari(g) {
+    const hari = root.Kampung.hariSuasana?.(g);
+    if (hari === this.hari || !this.layar) return;
+    this.hari = hari; this.ukuran = ''; this.resize(...this.layar);
   }
   fokusPetak(c, g, i, x, y, w, h = w) {
     if (!g.keyboard || g.cursor !== i) return;
@@ -1016,6 +1089,7 @@ class Lapangan extends Panggung {
   /** Langit yang hidup, digambar di belakang semua benda permainan. */
   hidup(c, t) {
     const { L, R, cakrawala: y } = this;
+    root.Kampung.tempat?.(c, this.tempat, y, { malam: this.malam, t }); root.Kampung.cuaca?.(c, this, t);
     if (this.malam) root.Kampung.kunang(c, L, R, y - 190, 210, t, 16);
     else root.Kampung.kawanan(c, L, R, this.langit ?? y - 330, t);
     // Hanya game yang cakrawalanya lega yang mengisi `rombongan` (lihat lewat.js).
@@ -1048,6 +1122,7 @@ class Lapangan extends Panggung {
     if (e.type === 'luput') { this.luput = { ...e, at: this.t }; this.getar(13); this.kata(e.x, e.y - 58, '×', '#ff719a', 88); }
   }
   draw(g, dt) {
+    this.ikutiHari(g);
     const c = this.mulai(dt);
     c.save(); c.lineJoin = c.lineCap = 'round';
     this.hidup(c, this.calm ? 0 : this.t);

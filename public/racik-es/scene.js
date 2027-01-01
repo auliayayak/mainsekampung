@@ -5,8 +5,8 @@ const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return [177 + i * 323, 858]; }
   latar(c) {
-    this.kampung(c, 680, '#ff9cb1', '#b95449');
-    this.rombongan = ['balon', 'kelinci', 'onthel', 'ondel']; this.lintasan = { s: .6, awal: .94 };
+    this.kampung(c, 680, '#ff9cb1', '#b95449', false, [['joglo', 130, 1], ['bianglala', 846, 1.1]]);
+    this.atap = 25; this.rombongan = ['balon', 'delman', 'kelinci', 'jamu', 'ondel']; this.lintasan = { s: .6, awal: .94 };
     for (let i = -20; i < 28; i++) kotak(c, i * 130, this.T - 200, 131, 225 - this.T, 45, i % 2 ? jambu : '#fff5d6');
     for (let y = 692; y < this.B; y += 94) garis(c, this.L, y, this.R, y, 5, '#8e3841');
   }

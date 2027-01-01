@@ -5,7 +5,7 @@ const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return [259 + i * 483, 954]; }
   latar(c) {
-    this.kampung(c, 380, '#f3835e', '#ffbc63');
+    this.kampung(c, 380, '#f3835e', '#ffbc63', false, [['gunung', 300, 0.72], ['gapura', 880, 0.94]]);
     for (let i = Math.floor(this.L / 84); i * 84 < this.R; i++) penonton(c, 84 * i + 40, 411 - (i & 1) * 9, .7, (i * 7 + 210) % 60, { t: 1 + i, giliran: i + 50 });
     for (const x of [100, 500, 900]) garis(c, 500 + (x - 500) * .8, 422, x, 1110, 13, '#fff5ce');
     for (let j = 0; j < 20; j++) for (let i = 0; i < 2; i++) kotak(c, 100 + j * 40, 410 + i * 40, 40, 40, 0, (i + j) % 2 ? '#fff' : tinta);

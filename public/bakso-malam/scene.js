@@ -21,6 +21,7 @@ class Gerobak extends Panggung {
   latar(c) {
     const rnd = random(5), { L, T, R, B } = this, w = R - L, sky = c.createLinearGradient(0, T, 0, 520); sky.addColorStop(0, '#141842'); sky.addColorStop(0.6, '#3a2f7a'); sky.addColorStop(1, '#8a4a86'); c.fillStyle = sky; c.fillRect(L, T, w, B - T);
     for (let i = 0; i < 90; i++) bulat(c, L + rnd() * w, T + rnd() * (330 - T), 1 + rnd() * 2.4, `rgba(255,246,210,${0.35 + rnd() * 0.6})`); bulat(c, 800, 92, 88, 'rgba(255,240,190,.13)'); bulat(c, 800, 92, 50, '#fff0b8'); bulat(c, 780, 80, 44, 'rgba(255,255,255,.35)');
+    root.Kampung.tempat(c, this.tempat = [['bianglala', 336, 1], ['masjid', 690, 1.05], ['bianglala', 1330, 1]], 400, { malam: true });
     for (let x = L - 60; x < R; x += 330) palm(c, x + rnd() * 120, 500, 220 + rnd() * 60, rnd, true); for (let x = L - 40; x < R + 40;) { const hw = 220 + rnd() * 120; house(c, x, hw, 306 + rnd() * 34, 560, rnd, true); x += hw + 14; }
     c.fillStyle = '#2b2758'; c.fillRect(L, 470, w, 90); c.fillStyle = 'rgba(255,212,92,.16)'; c.beginPath(); c.ellipse(500, 520, 620, 60, 0, 0, TAU); c.fill();
     // lampu bohlam di kabel
@@ -101,7 +102,7 @@ class Gerobak extends Panggung {
     c.restore();
   }
   draw(g, dt) {
-    const c = this.mulai(dt), t = this.calm ? 0 : this.t; root.Kampung.lewat(c, ['ronda', 'becak', 'pikul'], this.L, this.R, 540, t, { s: 0.62, awal: 0.3, malam: true }); g.queue.forEach((k, i) => { if (!k) return; const come = Math.min(1, k.age / 0.35), go = k.gone ? Math.max(0, (k.gone - 0.25) / 0.45) : 0, x = SLOTS[i] + (1 - come) * (1 - come) * (i - 1 || 1) * 300 + go * go * (i - 1 || 1) * 420, f = k.left / k.max; orang(c, x, 636, 1.5, k.who, { mood: k.gone ? (k.happy ? 1 : 0) : clamp(f * 1.3, 0, 0.85), t, arms: k.gone && k.happy ? 1 : 0, legs: false, pose: k.gone ? '' : k.age < 1.3 ? 'dada' : f < 0.45 ? 'dagu' : '', rasa: k.shake > 0 ? 'kaget' : !k.gone && f < 0.22 ? 'marah' : '' }); });
+    const c = this.mulai(dt), t = this.calm ? 0 : this.t; root.Kampung.tempat(c, this.tempat, 400, { malam: true, t }); root.Kampung.lewat(c, ['ronda', 'becak', 'pikul'], this.L, this.R, 540, t, { s: 0.62, awal: 0.3, malam: true }); g.queue.forEach((k, i) => { if (!k) return; const come = Math.min(1, k.age / 0.35), go = k.gone ? Math.max(0, (k.gone - 0.25) / 0.45) : 0, x = SLOTS[i] + (1 - come) * (1 - come) * (i - 1 || 1) * 300 + go * go * (i - 1 || 1) * 420, f = k.left / k.max; orang(c, x, 636, 1.5, k.who, { mood: k.gone ? (k.happy ? 1 : 0) : clamp(f * 1.3, 0, 0.85), t, arms: k.gone && k.happy ? 1 : 0, legs: false, pose: k.gone ? '' : k.age < 1.3 ? 'dada' : f < 0.45 ? 'dagu' : '', rasa: k.shake > 0 ? 'kaget' : !k.gone && f < 0.22 ? 'marah' : '' }); });
     for (const [x, warna, f] of [[346, 'oren', 0], [660, 'hitam', 2.6]]) hewan(c, 'kucing', x, 632 - 26 * Math.max(0, Math.sin(t * 0.5 + f)) * (this.calm ? 0 : 1), 0.95, { t: t + f, warna, lirik: Math.sin(t + f), bayang: false }); // mengintip dari balik gerobak
     c.drawImage(this.back, 0, (this.oy + 536 * this.k) * this.s / this.k, this.back.width, this.back.height, this.L, 536, this.R - this.L, this.B - this.T); g.queue.forEach((k, i) => { if (k && !k.gone && k.age > 0.25) this.pesanan(c, k, SLOTS[i], t); });
     POT.forEach((q, i) => this.panci(c, g.pots[i], q, t)); this.mangkuk(c, g, BOWL.x, BOWL.y);

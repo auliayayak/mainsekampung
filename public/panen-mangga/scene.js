@@ -6,7 +6,7 @@ root.Scene = class extends Lapangan {
   tunjuk(g, i) { return [190 + i * 310, 704]; }
   latar(c) {
     this.langit = 210; // burung lewat di atas buah yang jatuh
-    this.kampung(c, 855, '#4dbde7', '#8ecc45');
+    this.kampung(c, 855, '#4dbde7', '#8ecc45', false, [['gunung', 400, 1.2], ['kincir', 838, 1]]);
     for (const x of [6, 994]) {
       garis(c, x, 30, x, 919, 116, '#814731');
       garis(c, x - 21, 40, x - 21, 919, 35, '#ae6d3c');

@@ -16,7 +16,7 @@ function hadiah(c, kind, x, y, s = 1) {
 class Lapangan extends Panggung {
   mulaiGame() { this.cam = 0; }
   latar(c) { // kampung di kaki lapangan digambar sekali, lalu digeser mengikuti kamera
-    const w = this.R - this.L, k = this.s, t = this.kota = document.createElement('canvas'); t.width = this.cv.width; t.height = Math.ceil(400 * k); const q = t.getContext('2d'); q.setTransform(k, 0, 0, k, 0, -660 * k); town(q, w, 1100, false); c.fillStyle = '#4fb7e6'; c.fillRect(this.L, this.T, w, this.B - this.T);
+    const w = this.R - this.L, k = this.s, t = this.kota = document.createElement('canvas'); t.width = this.cv.width; t.height = Math.ceil(400 * k); const q = t.getContext('2d'); q.setTransform(k, 0, 0, k, 0, -660 * k); root.Kampung.tempat(q, [['gunung', w * 0.27, 0.76], ['gapura', w * 0.8, 0.86]], 944); town(q, w, 1100, false); c.fillStyle = '#4fb7e6'; c.fillRect(this.L, this.T, w, this.B - this.T);
   }
   kaki(i) { return DASAR - i * TINGGI + this.cam; }
   handle(e, g) {

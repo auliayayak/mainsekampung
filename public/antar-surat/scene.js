@@ -44,8 +44,8 @@ function halangan(c, jenis, x, y, t) {
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return g.pusat(i); }
   latar(c) {
-    this.kampung(c, 194, '#69d4ff', '#66b956');
-    this.rombongan = ['onthel', 'balon', 'becak', 'kelinci']; this.lintasan = { s: .54, awal: .2 };
+    this.kampung(c, 194, '#69d4ff', '#66b956', false, [['gadang', 270, 0.84], ['gunung', 800, 0.56]]);
+    this.rombongan = ['onthel', 'delman', 'balon', 'becak', 'kelinci']; this.lintasan = { s: .54, awal: .2 };
   }
   main(c, g, t) {
     // Jalan tanah: tepi gelap dulu, lalu isinya, supaya petak yang bersebelahan menyatu.

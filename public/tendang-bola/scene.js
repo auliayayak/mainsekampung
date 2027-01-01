@@ -6,7 +6,7 @@ root.Scene = class extends Lapangan {
   tunjuk(g, i) { return g.pusat(i); }
   latar(c) {
     this.langit = 60; // burung lewat di atas mistar
-    this.kampung(c, 640, '#53c5f3', '#67c24e');
+    this.kampung(c, 640, '#53c5f3', '#67c24e', false, [['gunung', 560, 1.5], ['masjid', 1160, 1]]);
     for (let i = Math.floor(this.L / 92) - 1; i * 92 < this.R + 90; i++) penonton(c, i * 92, 641 - (i & 1) * 10, .76, (i * 7 + 420) % 60, { t: 1 + i, giliran: i + 50 });
     kotak(c, 59, 210, 882, 574, 5, '#1b534bc9');
     for (let x = 65; x <= 940; x += 49) garis(c, x, 210, x, 785, 4, '#f5ffcb88');

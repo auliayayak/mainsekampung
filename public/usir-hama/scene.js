@@ -28,8 +28,8 @@ function sayur(c, x, y, jenis) {
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return g.pusat(i); }
   latar(c) {
-    this.kampung(c, 246, '#89deee', '#82bc36');
-    this.rombongan = ['kerbau', 'onthel', 'pikul']; this.lintasan = { s: .5, awal: .86 };
+    this.kampung(c, 246, '#89deee', '#82bc36', false, [['gunung', 640, 0.6], ['kincir', 130, 0.68]]);
+    this.rombongan = ['kerbau', 'jamu', 'onthel', 'pikul']; this.lintasan = { s: .5, awal: .86 };
     for (let i = 0; i < 9; i++) {
       const x = 192 + i % 3 * 308, y = 692 + (Math.floor(i / 3) - 1) * 308;
       lonjong(c, x, y + 62, 151, 79, '#6d3a2c'); lonjong(c, x, y + 56, 151, 79, '#945337');

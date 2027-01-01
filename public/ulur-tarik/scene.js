@@ -231,7 +231,7 @@ class Scene {
     if (this.waktu) {
       // Seekor kucing lewat di tepi jalan. Bentuk tetap terbaca saat gerak dikurangi.
       const t = this.calm ? 0 : this.t;
-      Kampung.lewat?.(c, bulan ? ['bakso', 'ronda'] : ['onthel', 'bakso', 'kelinci', 'becak'], 0, W, 964, t, { s: .46, v: 30, awal: .42, malam: bulan });
+      Kampung.lewat?.(c, bulan ? ['bakso', 'ronda'] : ['onthel', 'delman', 'bakso', 'kelinci', 'jamu', 'becak'], 0, W, 964, t, { s: .46, v: 30, awal: .42, malam: bulan });
       Kampung.hewan(c, 'kucing', ((t * 45 + W * .35) % (W + 180)) - 90, 962, .62, { t: t || .2, aksi: 'jalan', warna: bulan ? 'hitam' : 'oren' });
       if (bulan || this.waktu === 'senja') for (let i = 0; i < 16; i++) {
         const x = W * (i + .5) / 16 + Math.sin(t + i) * 25, y = 715 + Math.cos(t * .8 + i * 4) * 114;

@@ -90,11 +90,15 @@ Bintang, favorit dan riwayat tamu tersimpan di browser. Keluar dari akun untuk m
 
 ## Warganya
 
-<img src="docs/gambar/warga.png" alt="Enam puluh warga kampung dengan tubuh, wajah, dan barang bawaan yang berbeda" width="100%">
+<img src="docs/gambar/warga.png" alt="Enam puluh warga kampung dengan bentuk wajah, tubuh, dan barang bawaan yang berbeda" width="100%">
 
-Ada 60 warga: bocah penunggang kuda lumping, kakek peniup suling, sampai tukang sate yang tidak lepas dari kipasnya. Ada yang bersarung, berkebaya, bergamis, pakai sepatu bot, atau nyeker. Mereka tertawa, kaget, atau kesal mengikuti permainanmu.
+Ada 60 warga: bocah penunggang kuda lumping, kakek peniup suling, sampai tukang sate yang tidak lepas dari kipasnya. Ada yang bersarung, berkebaya, bergamis, pakai sepatu bot, atau nyeker. Rahang, mata, dan hidungnya pun berbeda-beda. Mereka tertawa, kaget, atau kesal mengikuti permainanmu.
 
-Jalannya juga ramai. Becak, gerobak bakso, sepeda onthel, tukang balon, kereta kelinci, dan ondel-ondel lewat bergantian. Di sekitarnya ada kucing, ayam, bebek, kambing, kerbau, bangau, dan kelinci.
+Sebagian tidak pernah datang sendirian. Ada yang menggendong bayi dengan jarik, ditemani kucing di bahu, atau rambutnya dikira sarang oleh burung. Ada juga pelari berkaki bilah dan anak dengan alat bantu dengar.
+
+Jalannya juga ramai. Becak, delman, gerobak bakso, mbok jamu, sepeda onthel, tukang balon, kereta kelinci, reog, dan ondel-ondel lewat bergantian. Di sekitarnya ada kuda, kucing, ayam, bebek, kambing, kerbau, bangau, dan kelinci.
+
+Di belakang rumah tampak gunung dengan sawah berundak, masjid, bianglala, gapura, joglo, rumah gadang, atau kincir. Di sepuluh game, suasananya berganti tiap hari: kabut pagi, angin, pelangi, sore, gerimis, sampai balon udara. Malamnya ada bintang jatuh, lampion, dan kembang api.
 
 ## Di balik layar
 
@@ -123,6 +127,7 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 | Gambar bersama: langit, rumah, orang, percikan | `public/inti/kampung.js` |
 | Hewan kampung dan barang bawaan warga | `public/inti/hewan.js` |
 | Pedagang, kendaraan, ondel-ondel, dan perahu yang melintas | `public/inti/lewat.js` |
+| Penanda tempat (gunung, masjid, bianglala) dan suasana tiap hari | `public/inti/tempat.js` |
 | Suara dan musik | `public/inti/suara.js` |
 | Angka acak, waktu, dan nyawa | `public/inti/alat.js` |
 | Halaman game (satu untuk semua) | `src/pages/main/[game].astro` |
@@ -159,8 +164,10 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 - Judul memakai Chango putih bergaris tepi malam. Teks dan angka memakai Gabarito.
 - Tiap game punya latar dan warna utama sendiri; orang, rumah, dan pohon diambil dari `inti/kampung.js` supaya tetap satu kampung.
 - Tiap warga punya tubuh, ciri wajah, dan barang bawaan sendiri (`SOSOK`). Panggil `orang` dengan `pose` dan `rasa` supaya warga ikut bereaksi pada permainan, dan `penonton` untuk kerumunan. Pakai `rata: true` kalau tinggi badan menentukan permainan atau bingkai potret.
+- Rahang, mata, hidung, dan teman setia tiap warga ada di `RUPA`. Separuh atas kepala sama untuk semua, supaya rambut dan topi tetap pas.
 - Bawahan dan alas kaki tiap warga ada di `PAKAIAN`. Warga berjilbab selalu berlengan panjang, apa pun kostumnya.
 - Hewan dan rombongan yang melintas hanya penghias. Taruh di luar jalur dan sasaran, supaya tidak disangka rintangan. Di game yang memakai `Lapangan`, isi `this.rombongan` di `latar` kalau cakrawalanya lega.
+- Penanda tempat dan benda langit (`tempat.js`) digambar tanpa garis tepi tinta, supaya terasa jauh dan tidak disangka sasaran. Beri daftar `[jenis, x, skala]` ke `kampung(...)`, dan isi `this.atap` kalau ada tenda supaya hujan mulai di bawahnya.
 - Teks kecil di dalam gambar game memakai ukuran minimal 36 pada arena selebar 1000, supaya setinggi 14 px di HP.
 - Teks: bahasa sehari-hari, pendek, sedikit bercanda. Kalau pemain kalah, sebutkan apa yang bisa dicoba.
 
@@ -192,7 +199,7 @@ Ada di akhir halaman depan dan di menu game setelah pemain kembali dari hasil ya
 ## Supaya ringan
 
 - Layar yang tidak bergerak (jeda, panel hasil, langit yang sudah tergulir) berhenti digambar. Kalau menambah gerakan di layar seperti itu, sesuaikan `statis` di `public/inti/main.js`.
-- Latar tiap game digambar sekali untuk tiap ukuran layar (`latar`), jadi isinya tidak boleh bergantung pada jalannya permainan.
+- Latar tiap game digambar sekali untuk tiap ukuran layar (`latar`), jadi isinya tidak boleh bergantung pada jalannya permainan. Game yang memakai `Lapangan` dari `inti` menggambarnya ulang sekali saat harinya berganti (`ikutiHari`).
 - Layar 120 Hz ke atas digambar separuhnya. HP yang tidak kuat 40 gambar sedetik mendapat kanvas yang sedikit lebih kasar.
 - Di Vercel, berkas dengan sidik `?v=` disimpan browser selama setahun (`vercel.json`), karena alamatnya berubah kalau isinya berubah. Huruf disimpan 30 hari; kalau berkas hurufnya diganti, ganti juga namanya.
 

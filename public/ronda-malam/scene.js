@@ -9,6 +9,7 @@ class Gang extends Panggung {
   mulaiGame() { this.ayun = [9, 9]; this.sinar = [9, 9]; this.power = 0.6; }
   latar(c) {
     const { L, T, R, B } = this, w = R - L, r = random(31), sky = c.createLinearGradient(0, T, 0, 420); sky.addColorStop(0, '#0f1238'); sky.addColorStop(0.7, '#2b2a78'); sky.addColorStop(1, '#5a3d93'); c.fillStyle = sky; c.fillRect(L, T, w, B - T); for (let i = 0; i < 110; i++) bulat(c, L + r() * w, T + r() * (330 - T), 1 + r() * 2.3, `rgba(255,246,210,${0.3 + r() * 0.6})`); bulat(c, 190, 120, 92, 'rgba(255,240,190,.12)'); bulat(c, 190, 120, 54, '#fff0b8'); bulat(c, 212, 106, 46, '#24256b');
+    root.Kampung.tempat(c, [['masjid', 790, 1.05], ['joglo', -330, 1.3]], 420, { malam: true });
     for (let x = L - 40; x < R + 60; x += 270) palm(c, x + r() * 110, 420, 190 + r() * 60, r, true); this.homes = []; for (let x = L - 60; x < R + 60;) { const hw = 200 + r() * 90; if (x + hw < 420 || x > 580) house(c, x, hw, 268 + r() * 34, 450, r, true); this.homes.push(x); x += hw + 12; }
     // jalan gang menyempit ke kejauhan, tembok di kiri kanan
     c.fillStyle = '#1f2b5e'; c.fillRect(L, 420, w, B - 420); c.fillStyle = '#263a72'; for (let i = 0; i < 60; i++) lonjong(c, L + r() * w, 440 + r() * (B - 440), 40 + r() * 80, 10 + r() * 18, i % 2 ? '#223468' : '#2a4079'); const road = (a, b, k) => { c.fillStyle = k; c.beginPath(); c.moveTo(500 - a, 330); c.lineTo(500 + a, 330); c.lineTo(500 + b, B); c.lineTo(500 - b, B); c.fill(); }; road(96, 640, '#141a4a'); road(88, 600, '#3b3a86'); road(3, 14, 'rgba(255,240,190,.12)');

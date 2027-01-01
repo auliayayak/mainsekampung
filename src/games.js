@@ -78,6 +78,13 @@ export default {
         description: 'Lompat di kotak kapur yang benar, hindari pecahan genteng, dan jangan sampai tersusul hujan. Permainan refleks gratis di browser.',
         limits: { hit: 30, bonus: 50, max_hits: 1000, seconds_per_hit: 0.11 },
     },
+    'gobak-sodor': {
+        name: 'Gobak Sodor',
+        kind: 'adu gesit',
+        tagline: 'Lewati penjaga, lalu pulang tanpa tersentuh.',
+        description: 'Cari celah di antara penjaga garis kapur. Geser atau ketuk untuk lari bolak-balik sebelum magrib. Main Gobak Sodor gratis di browser.',
+        limits: { hit: 100, bonus: 300, max_hits: 270, max_bonus: 33, seconds_per_hit: 0.44 },
+    },
     'air-ngalir': {
         name: 'Air Ngalir',
         kind: 'teka-teki pipa',

@@ -62,6 +62,12 @@ export default {
         tips: ['Lihat dua kotak ke depan, bukan kotak yang sedang diinjak.', 'Irama yang tetap lebih cepat daripada buru-buru lalu salah injak.', 'Hindari kotak yang ada pecahan gentengnya.'],
         asli: ['Engklek punya banyak nama, antara lain sunda manda dan taplak. Kotaknya digambar dengan kapur atau digores di tanah, lalu pemain melempar gaco, biasanya pecahan genteng, dan melompat dengan satu kaki tanpa menginjak garis.', 'Bagian paling atas sering digambar setengah lingkaran dan disebut gunung. Satu-satunya lawan yang tidak bisa ditawar adalah hujan, karena lapangannya ikut hilang.'],
     },
+    'gobak-sodor': {
+        harian: 'Lewati sebanyak mungkin garis dalam dua menit. Tiap kali pulang dapat 300 poin tambahan.',
+        cara: ['Kamu yang berbaju merah muda. Lari melintasi semua garis kapur, lalu kembali lewat garis yang sama. Tiap garis bernilai 100 poin.', 'Ketuk panah untuk langsung lari. Bisa juga geser ke kiri atau kanan, lalu geser searah panah. Di papan tombol, pilih jalur dengan panah kiri atau kanan lalu tekan Spasi.'],
+        tips: ['Tanda silang berarti penjaga bisa menjangkaumu. Tunggu sampai muncul panah.', 'Saat sampai ujung, balik arah. Jalur yang tadi aman bisa sudah dijaga.', 'Masih ada waktu? Perhatikan pola langkah penjaga sebelum lari.'],
+        asli: ['Dua regu membagi halaman dengan garis kapur. Satu regu menjaga garis, regu lain mencari celah untuk menyeberang dan pulang.', 'Di halaman kampung, teman satu regu bisa mengecoh penjaga. Di sini kamu berlari sendiri dan memilih satu dari tiga jalur.'],
+    },
     'air-ngalir': {
         harian: 'Alirkan air ke sebanyak mungkin rumah dalam dua menit. Papannya makin besar.',
         cara: ['Ketuk pipa untuk memutarnya, atau pakai panah lalu Spasi. Sambungkan pipa dari toren oranye sampai semua rumah kebagian air. Pipa yang biru sudah ada airnya.', 'Tiap hari ada dua papan, dan semuanya harus selesai sebelum magrib. Makin cepat selesai, makin banyak bintangnya.'],

@@ -81,6 +81,18 @@ export default {
     cara: ["Lompat di kotak kapur sebelum hujan menyusul.","Ketuk sisi kiri, tengah, atau kanan sesuai letak kotak berikutnya.","Salah injak membuatmu berhenti sebentar, jadi lihat dua kotak ke depan."],
     tips: [["Look two squares ahead.","Lihat dua petak ke depan.","Delengen rong kothak ing ngarep.","Tingali dua kotak ka hareup."],["Keep a steady rhythm to avoid missteps.","Kekalkan rentak supaya tidak tersilap.","Jaga irama supaya ora salah ngidak.","Jaga wirahma sangkan teu salah nincak."],["Avoid squares with tile shards.","Elak petak berisi serpihan genting.","Aja ngidak kothak isi pecahan gendhèng.","Ulah nincak kotak eusi peupeusan kenténg."]],
   },
+  'gobak-sodor': {
+    jenis: ["Quick reflexes","Uji ketangkasan","Adu trengginas","Adu gesit"],
+    tagline: ["Slip past the guards and get home untouched.","Lepasi penjaga dan pulang tanpa disentuh.","Liwatana sing jaga, banjur mulih tanpa kesénggol.","Liwatan nu ngajaga, tuluy balik ulah nepi ka katoél."],
+    asli: ["Two teams mark out a court in chalk. One defends the lines while the other tries to cross and return. Here you run solo along three lanes.","Dua pasukan bermain di gelanggang bergaris kapur. Satu pasukan menjaga garisan, satu lagi cuba pergi dan balik. Di sini anda berlari sendiri di tiga laluan.","Rong regu dolanan ing lapangan sing digarisi kapur. Siji njaga garis, sijiné nyabrang lan bali. Ing kéné kowé mlayu dhéwé milih saka telung dalan.","Dua regu maén di lapang nu digarisan ku kapur. Saregukeun ngajaga garis, nu séjén meuntas tuluy balik. Di dieu hidep lumpat sorangan milih ti tilu jalur."],
+    harian: "Lewati sebanyak mungkin garis dalam dua menit. Tiap kali pulang dapat 300 poin tambahan.",
+    cara: ["Lewati semua penjaga, lalu kembali ke garis awal.","Ketuk panah atau geser ke samping untuk memilih jalur lalu geser searah panah.","Hindari tanda silang. Di papan tombol, pilih jalur dengan panah kiri atau kanan lalu tekan Spasi."],
+    tips: [
+      ["A cross means the guard can reach you. Wait for an arrow.","Tanda pangkah bermakna penjaga boleh menyentuh anda. Tunggu anak panah.","Tandha ping tegesé kowé isa kena. Entènana panah.","Tanda kali hartina hidep bisa katoél. Antosan panah."],
+      ["Turn back at the far end. Check the lane again.","Patah balik di hujung. Periksa laluan semula.","Tekan pucuk, mbalik. Delengen dalané manèh.","Nepi ka tungtung, balik deui. Tingali deui jalurna."],
+      ["Watch how each guard moves before running.","Perhatikan langkah penjaga sebelum berlari.","Delengen pola lakuné sing jaga sadurungé mlayu.","Titénan léngkah nu ngajaga saméméh lumpat."]
+    ],
+  },
   'air-ngalir': {
     jenis: ["Pipe puzzle","Teka-teki paip","Teka-teki pipa","Tatarucingan pipa"],
     tagline: ["Bring water to every home.","Salurkan air ke semua rumah.","Ilèkna banyu menyang kabèh omah.","Alirkeun cai ka kabéh imah."],

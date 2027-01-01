@@ -14,7 +14,7 @@ const slug = Astro.params.game, game = games[slug], semua = Object.keys(games), 
 const lain = [...semua.slice(i + 1), ...semua.slice(0, i)].map(s => ({ slug: s, name: games[s].name, url: url(`/main/${s}`) }));
 const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
 ---
-<Page kamus={kamus} title={t('{0} di Main Sekampung', game.name + ': ' + game.kind)} description={game.description} image={`img/${slug}.jpg`} kelas="main" data={{ '@type': 'VideoGame', name: game.name, description: game.description, genre: game.kind, url: new URL(url(`/main/${slug}`), Astro.site), image: new URL(`/img/${slug}.jpg`, Astro.site), inLanguage: lang, gamePlatform: 'Web browser', playMode: 'SinglePlayer', isAccessibleForFree: true }} gaya={['inti/main.css']}
+<Page kamus={kamus} title={t('{0} di Main Sekampung', game.name + ': ' + game.kind)} description={game.description} image={`img/${slug}.jpg`} kelas="main" data={{ '@type': 'VideoGame', name: game.name, description: game.description, genre: game.kind, url: new URL(url(`/main/${slug}`), Astro.site), image: new URL(`/img/${slug}.jpg`, Astro.site), inLanguage: lang, gamePlatform: 'Web browser', playMode: slug === 'congklak' ? ['SinglePlayer', 'MultiPlayer'] : 'SinglePlayer', isAccessibleForFree: true }} gaya={['inti/main.css']}
   skrip={['inti/alat.js', `${slug}/sim.js`, 'inti/kampung.js', `${slug}/scene.js`, 'inti/suara.js', 'inti/kartu.js', 'inti/main.js', `${slug}/game.js`]}>
 <main id="game" data-slug={slug} data-api={`/api/${slug}`} data-url={url(`/main/${slug}`)} data-seni={berkas(`img/${slug}.jpg`)} data-lain={JSON.stringify(lain)}>
   <canvas id="langit" aria-label={t('Arena {0}', game.name)}></canvas>
@@ -50,6 +50,7 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
     <button type="button" class="tombol utama" id="harian"><strong>{t("Tantangan harian")}</strong><small>{t("Kirim skor setelah main")}</small></button>
     <button type="button" class="tombol kuning" id="mulai"><strong>{t("Mulai")}</strong><small>{t("Kumpulkan bintang")}</small></button>
     <button type="button" class="tombol kapur" id="mode-hari" aria-expanded="false" aria-controls="pilih syarat" hidden>{t("Main untuk bintang")}</button>
+    {slug === 'congklak' && <button type="button" class="tombol kapur" id="berdua" hidden><svg {...ikon} aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M2 20a7 7 0 0 1 14 0M16 5a3 3 0 0 1 0 6m2 3a6 6 0 0 1 4 6"/></svg>{t("Main berdua")}</button>}
     <h2>{t("Pilih hari")}</h2>
     <ol id="pilih"></ol>
     <p id="syarat"></p>

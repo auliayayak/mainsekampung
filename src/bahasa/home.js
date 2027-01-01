@@ -1,5 +1,6 @@
 // Indonesia, English, Melayu, Jawa, Sunda. Angka dalam kurung kurawal menandai nilai permainan.
 export default [
+  ["Hari {0} · {1}/21 bintang","Day {0} · {1}/21 stars","Hari {0} · {1}/21 bintang","Dina {0} · {1}/21 lintang","Poé {0} · {1}/21 béntang"],
   ["Lanjut adu layangan di","Keep flying in","Teruskan bermain","Terusna adu layangan ing","Teruskeun adu langlayangan di"],
   ["Main layangan, congklak, dan game kampung lain, gratis di browser:","Play kite battles, Congklak and more for free in your browser!","Jom main layang-layang, congkak dan banyak lagi secara percuma!","Ayo dolanan layangan, dakon lan liyané gratis ing browser!","Hayu maén langlayangan, congklak jeung sajabana haratis dina browser!"],
   ["Tautan tersalin","Link copied","Pautan disalin","Pranala disalin","Tumbu ditiron"],

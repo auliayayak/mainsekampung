@@ -67,6 +67,28 @@ document.fonts.ready.then(size); document.fonts.load('40px Chango').finally(() =
   $('.dukung a').addEventListener('click', () => { try { localStorage.setItem('mainsekampung:github', '"sudah"'); } catch {} }); // ajakan yang sama di dalam game berhenti
 }
 
+// Hanya hari permainan solo. Cocokkan dengan tautan lokal agar bahasa tetap mengikuti halaman.
+function lanjutMain() {
+  const link = $('#lanjut-main');
+  link.hidden = true;
+  try {
+    const data = JSON.parse(localStorage.getItem('mainsekampung:lanjut'));
+    if (!Number.isInteger(data?.day) || data.day < 0 || data.day > 6) return;
+    const game = all('[data-game]').find(a => a.dataset.game === data.slug);
+    if (!game) return;
+    const won = JSON.parse(localStorage.getItem(data.slug + ':bintang')) || {};
+    let total = 0;
+    for (let i = 0; i < 7; i++) if ([1, 2, 3].includes(won[i])) total += won[i];
+    link.href = Alat.url('/main/' + data.slug) + '?lanjut';
+    $('strong', link).textContent = $('h3', game).textContent;
+    $('small', link).textContent = Alat.t("Hari {0} · {1}/21 bintang", data.day + 1, total);
+    link.hidden = false;
+  } catch {} // Penyimpanan perangkat bisa dinonaktifkan.
+}
+lanjutMain();
+addEventListener('pageshow', lanjutMain);
+addEventListener('storage', lanjutMain);
+
 /* bintang yang sudah dikumpulkan di browser ini */
 for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem(a.dataset.game + ':bintang')) || {}).reduce((x, y) => x + y, 0); } catch {} if (n) { const s = document.createElement('span'); s.textContent = Alat.t("Bintangmu {0} dari 21", n); a.querySelector('.info').append(s); } }
 

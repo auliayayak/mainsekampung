@@ -2,7 +2,7 @@
 import games from './games.js';
 
 const tema = {
-    'Main di halaman': ['ulur-tarik', 'petak-umpet', 'kelereng', 'panjat-pinang', 'engklek'],
+    'Main di halaman': ['ulur-tarik', 'petak-umpet', 'kelereng', 'panjat-pinang', 'engklek', 'gobak-sodor'],
     'Keliling kampung': ['bakso-malam', 'ronda-malam', 'kejar-setoran'],
     'Adu akal': ['congklak', 'kembalian', 'air-ngalir'],
 };

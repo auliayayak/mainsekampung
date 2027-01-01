@@ -37,6 +37,10 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
 <section class="lapak" id="game">
   <div class="isi">
     <div class="judul-rak"><h2>{t("Sore ini main apa?")}</h2><p id="sore" class="sore" hidden><span aria-hidden="true"></span><strong></strong></p></div>
+    <a id="lanjut-main" hidden>
+      <span><strong></strong><small></small></span>
+      <b>{t("Lanjut main")} <span aria-hidden="true">→</span></b>
+    </a>
     <ul class="rak">
       {daftar.map(([slug, game]) => (
       <li>
@@ -132,7 +136,7 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
         for (const a of daftar) rak.append(a.parentElement);
       }
       rak.prepend(kartu.parentElement);
-      [...rak.children].forEach((li, i) => lebar(li, i === 0 ? '(max-width: 860px) calc(131vw - 52px), min(92vw, 1086px)' : i === 6 ? kecil + '571px' : i === 7 ? kecil + '711px' : biasa));
+      [...rak.children].forEach((li, i) => lebar(li, i === 11 ? '(max-width: 860px) calc(131vw - 52px), 420px' : i === 0 ? '(max-width: 860px) calc(131vw - 52px), min(92vw, 1086px)' : i === 6 ? kecil + '571px' : i === 7 ? kecil + '711px' : biasa));
       kartu.href = Alat.url(`/main/${kunci}?harian`);
       kartu.prepend(buat('label', Alat.t('Game hari ini')));
       kartu.querySelector('.info').append(buat('ganti', ''));

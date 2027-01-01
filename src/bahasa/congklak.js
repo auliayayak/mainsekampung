@@ -1,5 +1,12 @@
 // Indonesia, English, Melayu, Jawa, Sunda. Angka dalam kurung kurawal menandai nilai permainan.
 export default [
+  ["Main berdua","Two players","Main berdua","Dolanan loro","Maén duaan"],
+  ["Pemain {0} main lagi","Player {0} goes again","Pemain {0} main lagi","Pemain {0} main manèh","Pamaén {0} maén deui"],
+  ["Pilih yang putih","Pick a white ring","Pilih bulatan putih","Pilih sing putih","Pilih nu bodas"],
+  ["Bergantian di satu layar. Pilih lubang berlingkar putih.","Take turns on one screen. Pick a pit with a white ring.","Bergilir pada satu skrin. Pilih lubang bergelang putih.","Gantènan ing layar siji. Pilih luwangan sing dibunderi putih.","Bagilir dina hiji layar. Pilih liang nu dikurilingan bodas."],
+  ["Pemain {0} menang!","Player {0} wins!","Pemain {0} menang!","Pemain {0} menang!","Pamaén {0} meunang!"],
+  ["Pemain 1 dapat {0} biji, pemain 2 dapat {1}.","Player 1 collected {0} seeds, player 2 collected {1}.","Pemain 1 dapat {0} biji, pemain 2 dapat {1}.","Pemain 1 éntuk {0} wiji, pemain 2 éntuk {1}.","Pamaén 1 meunang {0} siki, pamaén 2 meunang {1}."],
+  ["Giliran pemain {0}","Player {0}’s turn","Giliran pemain {0}","Giliran pemain {0}","Giliran pamaén {0}"],
   ["Congklak","Congklak","Congkak","Dakon","Congklak"],
   ["Kamu {0}, {1} {2}","You {0}, {1} {2}","Anda {0}, {1} {2}","Kowé {0}, {1} {2}","Hidep {0}, {1} {2}"],
   ["Giliran {0}","{0} plays","Giliran {0}","Gilirané {0}","Giliran {0}"],

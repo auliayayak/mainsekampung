@@ -21,7 +21,7 @@ const checks = {
     for (const [lang, nama] of [['ms','Guli'], ['jv','Nèker'], ['su','Kaléci'], ['en','Kelereng'], ['id','Kelereng']]) {
       const prefix = lang === 'id' ? '' : '/' + lang;
       await p.run(`const b=document.querySelector('#bahasa');b.value='${lang}';b.dispatchEvent(new Event('change'))`);
-      await until(p, `document.documentElement.lang==='${lang}'&&!!window.__game`);
+      await until(p, `document.documentElement?.lang==='${lang}'&&!!window.__game`);
       assert.deepEqual(await p.run(`return [location.pathname,location.search,document.querySelector('h1').innerText,document.querySelector('#tantang strong').textContent,document.querySelector('.asal').pathname,document.querySelectorAll('#pilih button:enabled').length]`),
         [prefix+'/main/kelereng',q,nama,'Ani',prefix+'/cerita/kelereng',2]);
       assert.equal(await p.run("return document.querySelector('.bahasa').getBoundingClientRect().right < document.querySelector('#alat').getBoundingClientRect().left"), true);
@@ -32,7 +32,7 @@ const checks = {
     const lain = await nyalakan(), p = await open(lain.base + '/', {width:390,height:844,mobile:true,simpan:true});
     try {
       await p.run("const b=document.querySelector('#bahasa');b.value='ms';b.dispatchEvent(new Event('change'))");
-      await until(p, "document.documentElement.lang==='ms'&&!!document.querySelector('.rak .label')");
+      await until(p, "document.documentElement?.lang==='ms'&&!!document.querySelector('.rak .label')");
       await until(p, "!!(await caches.match('/ms/cerita/congklak'))", 35000);
     } finally { lain.matikan(); }
     await sleep(400);
@@ -40,7 +40,7 @@ const checks = {
     await until(p, "location.pathname==='/ms/cerita/congklak'&&!!document.querySelector('article a')");
     assert.deepEqual(await p.run("return [document.querySelector('h1').textContent,document.querySelector('article a').pathname,document.querySelector('article a').search]"),['Cara main Congkak','/ms/main/congklak','?harian']);
     await p.run("document.querySelector('article a').click()");
-    await until(p, "!!window.__game&&document.documentElement.lang==='ms'");
+    await until(p, "!!window.__game&&document.documentElement?.lang==='ms'");
     assert.equal(await p.run("return __game.spec.name"),'Congkak');
     p.errors.length=0; // permintaan jaringan ke server yang dimatikan memang gagal
     return p;
@@ -173,7 +173,7 @@ const checks = {
     assert.match(await p.run("return document.querySelector('.ajak p').textContent"), /Lanjut adu layangan di Ulur Tarik/);
     await p.run("Date.now=()=>Date.parse('2027-01-02T00:05:00+07:00');window.dispatchEvent(new Event('pageshow'))");
     await until(p,"jumlah===2 && !!document.querySelector('[data-juara]')");
-    assert.equal(await p.run(`const slug=Alat.gameHariIni([...document.querySelectorAll('[data-game]')].map(a=>a.dataset.game));return document.querySelector('#papan').dataset.kunci===slug&&document.querySelector('.rak a').dataset.game===slug&&document.querySelector('#ajakan').href.endsWith('/'+slug+'?harian')&&document.querySelectorAll('.rak .rekor').length===11`), true);
+    assert.equal(await p.run(`const slug=Alat.gameHariIni([...document.querySelectorAll('[data-game]')].map(a=>a.dataset.game));return document.querySelector('#papan').dataset.kunci===slug&&document.querySelector('.rak a').dataset.game===slug&&document.querySelector('#ajakan').href.endsWith('/'+slug+'?harian')&&document.querySelectorAll('.rak .rekor').length===document.querySelectorAll('[data-game]').length`), true);
     return p;
   },
   async 'latihan dengan sentuhan dan tombol'(shot) {
@@ -307,8 +307,16 @@ const checks = {
   },
   async 'tanpa internet: halaman depan dan semua game tetap terbuka'(shot) {
     const lain = await nyalakan(), p = await open(lain.base + '/', { width: 390, height: 844, mobile: true, simpan: true }); await until(p, `(await navigator.serviceWorker.getRegistration())?.active?.state==='activated'`, 30000); lain.matikan(); await sleep(400);
-    for (const a of ['/main/kelereng?harian', '/main/ronda-malam', '/main/panjat-pinang/']) { await p.send('Page.navigate', { url: lain.base + a }); await until(p, `!!window.__game&&location.pathname.startsWith('${a.split('?')[0]}')`); await p.run(`localStorage.setItem(document.querySelector('#game').dataset.slug+':latihan','true');__game.begin(0)`); await until(p, `__game.g.t>0.3&&document.fonts.check('40px Chango')`); }
-    await p.send('Page.navigate', { url: lain.base + '/' }); await until(p, `!!document.querySelector('.rak .label')&&!/Memuat/.test(document.querySelector('#kabar').textContent)`); await p.run(`for(const i of document.images)i.loading='eager';await Promise.all([...document.images].map(i=>i.decode()))`); await shot(p, 'luring'); p.errors.length = 0; return p;
+    for (const a of ['/main/kelereng?harian', '/main/ronda-malam', '/main/panjat-pinang/', '/main/gobak-sodor']) { await p.send('Page.navigate', { url: lain.base + a }); await until(p, `!!window.__game&&location.pathname.startsWith('${a.split('?')[0]}')`); await p.run(`localStorage.setItem(document.querySelector('#game').dataset.slug+':latihan','true');__game.begin(0)`); await until(p, `__game.g.t>0.3&&document.fonts.check('40px Chango')`); }
+    await p.send('Page.navigate', { url: lain.base + '/main/congklak' });
+    await until(p, "!!window.__game && document.querySelector('#berdua')?.hidden===false");
+    await p.run("document.querySelector('#berdua').click();__game.g.play(0)");
+    await until(p, "__game.g.duo && __game.g.show[7]===1");
+    await p.send('Page.navigate', { url: lain.base + '/' }); await until(p, `!!document.querySelector('.rak .label')&&!/Memuat/.test(document.querySelector('#kabar').textContent)`); await p.run(`for(const i of document.images)i.loading='eager';await Promise.all([...document.images].map(i=>i.decode()))`); await shot(p, 'luring');
+    assert.equal(await p.run("return document.querySelector('#lanjut-main').getAttribute('href')"), '/main/gobak-sodor?lanjut');
+    await p.run("document.querySelector('#lanjut-main').click()");
+    await until(p, "location.pathname==='/main/gobak-sodor' && window.__game?.g.index===0 && document.querySelector('#menu').hidden");
+    p.errors.length = 0; return p;
   },
   async 'gerak dikurangi: menu dan halaman depan diam'() {
     const p = await open(base + '/main/petak-umpet', { width: 1024, height: 700, reduced: true }); const t = await p.run('return __game.g.t'); await sleep(600); assert.equal(await p.run('return __game.g.t'), t); await p.run(`localStorage.setItem('petak-umpet:latihan','true');__game.begin(0)`); await until(p, '__game.g.t>0.2', 6000); return p;
@@ -336,7 +344,7 @@ const checks = {
     const r = await fetch(base + '/tidak-ada'); assert.equal(r.status, 404); assert.match(await r.text(), /lang="id"[\s\S]*Layangannya nyasar/); return p;
   },
 };
-const GAMES = ['ulur-tarik', 'bakso-malam', 'kelereng', 'kejar-setoran', 'engklek', 'congklak', 'petak-umpet', 'ronda-malam', 'kembalian', 'air-ngalir', 'panjat-pinang'], OTO = `window.__pilot=Sim.pilot?(g,dt)=>Sim.pilot(g,dt,Sim.SKILL.jago):(g,dt)=>g.think(g.me,g.foes[0],dt,{aim:.18,rest:[.1,.4],aggr:.95,smart:true});`;
+const GAMES = ['ulur-tarik', 'bakso-malam', 'kelereng', 'kejar-setoran', 'engklek', 'congklak', 'petak-umpet', 'ronda-malam', 'kembalian', 'air-ngalir', 'panjat-pinang', 'gobak-sodor'], OTO = `window.__pilot=Sim.pilot?(g,dt)=>Sim.pilot(g,dt,Sim.SKILL.jago):(g,dt)=>g.think(g.me,g.foes[0],dt,{aim:.18,rest:[.1,.4],aggr:.95,smart:true});`;
 const tekan = async (p, code) => { const key = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Space: 32, Enter: 13, Backspace: 8, KeyF: 70, Digit2: 50, Digit1: 49, Digit3: 51, KeyQ: 81 }[code]; for (const type of ['keyDown', 'keyUp']) { await p.send('Input.dispatchKeyEvent', { type, code, key: code, windowsVirtualKeyCode: key }); await sleep(40); } };
 const titik = (p, x, y) => p.run(`const V=__game.view,r=V.cv.getBoundingClientRect();return [r.left+V.ox+${x}*V.k,r.top+V.oy+${y}*V.k]`), sentuh = (p, type, [x, y] = [0, 0]) => p.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }), ketuk = async (p, x, y) => { const q = await titik(p, x, y); await sentuh(p, 'touchStart', q); await sleep(50); await sentuh(p, 'touchEnd', q); await sleep(60); };
 
@@ -390,6 +398,49 @@ Object.assign(checks, {
   async 'air-ngalir: putar pipa sampai papan pertama selesai'() {
     const p = await latihan('air-ngalir', true); await tekan(p, 'ArrowDown'); const i = await p.run('return __game.g.cursor'), s = await p.run(`return __game.g.cells[${i}].spin`); await tekan(p, 'Space'); assert.equal(await p.run(`return __game.g.cells[${i}].spin`), s + 1);
     const n = await p.run('return __game.g.cells.length'); for (let k = 0; k < n; k++) for (let t = 0; t < 4 && await p.run(`const g=__game.g;return !g.solved&&g.cells[${k}].m!==g.cells[${k}].ans`); t++) { const [x, y] = await p.run(`const g=__game.g,q=__game.view.size(g);return [q.x+(${k}%g.w+.5)*q.s,q.y+(Math.floor(${k}/g.w)+.5)*q.s]`); await ketuk(p, x, y); } assert.equal(await p.run('return __game.g.solved'), 1); await until(p, '!__game.g.wait||__game.g.wait<=0', 4000); assert.equal(await p.run('return __game.g.done'), false); return p;
+  },
+  async 'lanjut main: game hari ini tetap membuka mode solo'() {
+    const p = await open(base + '/', { width: 360, height: 740, mobile: true });
+    const slug = await p.run(`const slug=document.querySelector('.rak a').dataset.game;
+      localStorage.setItem('mainsekampung:lanjut', JSON.stringify({slug,day:0}));
+      window.dispatchEvent(new Event('pageshow'));return slug`);
+    assert.equal(await p.run("return document.querySelector('#lanjut-main').getAttribute('href')"), '/main/'+slug+'?lanjut');
+    await p.run("document.querySelector('#lanjut-main').click()");
+    await until(p, "!!window.__game && document.querySelector('#menu').hidden");
+    assert.ok(await p.run("return !__game.g.daily && location.search===''"));
+    return p;
+  },
+  async 'gobak-sodor: latihan sentuh dan lanjut main dalam bahasa Melayu'() {
+    const p = await open(base + '/main/gobak-sodor', { width: 390, height: 844, mobile: true });
+    await p.run("document.querySelector('#mulai').click()");
+    await ketuk(p, 210, 1050);
+    await until(p, '__game.g.hits===1');
+    await p.run("document.querySelector('#lewati').click();__game.g.finish('win','pulang')");
+    await until(p, "!document.querySelector('#panel').hidden");
+    await p.send('Page.navigate', { url: base + '/ms' });
+    await until(p, "document.querySelector('#lanjut-main')?.hidden===false");
+    assert.match(await p.run("return document.querySelector('#lanjut-main').textContent"), /Galah Panjang.*Hari 2 · 3[/]21 bintang/s);
+    await p.run("document.querySelector('#lanjut-main').click()");
+    await until(p, "location.pathname==='/ms/main/gobak-sodor' && window.__game?.g.index===1");
+    assert.equal(await p.run("return document.querySelector('#menu').hidden"), true);
+    return p;
+  },
+  async 'congklak: dua pemain berbagi layar tanpa mengubah progres solo'() {
+    const p = await open(base + '/main/congklak', { width: 390, height: 844, mobile: true });
+    await p.run("document.querySelector('#berdua').click()");
+    await p.run(`const g=__game.g; g.play(1);for(let i=0;i<300&&!g.ready();i++)g.step(.25)`);
+    await until(p, "document.querySelector('#target').textContent==='Giliran pemain 2'");
+    await sleep(950);
+    assert.ok(await p.run("return __game.g.ready() && __game.g.side===1"));
+    await tekan(p, 'Space');
+    assert.equal(await p.run("return __game.g.turns"), 2);
+    await p.run("const g=__game.g; for(let i=0;i<300&&!g.ready();i++)g.step(.25);g.close()");
+    await until(p, "!document.querySelector('#panel').hidden");
+    assert.deepEqual(await p.run("return ['congklak:bintang','congklak:kalah','mainsekampung:lanjut','mainsekampung:beruntun'].map(k=>localStorage.getItem(k))"), [null,null,null,null]);
+    assert.ok(await p.run("return document.querySelector('#kirim').hidden && document.querySelector('#bintang').hidden"));
+    await p.run("document.querySelector('#lanjut').click()");
+    assert.ok(await p.run("return __game.g.duo && __game.g.turns===0"));
+    return p;
   },
   async 'panjat-pinang: lepas dengan ketukan dan Spasi'() {
     const p = await latihan('panjat-pinang', true), saat = () => p.run(`const g=__game.g;await new Promise(r=>{const f=()=>!g.air&&g.ready<=0&&Math.abs(g.swingX-g.topX)<26?r():requestAnimationFrame(f);f()})`); await saat(); await ketuk(p, 500, 600); await until(p, '__game.g.n===1', 3000); await saat(); await tekan(p, 'Space'); await until(p, '__game.g.n===2', 3000); return p;

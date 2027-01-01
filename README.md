@@ -2,7 +2,7 @@
 
 **Main dulu, sebelum magrib.**
 
-Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. Sebelas game kampung, gratis, langsung di browser HP atau laptop. Tanpa akun, tanpa iklan, tanpa pasang apa-apa.
+Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. Dua belas game kampung, gratis, langsung di browser HP atau laptop. Tanpa akun, tanpa iklan, tanpa pasang apa-apa.
 
 ### [▶ Main sekarang](https://mainsekampung.vercel.app)
 
@@ -10,7 +10,7 @@ Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. Sebel
 
 Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Main Sekampung.
 
-*Eleven tiny browser games about growing up in an Indonesian kampung: kite fights, bakso carts, night patrols, and congklak. Free, no sign-up. The games are in Indonesian, and each one starts with a short tutorial.*
+*Twelve free browser games about growing up in an Indonesian kampung. Fly a kite, run a bakso cart, or play Congklak with a friend on one screen. Play in Indonesian, English, Malay, Javanese, or Sundanese. Each game starts with a short tutorial.*
 
 ## Coba yang ini dulu
 
@@ -46,7 +46,7 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 <tr>
 <td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/engklek"><img src="public/img/engklek.jpg" alt="Engklek"></a><br><b><a href="https://mainsekampung.vercel.app/main/engklek">Engklek</a></b><br>Lompat sebelum hujan menghapus kapurnya.</td>
 <td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/air-ngalir"><img src="public/img/air-ngalir.jpg" alt="Air Ngalir"></a><br><b><a href="https://mainsekampung.vercel.app/main/air-ngalir">Air Ngalir</a></b><br>Putar pipa sampai semua rumah kebagian air.</td>
-<td width="33%" valign="top"><br><b>Bingung mulai dari mana?</b><br>Coba <a href="https://mainsekampung.vercel.app/main/ulur-tarik">Ulur Tarik</a>. Cukup satu jempol.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/gobak-sodor"><img src="public/img/gobak-sodor.jpg" alt="Gobak Sodor"></a><br><b><a href="https://mainsekampung.vercel.app/main/gobak-sodor">Gobak Sodor</a></b><br>Lewati penjaga, lalu pulang tanpa tersentuh.</td>
 </tr>
 </table>
 
@@ -55,7 +55,9 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 <img src="docs/gambar/hp.webp" alt="Kejar Setoran, Engklek, dan Kembalian di layar HP" width="100%">
 
 - **Latihan singkat** di awal tiap game, jadi tidak perlu membaca aturan.
-- **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang.
+- **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang. Kumpulkan sampai 252 bintang di 12 game.
+- **Lanjut main** di beranda membuka kembali hari solo terakhir. Setelah menang, pintasan menuju hari berikutnya yang terbuka. Posisi di tengah ronde tidak disimpan.
+- **Main berdua** di Congklak memakai satu layar. P1 dan P2 bergantian memilih lubang berlingkar putih. Mode ini tidak mengirim skor atau mengubah progres solo.
 - **Tantangan harian** yang sama untuk semua orang. Kirim tautan tantangan, dan temanmu langsung melihat skor yang harus dikejar.
 - **Bisa dengan sentuhan, tetikus, atau papan tombol.**
 - **Bisa tanpa internet** setelah dibuka sekali, dan bisa dipasang di layar HP.
@@ -108,7 +110,7 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
    - `santai: true` untuk game tanpa waktu (tidak perlu hitungan 3-2-1 setelah jeda), dan `tegak: false` kalau gamenya nyaman di HP mendatar.
 3. Tambahkan kuncinya ke daftar di `tests/js/main.cjs`, `limits-semua.test.cjs`, dan `browser.mjs`, serta adegan sampulnya di `sampul.mjs`.
 4. Jalankan `npm run balance` untuk menyetel kesulitan, `npm run sampul`, lalu semua uji di bawah.
-5. Lihat rak di halaman depan. Pola kartunya (`.rak` di `public/css/home.css`) pas untuk kelipatan sebelas; jumlah lain meninggalkan ruang kosong di baris terakhir, jadi sesuaikan polanya.
+5. Lihat rak di halaman depan. Pola kartunya (`.rak` di `public/css/home.css`) pas untuk dua belas game. Sesuaikan agar baris terakhir tetap penuh.
 
 ## Bahasa
 

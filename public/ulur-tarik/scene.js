@@ -154,13 +154,13 @@ class Scene {
     if (e.type === 'cut' || e.type === 'snapped' || e.type === 'stuck') {
       this.burst(e.x, e.y, 26, [l.a, l.b, '#fff'], 330, 'paper'); if (e.type !== 'stuck') this.lines.push({ x0: e.hx, x1: e.x, y1: e.y, t: 0, color: e.mine ? '#fff' : l.a });
       if (!this.calm) this.shake = e.mine ? 16 : 9;
-      if (e.mine) this.word(e.x, e.y - 60, e.type === 'stuck' ? 'Nyangkut!' : 'Putus!', '#ff6b5e', 58);
+      if (e.mine) this.word(e.x, e.y - 60, e.type === 'stuck' ? Alat.t("Nyangkut!") : Alat.t("Putus!"), '#ff6b5e', 58);
     }
-    if (e.type === 'points') { this.word(e.x, e.y - 40, '+' + e.n, '#ffe45c', 54); if (e.combo > 1) this.word(e.x, e.y - 98, 'Kombo ' + e.combo, '#fff', 40); }
-    if (e.type === 'catch') { this.burst(e.x, e.y, 16, ['#ffe45c', '#fff'], 240); this.word(e.x, e.y - 40, 'Dapat! +' + e.n, '#9ff2c4', 46); }
-    if (e.type === 'gift') { this.burst(e.x, e.y, 20, ['#ffe45c', '#7fe8ff', '#fff'], 260); this.word(e.x, e.y - 46, e.kind === 'gelasan' ? 'Benang gelasan!' : 'Benang baru!', '#ffe45c', 46); }
-    if (e.type === 'angry') this.word(e.x, e.y - 60, 'Ngamuk!', '#ff8a6b', 46);
-    if (e.type === 'call') this.word(e.x, e.y - 90, 'Bantu Mbah!', '#ffe45c', 46);
+    if (e.type === 'points') { this.word(e.x, e.y - 40, '+' + e.n, '#ffe45c', 54); if (e.combo > 1) this.word(e.x, e.y - 98, Alat.t("Kombo ") + e.combo, '#fff', 40); }
+    if (e.type === 'catch') { this.burst(e.x, e.y, 16, ['#ffe45c', '#fff'], 240); this.word(e.x, e.y - 40, Alat.t("Dapat! +") + e.n, '#9ff2c4', 46); }
+    if (e.type === 'gift') { this.burst(e.x, e.y, 20, ['#ffe45c', '#7fe8ff', '#fff'], 260); this.word(e.x, e.y - 46, e.kind === 'gelasan' ? Alat.t("Benang gelasan!") : Alat.t("Benang baru!"), '#ffe45c', 46); }
+    if (e.type === 'angry') this.word(e.x, e.y - 60, Alat.t("Ngamuk!"), '#ff8a6b', 46);
+    if (e.type === 'call') this.word(e.x, e.y - 90, Alat.t("Bantu Mbah!"), '#ffe45c', 46);
   }
 
   string(hx, x, y, k, color, width) {
@@ -241,7 +241,7 @@ class Scene {
     c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.arc(k.x, k.y, r, a, b, k.spin < 0); c.stroke();
     c.beginPath(); c.moveTo(x + Math.cos(h) * 13, y + Math.sin(h) * 13); c.lineTo(x + Math.cos(h + 2.3) * 13, y + Math.sin(h + 2.3) * 13); c.lineTo(x + Math.cos(h - 2.3) * 13, y + Math.sin(h - 2.3) * 13); c.fillStyle = '#fff'; c.fill();
   }
-  warn(k) { this.text('Awas kabel!', k.x, k.y - 86, 34, '#ffe45c'); }
+  warn(k) { this.text(Alat.t("Awas kabel!"), k.x, k.y - 86, 34, '#ffe45c'); }
   text(s, x, y, size, color) { tulis(this.c, s, x, y, size, color); }
   effects(dt) {
     const c = this.c;

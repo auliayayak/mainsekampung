@@ -1,0 +1,7 @@
+---
+import Halaman from '../../main/[game].astro';
+import { kode } from '../../../bahasa.js';
+import games from '../../../games.js';
+export const getStaticPaths = () => kode.slice(1).flatMap(bahasa => Object.keys(games).map(game => ({ params: { bahasa, game } })));
+---
+<Halaman />

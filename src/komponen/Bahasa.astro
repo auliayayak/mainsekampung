@@ -1,0 +1,25 @@
+---
+import { bahasa, alamat, awalan } from '../bahasa.js';
+const { label } = Astro.props, lang = Astro.params.bahasa || 'id';
+const path = Astro.url.pathname.slice(awalan(lang).length) || '/';
+---
+<label class="bahasa" title={label}>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
+  </svg>
+  <span aria-hidden="true">{lang.toUpperCase()}</span>
+  <select id="bahasa" aria-label={label}>
+    {Object.entries(bahasa).map(([k, nama]) => <option value={k} lang={k} data-path={alamat(k, path)} selected={lang===k}>{nama}</option>)}
+  </select>
+</label>
+<script is:inline>
+{
+  const pilihan = document.querySelector('#bahasa');
+  pilihan.addEventListener('change', () => {
+    const opt = pilihan.selectedOptions[0];
+    try { localStorage.setItem('mainsekampung:bahasa', opt.value); } catch {}
+    location.assign(opt.dataset.path + location.search + location.hash);
+  });
+  addEventListener('pageshow', () => { pilihan.value = document.documentElement.lang; });
+}
+</script>

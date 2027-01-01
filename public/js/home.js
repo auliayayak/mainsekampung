@@ -33,7 +33,7 @@ function lepas(id, selesai = false) {
   kendali = null; hold(false);
   if (selesai && !sudahMencoba) {
     sudahMencoba = true;
-    $('#petunjuk-langit').textContent = 'Lanjut adu layangan di';
+    $('#petunjuk-langit').textContent = Alat.t("Lanjut adu layangan di");
   }
 }
 cv.addEventListener('pointerdown', e => { if (e.button || kendali !== null) return; try { cv.setPointerCapture(e.pointerId); } catch {} tarik(e.pointerId); });
@@ -59,16 +59,16 @@ document.fonts.ready.then(size); document.fonts.load('40px Chango').finally(() =
 
 /* mengajak teman: menu berbagi di HP, menyalin tautan di laptop */
 {
-  const b = $('#ajak-teman'), kata = b.textContent, isi = { title: 'Main Sekampung', text: 'Main layangan, congklak, dan game kampung lain, gratis di browser:', url: location.origin + '/' };
+  const b = $('#ajak-teman'), kata = b.textContent, isi = { title: 'Main Sekampung', text: Alat.t("Main layangan, congklak, dan game kampung lain, gratis di browser:"), url: location.origin + Alat.url('/') };
   b.addEventListener('click', async () => {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) try { return await navigator.share(isi); } catch (e) { if (e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(isi.url); b.textContent = 'Tautan tersalin'; } catch { b.textContent = 'Gagal menyalin'; } setTimeout(() => { b.textContent = kata; }, 2200);
+    try { await navigator.clipboard.writeText(isi.url); b.textContent = Alat.t("Tautan tersalin"); } catch { b.textContent = Alat.t("Gagal menyalin"); } setTimeout(() => { b.textContent = kata; }, 2200);
   });
   $('.dukung a').addEventListener('click', () => { try { localStorage.setItem('mainsekampung:github', '"sudah"'); } catch {} }); // ajakan yang sama di dalam game berhenti
 }
 
 /* bintang yang sudah dikumpulkan di browser ini */
-for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem(a.dataset.game + ':bintang')) || {}).reduce((x, y) => x + y, 0); } catch {} if (n) { const s = document.createElement('span'); s.textContent = `Bintangmu ${n} dari 21`; a.querySelector('.info').append(s); } }
+for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem(a.dataset.game + ':bintang')) || {}).reduce((x, y) => x + y, 0); } catch {} if (n) { const s = document.createElement('span'); s.textContent = Alat.t("Bintangmu {0} dari 21", n); a.querySelector('.info').append(s); } }
 
 /* main beruntun: hanya tampil kalau hitungannya masih berjalan */
 {
@@ -76,7 +76,7 @@ for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.pa
   const hari = Alat.tanggal(), n = c?.jumlah | 0, sudah = c?.hari === hari;
   if (n && (sudah || c.hari === Alat.kemarin(hari))) {
     $('#sore span').innerHTML = Alat.matahari(n); $('#sore').hidden = false;
-    $('#sore strong').textContent = sudah ? (n > 1 ? `${n} sore berturut-turut. Sampai besok!` : 'Kamu sudah main hari ini. Sampai besok!') : n > 1 ? `${n} sore berturut-turut. Main hari ini supaya jadi ${n + 1}.` : 'Kemarin kamu main. Main hari ini supaya jadi 2 sore berturut-turut.';
+    $('#sore strong').textContent = sudah ? (n > 1 ? Alat.t("{0} sore berturut-turut. Sampai besok!", n) : Alat.t("Kamu sudah main hari ini. Sampai besok!")) : n > 1 ? Alat.t("{0} sore berturut-turut. Main hari ini supaya jadi {1}.", n, n + 1) : Alat.t("Kemarin kamu main. Main hari ini supaya jadi 2 sore berturut-turut.");
   }
 }
 
@@ -84,7 +84,7 @@ for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.pa
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('#pasang').hidden = false; $('#pasang button').onclick = async () => { $('#pasang').hidden = true; await e.prompt(); }; });
 
 /* ---------- papan skor ---------- */
-const ribu = n => n.toLocaleString('id-ID'), buat = (tag, isi, kelas = '') => Object.assign(document.createElement(tag), { textContent: isi, className: kelas });
+const ribu = n => n.toLocaleString(Alat.locale), buat = (tag, isi, kelas = '') => Object.assign(document.createElement(tag), { textContent: isi, className: kelas });
 const PANAH = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const bagian = $('#papan'), kabar = $('#kabar'), kelompok = $('.kelompok').cloneNode(true);
 
@@ -124,18 +124,18 @@ function denganku(baris, aku, skor, hariIni) {
   if (aku.hari === hariIni && !isi.some(b => b.me)) isi = [...isi.filter(b => !(b.name === aku.nama && b.score === aku.dulu)), { name: aku.nama, score: skor, me: true }].sort((a, b) => b.score - a.score).slice(0, 10).map((b, i) => ({ ...b, rank: i + 1 }));
   return isi;
 }
-const jarak = (juara, skor) => juara.me ? 'Kamu juaranya!' : juara.score > skor ? `Skormu ${ribu(skor)}, kurang ${ribu(juara.score - skor)} dari ${juara.name}.` : `Skormu ${ribu(skor)}, sama dengan ${juara.name}.`;
+const jarak = (juara, skor) => juara.me ? Alat.t("Kamu juaranya!") : juara.score > skor ? Alat.t("Skormu {0}, kurang {1} dari {2}.", ribu(skor), ribu(juara.score - skor), juara.name) : Alat.t("Skormu {0}, sama dengan {1}.", ribu(skor), juara.name);
 
 function daftarSkor(judul, baris, kosong) {
   const d = buat('div', ''); d.append(buat('h4', judul)); if (!baris.length) { d.append(buat('p', kosong)); return d; }
   const ol = buat('ol', '', 'papan'); for (const b of baris) { const li = buat('li', '', b.me ? 'aku' : ''); li.append(buat('b', b.rank), buat('span', b.name), buat('strong', ribu(b.score))); ol.append(li); } d.append(ol); return d;
 }
 function barisJuara({ slug, nama, hari, semua, aku }, hariIni) {
-  const li = buat('li', ''), b = buat('button', ''), juara = (hari[0] || semua[0]), skor = hari[0] ? aku?.hari === hariIni && aku.skor : aku?.terbaik, teks = buat('span', '', 'teks'), rinci = buat('div', '', 'rinci'), main = buat('a', 'Main', 'tombol kuning');
+  const li = buat('li', ''), b = buat('button', ''), juara = (hari[0] || semua[0]), skor = hari[0] ? aku?.hari === hariIni && aku.skor : aku?.terbaik, teks = buat('span', '', 'teks'), rinci = buat('div', '', 'rinci'), main = buat('a', Alat.t("Main"), 'tombol kuning');
   li.dataset.juara = slug; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', rinci.id = 'rinci-' + slug); rinci.hidden = true;
-  teks.append(buat('span', nama, 'game'), buat('span', `${hari[0] ? 'Juara hari ini' : 'Rekor'}: ${juara.name}`)); if (skor) teks.append(buat('span', jarak(juara, skor), 'aku'));
+  teks.append(buat('span', nama, 'game'), buat('span', `${hari[0] ? Alat.t("Juara hari ini") : Alat.t("Rekor")}: ${juara.name}`)); if (skor) teks.append(buat('span', jarak(juara, skor), 'aku'));
   const gambar = $(`[data-rebut="${slug}"] picture`).cloneNode(true); b.append(gambar, teks, buat('strong', ribu(juara.score))); b.insertAdjacentHTML('beforeend', PANAH);
-  main.href = `/main/${slug}?harian`; main.setAttribute('aria-label', `Main tantangan ${nama}`); rinci.append(daftarSkor('Hari ini', hari, 'Belum ada skor hari ini.'), daftarSkor('Sepanjang masa', semua, ''));
+  main.href = Alat.url(`/main/${slug}?harian`); main.setAttribute('aria-label', Alat.t("Main tantangan {0}", nama)); rinci.append(daftarSkor(Alat.t("Hari ini"), hari, Alat.t("Belum ada skor hari ini.")), daftarSkor(Alat.t("Sepanjang masa"), semua, ''));
   b.addEventListener('click', () => { rinci.hidden = !rinci.hidden; b.setAttribute('aria-expanded', !rinci.hidden); }); li.append(b, main, rinci); return li;
 }
 async function muatPapan() {
@@ -146,29 +146,29 @@ async function muatPapan() {
     const r = await fetch('/api/papan');
     if (!r.ok) throw new Error(r.status);
     papan = await r.json();
-    if (!all('[data-rebut]').every(a => Array.isArray(papan[a.dataset.rebut]?.hari) && Array.isArray(papan[a.dataset.rebut]?.semua))) throw new Error('Papan belum lengkap');
+    if (!all('[data-rebut]').every(a => Array.isArray(papan[a.dataset.rebut]?.hari) && Array.isArray(papan[a.dataset.rebut]?.semua))) throw new Error(Alat.t("Papan belum lengkap"));
   } catch {
-    if (bagian.dataset.hari === hariIni) kabar.textContent = navigator.onLine ? 'Papan skor sedang tidak bisa dibuka. Muat ulang halaman ini sebentar lagi.' : 'Papan skor butuh internet. Semua gamenya tetap bisa dimainkan.';
+    if (bagian.dataset.hari === hariIni) kabar.textContent = navigator.onLine ? Alat.t("Papan skor sedang tidak bisa dibuka. Muat ulang halaman ini sebentar lagi.") : Alat.t("Papan skor butuh internet. Semua gamenya tetap bisa dimainkan.");
     return;
   }
   if (bagian.dataset.hari !== hariIni) return;
   const game = all('[data-rebut]').map(a => { const slug = a.dataset.rebut, aku = punyaku(slug); return { slug, nama: a.textContent, aku, hari: denganku(papan[slug].hari, aku, aku?.hari === hariIni && aku.skor, hariIni), semua: denganku(papan[slug].semua, aku, aku?.terbaik, hariIni) }; });
-  const pusat = game.find(g => g.slug === utama), [juara] = pusat.hari, rekor = pusat.semua[0]; podium(juara ? pusat.hari : pusat.semua, ['Kamu?', 'Temanmu?']);
-  if (!juara && rekor) { bagian.dataset.rekor = '1'; $('#pusat .kecil').textContent = 'Rekor sepanjang masa'; }
-  kabar.textContent = !juara ? rekor ? `Belum ada skor ${pusat.nama} hari ini. Skor pertama langsung memimpin.` : `Podium ${pusat.nama} masih kosong. Skor pertama langsung jadi juara.` : pusat.aku?.hari === hariIni ? jarak(juara, pusat.aku.skor) + (juara.me ? ' Bertahan sampai tengah malam?' : ' Naik lagi?') : `${juara.name} memimpin ${pusat.nama} dengan ${ribu(juara.score)} poin.`;
+  const pusat = game.find(g => g.slug === utama), [juara] = pusat.hari, rekor = pusat.semua[0]; podium(juara ? pusat.hari : pusat.semua, [Alat.t("Kamu?"), Alat.t("Temanmu?")]);
+  if (!juara && rekor) { bagian.dataset.rekor = '1'; $('#pusat .kecil').textContent = Alat.t("Rekor sepanjang masa"); }
+  kabar.textContent = !juara ? rekor ? Alat.t("Belum ada skor {0} hari ini. Skor pertama langsung memimpin.", pusat.nama) : Alat.t("Podium {0} masih kosong. Skor pertama langsung jadi juara.", pusat.nama) : pusat.aku?.hari === hariIni ? jarak(juara, pusat.aku.skor) + (juara.me ? Alat.t(" Bertahan sampai tengah malam?") : Alat.t(" Naik lagi?")) : Alat.t("{0} memimpin {1} dengan {2} poin.", juara.name, pusat.nama, ribu(juara.score));
   const ada = game.filter(g => g.semua.length || g.hari.length).sort((a, b) => (b.slug === utama) - (a.slug === utama) || b.hari.length - a.hari.length || b.semua.length - a.semua.length);
   $('#juara').append(...ada.map(g => barisJuara(g, hariIni))); $('#juara').hidden = !ada.length; for (const g of ada) $(`[data-rebut="${g.slug}"]`).parentElement.remove();
   for (const grup of all('.kelompok>div')) grup.hidden = !grup.querySelector('[data-rebut]');
-  $('#rebutan').hidden = ada.length === game.length; if (ada.length) $('#rebutan h3').textContent = 'Belum ada juara, rebut duluan';
-  for (const g of game) if (g.hari.length) $(`[data-game="${g.slug}"] .jenis`).after(buat('span', `${g.hari[0].name} memimpin hari ini, ${ribu(g.hari[0].score)}`, 'rekor'));
+  $('#rebutan').hidden = ada.length === game.length; if (ada.length) $('#rebutan h3').textContent = Alat.t("Belum ada juara, rebut duluan");
+  for (const g of game) if (g.hari.length) $(`[data-game="${g.slug}"] .jenis`).after(buat('span', Alat.t("{0} memimpin hari ini, {1}", g.hari[0].name, ribu(g.hari[0].score)), 'rekor'));
 }
 bagian.addEventListener('gantihari', () => {
   delete bagian.dataset.rekor;
   $('#juara').replaceChildren(); $('#juara').hidden = true;
   $('.kelompok').replaceWith(kelompok.cloneNode(true));
-  $('#rebutan').hidden = false; $('#rebutan h3').textContent = 'Pilih tantanganmu';
+  $('#rebutan').hidden = false; $('#rebutan h3').textContent = Alat.t("Pilih tantanganmu");
   for (const r of all('.rak .rekor')) r.remove();
-  podium([], ['', '']); kabar.textContent = 'Memuat papan skor…';
+  podium([], ['', '']); kabar.textContent = Alat.t("Memuat papan skor…");
   muatPapan();
 });
 muatPapan();

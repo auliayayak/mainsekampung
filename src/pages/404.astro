@@ -1,5 +1,10 @@
 ---
 import Page from '../layouts/Page.astro';
+import { kode, lokal } from '../bahasa.js';
+const salinan = Object.fromEntries(kode.map(k => {
+  const { url, t } = lokal(k);
+  return [k, [t('Layangannya nyasar.'), t('Halaman ini tidak ada. Mungkin alamatnya salah ketik, atau gamenya sudah pindah.'), t('Pilih game'), url('/#game')]];
+}));
 ---
 <Page title="Halaman tidak ada: Main Sekampung" description="Alamat ini tidak ada di Main Sekampung. Semua gamenya ada di halaman depan." kelas="nyasar" cari={false}>
 <main>
@@ -8,4 +13,18 @@ import Page from '../layouts/Page.astro';
   <p>Halaman ini tidak ada. Mungkin alamatnya salah ketik, atau gamenya sudah pindah.</p>
   <a class="tombol" href="/#game">Pilih game</a>
 </main>
+<script define:vars={{salinan}}>
+  let pilihan = location.pathname.split('/')[1];
+  if (!Object.hasOwn(salinan, pilihan)) {
+    try { pilihan = localStorage.getItem('mainsekampung:bahasa'); } catch {}
+  }
+  if (pilihan !== 'id' && Object.hasOwn(salinan, pilihan)) {
+    const [judul, isi, label, path] = salinan[pilihan];
+    document.documentElement.lang = pilihan;
+    document.title = judul + ' Main Sekampung';
+    document.querySelector('h1').textContent = judul;
+    document.querySelector('p').textContent = isi;
+    Object.assign(document.querySelector('a'), {textContent: label, href: path});
+  }
+</script>
 </Page>

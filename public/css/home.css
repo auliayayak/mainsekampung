@@ -6,9 +6,19 @@
 .atas a{pointer-events:auto}
 .merek{display:flex;align-items:center;gap:10px;font:400 25px/1 var(--judul);color:#fff;text-decoration:none;-webkit-text-stroke:6px var(--malam);paint-order:stroke fill}
 .merek svg{width:46px;height:46px;flex:none}
+.atas .bahasa{margin-left:auto}
+@media(max-width:580px){.atas{gap:7px;width:calc(100% - 32px)}.atas .merek{width:min-content;font-size:17px;gap:5px}.atas .merek img{width:36px;height:36px}.atas .ke-papan{padding:10px 9px;font-size:16px}}
+@media(max-width:379px){.atas .merek{font-size:15px}.atas .merek img{display:none}}
 .ke-papan{color:var(--malam);background:var(--kapur);border-radius:12px;padding:10px 18px;font-weight:700;white-space:nowrap;text-decoration:none}.ke-papan:hover{background:var(--kunyit)}
 .ajak{position:relative;z-index:1;width:min(1240px,100% - 40px);margin:clamp(20px,6vh,70px) auto 0;pointer-events:none;color:#fff}
 .ajak h1{max-width:9.5em;font-size:clamp(40px,5.9vw,86px);line-height:1;-webkit-text-stroke:.17em var(--malam);paint-order:stroke fill}
+html:is(:lang(jv),:lang(su)) .ajak h1{max-width:11em;font-size:clamp(32px,9.5vw,40px)}
+@media(min-width:580px){html:is(:lang(jv),:lang(su)) .ajak h1{font-size:clamp(42px,5.6vw,82px)}}
+@media(max-width:359px){
+  .ajak h1{font-size:36px}
+  html:not(:lang(id)) #ajakan{font-size:17px;gap:6px;padding-left:14px}
+  html:not(:lang(id)) #ajakan img{display:none}
+}
 .ajak p{max-width:25em;margin:20px 0 24px;font-size:clamp(18px,1.6vw,22px);line-height:1.4;font-weight:600;color:var(--malam)}
 .ajak p a{pointer-events:auto;color:inherit;font-weight:800;text-underline-offset:3px;white-space:nowrap}
 .pilihan{display:flex;flex-wrap:wrap;gap:14px}.ajak .tombol{pointer-events:auto;font-size:24px;min-height:64px;padding-inline:30px}

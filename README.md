@@ -110,6 +110,14 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 4. Jalankan `npm run balance` untuk menyetel kesulitan, `npm run sampul`, lalu semua uji di bawah.
 5. Lihat rak di halaman depan. Pola kartunya (`.rak` di `public/css/home.css`) pas untuk kelipatan sebelas; jumlah lain meninggalkan ruang kosong di baris terakhir, jadi sesuaikan polanya.
 
+## Bahasa
+
+- Bahasa Indonesia tetap di alamat lama. Pilihan Inggris, Melayu, Jawa, dan Sunda memakai awalan `/en`, `/ms`, `/jv`, dan `/su`. Pemilih di beranda, menu game, dan cerita mengingat pilihan di `mainsekampung:bahasa` jika penyimpanan tersedia.
+- Kelima bahasa berbagi progres, papan skor, dan giliran game harian WIB. Alamat berbagi membawa bahasa, nama dan target skor. Tautan Indonesia lama mengikuti pilihan browser bila sudah ada.
+- `src/bahasa.js` menggabungkan kamus di `src/bahasa/` saat build. Urutan setiap baris ialah Indonesia, Inggris, Melayu, Jawa, Sunda. Pertahankan penanda `{0}`, `{1}` dan pemisah petunjuk keyboard `|`. Pakai `Alat.t()` untuk teks dinamis dan `t()` di Astro. Judul hari dan petunjuk dari simulasi diterjemahkan saat ditampilkan.
+- Saat menambah game, daftarkan kamusnya di `src/bahasa.js` dan masukkan ringkasan aturan, cerita, serta tips ke `src/bahasa/cerita.js`. Uji dengan `npm test`, `npm run test:server`, dan `npm run browser`.
+- Setelah kunjungan daring, service worker menyimpan halaman Indonesia dan menambahkan bahasa yang dibuka. Buka dulu bahasa baru saat terhubung ke internet dan tunggu hingga penyimpanan selesai. Penghemat data menonaktifkan pemasangan otomatis.
+
 ## Merek
 
 - Warna ada di `:root` dalam `public/css/site.css`. Jambu untuk tombol utama, kunyit untuk tombol kedua, malam untuk garis tepi dan teks.

@@ -1,0 +1,6 @@
+---
+import Beranda from '../index.astro';
+import { kode } from '../../bahasa.js';
+export const getStaticPaths = () => kode.slice(1).map(bahasa => ({ params: { bahasa } }));
+---
+<Beranda />

@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 const { random, clamp } = root.Alat, { TAU, Panggung, bulat, lonjong, kotak, tulis, orang, mix2, WARGA } = root.Kampung, { LANES, CAR, SEATS } = root.Sim;
-const WARNA = { pasar: '#ff8a1f', sekolah: '#e2322f', stasiun: '#1f7ae0', kebun: '#1f9d57' }, NAMA = { pasar: 'Pasar', sekolah: 'Sekolah', stasiun: 'Stasiun', kebun: 'Kebun' }, CARS = ['#1f7ae0', '#fbfdf8', '#5bbf4a', '#7a5fd0'], SH = 'rgba(16,16,60,.32)';
+const WARNA = { pasar: '#ff8a1f', sekolah: '#e2322f', stasiun: '#1f7ae0', kebun: '#1f9d57' }, NAMA = { pasar: Alat.t("Pasar"), sekolah: Alat.t("Sekolah"), stasiun: Alat.t("Stasiun"), kebun: Alat.t("Kebun") }, CARS = ['#1f7ae0', '#fbfdf8', '#5bbf4a', '#7a5fd0'], SH = 'rgba(16,16,60,.32)';
 
 /** Lambang tujuan dalam bulatan berwarna. */
 function lambang(c, kind, x, y, r) {
@@ -26,8 +26,8 @@ class Jalan extends Panggung {
   mulaiGame() { this.drops = Array.from({ length: 70 }, () => [Math.random(), Math.random(), 0.7 + Math.random() * 0.6]); }
   each(g, step, f) { const lo = Math.floor((g.dist - (this.B - CAR)) / step) - 1, hi = Math.ceil((g.dist + CAR - this.T) / step) + 1; for (let i = hi; i >= lo; i--) f(i, CAR - (i * step - g.dist)); }
   handle(e, g) {
-    if (e.type === 'tabrak') { this.getar(e.kind === 'lubang' ? 14 : 24); this.percik(e.x, CAR - 70, 18, e.kind === 'lubang' ? ['#6b4a33', '#4b86a8', '#d6dcf5'] : ['#ffd23f', '#fff', '#ff6b5e'], 420); this.kata(e.x, CAR - 170, e.kind === 'lubang' ? 'Jeglek!' : e.kind === 'gerobak' ? 'Maaf, Bang!' : 'Tiiin!', '#ffb3aa', 62); }
-    if (e.type === 'turun') { this.kata(330, CAR - 190, '+' + e.n, '#ffd23f', 74); this.percik(270, CAR - 40, 16, ['#ffd23f', '#fff', '#5bbf4a'], 340, 'kertas'); } if (e.type === 'naik') this.kata(330, CAR - 90, `${e.count} naik`, '#fff', 44); if (e.type === 'sesak') this.kata(300, CAR - 20, 'Penuh!', '#ffb3aa', 44); if (e.type === 'win') this.percik(g.x, CAR - 60, 70, ['#e6266e', '#ffd23f', '#12a59b', '#fff'], 760, 'kertas');
+    if (e.type === 'tabrak') { this.getar(e.kind === 'lubang' ? 14 : 24); this.percik(e.x, CAR - 70, 18, e.kind === 'lubang' ? ['#6b4a33', '#4b86a8', '#d6dcf5'] : ['#ffd23f', '#fff', '#ff6b5e'], 420); this.kata(e.x, CAR - 170, e.kind === 'lubang' ? Alat.t("Jeglek!") : e.kind === 'gerobak' ? Alat.t("Maaf, Bang!") : Alat.t("Tiiin!"), '#ffb3aa', 62); }
+    if (e.type === 'turun') { this.kata(330, CAR - 190, '+' + e.n, '#ffd23f', 74); this.percik(270, CAR - 40, 16, ['#ffd23f', '#fff', '#5bbf4a'], 340, 'kertas'); } if (e.type === 'naik') this.kata(330, CAR - 90, Alat.t("{0} naik", e.count), '#fff', 44); if (e.type === 'sesak') this.kata(300, CAR - 20, Alat.t("Penuh!"), '#ffb3aa', 44); if (e.type === 'win') this.percik(g.x, CAR - 60, 70, ['#e6266e', '#ffd23f', '#12a59b', '#fff'], 760, 'kertas');
   }
   tanah(c, g) {
     const { L, T, R, B } = this, h = B - T; c.fillStyle = '#4fae5c'; c.fillRect(L, T, 60 - L, h); c.fillStyle = '#7cc653'; c.fillRect(960, T, R - 960, h);

@@ -37,7 +37,7 @@ class Halaman extends Panggung {
   handle(e, g) {
     if (e.type === 'keluar') { this.gone.push({ ...e.ball, t: 0 }); this.percik(e.x, e.y, 12, ['#fff', GLASS[e.ball.color][0], '#ffd23f'], 280); this.kata(e.x, e.y - 40, '+' + e.n, e.combo > 1 ? '#ffd23f' : '#fff', 44 + Math.min(4, e.combo) * 8); }
     if (e.type === 'tuk' && e.v > 300) this.percik(e.x, e.y, 4, ['#fff'], 160); if (e.type === 'batu') this.percik(e.x, e.y, 5, ['#d9d2c4', '#fff'], 180);
-    if (e.type === 'sentil') { this.percik(g.me.x, g.me.y, 8, ['#d99a58', '#f3c88c'], 170, 'asap', 0); this.guide = 0; } if (e.type === 'diam' && e.n >= 3) { this.kata(CX, CY, e.n >= 5 ? 'Borongan!' : `${e.n} sekaligus!`, '#ffd23f', 92); this.getar(9); }
+    if (e.type === 'sentil') { this.percik(g.me.x, g.me.y, 8, ['#d99a58', '#f3c88c'], 170, 'asap', 0); this.guide = 0; } if (e.type === 'diam' && e.n >= 3) { this.kata(CX, CY, e.n >= 5 ? Alat.t("Borongan!") : Alat.t("{0} sekaligus!", e.n), '#ffd23f', 92); this.getar(9); }
     if (e.type === 'win') this.percik(CX, CY, 70, ['#e6266e', '#ffd23f', '#12a59b', '#fff'], 700, 'kertas');
   }
   bidik(c, g) { // titik-titik ke arah sentilan, berhenti di benda pertama

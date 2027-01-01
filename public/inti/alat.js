@@ -2,6 +2,15 @@
 (function (root) {
 'use strict';
 const STEP = 1 / 60;
+const lang = root.document?.documentElement.lang || 'id';
+const locale = ({ en: 'en-GB', ms: 'ms-MY', su: 'su-ID', jv: 'jv-ID' })[lang] || 'id-ID';
+const kamus = JSON.parse(root.document?.getElementById('kamus')?.textContent || '{}');
+// Ganti parameter sekali saja agar nama pemain tidak dibaca sebagai pola terjemahan.
+function t(kunci, ...nilai) {
+  const teks = Object.hasOwn(kamus, kunci) ? kamus[kunci] : kunci;
+  return nilai.length ? teks.replace(/\{(\d+)\}/g, (_, i) => nilai[i]) : teks;
+}
+const url = path => lang === 'id' ? path : '/' + lang + (path === '/' ? '' : path);
 /** Angka acak yang bisa diulang: bibit sama, urutan sama. */
 function random(seed) {
   let s = seed >>> 0;
@@ -66,5 +75,5 @@ function jalurHarian(cari) {
   const lawan = penantang(cari);
   return lawan ? tautan(lawan) : new URLSearchParams(cari).has('harian') ? '?harian' : '';
 }
-root.Alat = { STEP, random, clamp, HARI, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian };
+root.Alat = { STEP, random, clamp, HARI, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian, t, url, locale };
 })(globalThis);

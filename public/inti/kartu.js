@@ -22,7 +22,7 @@ async function buat(d) {
   baris(c, d.nama, TEPI, SENI + 34, 118, W - TEPI * 2, { huruf: '{}px Chango, sans-serif', tepi: 0.2 });
   baris(c, d.pemain ? `${d.pemain}, ${d.label}` : d.label[0].toUpperCase() + d.label.slice(1), TEPI, SENI + 104, 42, W - TEPI * 2, { warna: KABUT, huruf: '700 {}px Gabarito, sans-serif' });
   const lebar = baris(c, d.skor, TEPI, SENI + 304, 216, 730, { warna: KUNYIT, huruf: '900 {}px Gabarito, sans-serif' });
-  baris(c, 'poin', TEPI + lebar + 22, SENI + 304, 62, 200);
+  baris(c, Alat.t("poin"), TEPI + lebar + 22, SENI + 304, 62, 200);
   let y = SENI + 392; if (d.peringkat) { baris(c, d.peringkat, TEPI, y, 54, 620, { warna: KUNYIT }); y += 62; }
   baris(c, d.fakta[0].toUpperCase() + d.fakta.slice(1), TEPI, y, 42, 600, { huruf: '700 {}px Gabarito, sans-serif' });
   if (d.bintang != null) for (let i = 0; i < 3; i++) { c.save(); c.translate(TEPI + i * 92, y + 26); c.scale(3.4, 3.4); c.lineWidth = 1.4; c.lineJoin = 'round'; if (i < d.bintang) { c.fillStyle = KUNYIT; c.fill(BINTANG); } else { c.strokeStyle = '#8a92e0'; c.stroke(BINTANG); } c.restore(); }

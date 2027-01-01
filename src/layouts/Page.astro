@@ -1,12 +1,23 @@
 ---
 import { berkas } from '../versi.js';
+import { kode, alamat as rute, awalan } from '../bahasa.js';
+const lang = Astro.params.bahasa || 'id', { kamus = {} } = Astro.props;
 const { title, description, image = 'img/sampul.jpg', kelas = '', gaya = [], awal = [], skrip = [], data = null, cari = true } = Astro.props;
 const alamat = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site);
+const path = alamat.pathname.slice(awalan(lang).length) || '/';
 ---
 <!DOCTYPE html>
-<html lang="id">
+<html lang={lang}>
 <head>
 <meta charset="utf-8">
+{cari && lang === 'id' && <script is:inline>
+  try {
+    const pilihan = localStorage.getItem('mainsekampung:bahasa');
+    if (['en','ms','jv','su'].includes(pilihan) && !/^\/(en|ms|jv|su)(\/|$)/.test(location.pathname)) {
+      location.replace('/' + pilihan + (location.pathname === '/' ? '' : location.pathname) + location.search + location.hash);
+    }
+  } catch {}
+</script>}
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content={description}>
@@ -16,15 +27,17 @@ const alamat = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site);
 <meta property="og:type" content="website">
 <meta property="og:url" content={alamat}>
 {cari ? <link rel="canonical" href={alamat}> : <meta name="robots" content="noindex">}
+{cari && [...kode, 'x-default'].map(k => <link rel="alternate" hreflang={k} href={new URL(rute(k === 'x-default' ? 'id' : k, path), Astro.site)} />)}
 <meta property="og:image" content={new URL(berkas(image), Astro.site)}>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/img/ikon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/ikon-180.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href={rute(lang, '/manifest.webmanifest')}>
 {data && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')}></script>}
 <link rel="preload" href="/fonts/chango.woff2" as="font" type="font/woff2" crossorigin>
 {['css/site.css', ...gaya].map(f => <link rel="stylesheet" href={berkas(f)}>)}
+{lang !== 'id' && <script is:inline type="application/json" id="kamus" set:html={JSON.stringify(kamus).replaceAll('<','\\u003c')}></script>}
 {awal.map(f => <script is:inline src={berkas(f)}></script>)}
 </head>
 <body class={kelas}>
@@ -32,7 +45,17 @@ const alamat = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site);
 {skrip.map(f => <script is:inline src={berkas(f)}></script>)}
 {import.meta.env.PROD && <script is:inline>
 // Menyimpan semua game untuk dimainkan tanpa internet, kecuali kalau pemain sedang menghemat data. Ditunda supaya tidak berebut jaringan dengan halaman yang baru dibuka.
-if (navigator.serviceWorker && !navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('/sw.js').catch(() => {}), 4000));
+if (navigator.serviceWorker && !navigator.connection?.saveData) {
+  const simpan = worker => worker?.postMessage({ bahasa: document.documentElement.lang });
+  navigator.serviceWorker.addEventListener('controllerchange', () => simpan(navigator.serviceWorker.controller));
+  if (navigator.serviceWorker.controller) simpan(navigator.serviceWorker.controller);
+  addEventListener('load', () => setTimeout(async () => {
+    try {
+      await navigator.serviceWorker.register('/sw.js');
+      simpan((await navigator.serviceWorker.ready).active);
+    } catch {}
+  }, 4000));
+}
 </script>}
 </body>
 </html>

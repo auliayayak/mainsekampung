@@ -3,10 +3,11 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import games from '../games.js';
+import { kode as bahasa, halaman, alamat as rute } from '../bahasa.js';
 import { berkas } from '../versi.js';
 
 const kunci = Object.keys(games);
-const halaman = ['/', ...kunci.map(k => `/main/${k}`), ...kunci.map(k => `/cerita/${k}`)];
+const terjemahan = Object.fromEntries(bahasa.slice(1).map(k => [k, halaman.map(path => rute(k, path))]));
 const tetap = ['/img/ikon.svg', '/fonts/chango.woff2', '/fonts/gabarito.woff2'];
 const isi = folder => readdirSync(`public/${folder}`).filter(f => /\.(js|css)$/.test(f)).map(f => `${folder}/${f}`);
 const bersidik = [...['css', 'js', 'inti', ...kunci].flatMap(isi), ...kunci.map(k => `img/${k}-640.avif`)].map(berkas);
@@ -15,6 +16,19 @@ const sumber = folder => readdirSync(folder, { recursive: true, withFileTypes: t
 const sidik = createHash('sha256').update(bersidik.join()); for (const f of [...tetap.map(t => `public${t}`), ...sumber('src')]) sidik.update(readFileSync(f));
 
 const kode = `const SIMPANAN = 'sekampung-${sidik.digest('hex').slice(0, 10)}', ISI = ${JSON.stringify([...halaman, ...tetap, ...bersidik])};
+// Hanya simpan halaman tambahan untuk bahasa yang dipakai. Aset dan logika game dipakai bersama.
+const bahasa = ${JSON.stringify(terjemahan)};
+const menunggu = new Map();
+async function simpanBahasa(k) {
+  const c = await caches.open(SIMPANAN);
+  if (!await c.match(bahasa[k][0])) await c.addAll(bahasa[k]);
+}
+self.addEventListener('message', e => {
+  const k = e.data?.bahasa;
+  if (!Object.hasOwn(bahasa, k)) return;
+  if (!menunggu.has(k)) menunggu.set(k, simpanBahasa(k).finally(() => menunggu.delete(k)));
+  e.waitUntil(menunggu.get(k));
+});
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(SIMPANAN), baru = [];
   for (const u of ISI) { const lama = u.includes('?v=') && await caches.match(u); if (lama) await c.put(u, lama); else baru.push(u); }
@@ -25,7 +39,10 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promi
 // Halaman: dari internet dulu supaya selalu terbaru; kalau tidak ada jawaban dalam empat detik, dari simpanan.
 async function halaman(r) {
   const alamat = new URL(r.url).pathname.replace(/(.)\\/$/, '$1'), simpan = await caches.match(alamat), jaringan = fetch(r);
-  if (!simpan) return jaringan.catch(async () => (await caches.match('/')) || Response.error());
+  if (!simpan) return jaringan.catch(async () => {
+    const path = alamat.replace(/^\\/(en|ms|jv|su)(?=\\/|$)/, '') || '/';
+    return (await caches.match(path)) || (await caches.match('/')) || Response.error();
+  });
   return Promise.race([jaringan, new Promise(ok => setTimeout(ok, 4000, simpan))]).catch(() => simpan);
 }
 // Berkas: dari simpanan dulu, karena alamatnya berubah kalau isinya berubah.

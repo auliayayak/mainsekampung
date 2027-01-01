@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import games from '../../src/games.js';
+import { kode } from '../../src/bahasa.js';
 import { nyalakan } from '../js/server.mjs';
 
 let situs; before(async () => { situs = await nyalakan(); }); after(() => situs.matikan());
@@ -22,9 +23,26 @@ test('alamat yang salah mendapat halaman berbahasa Indonesia', async () => {
 });
 
 test('mesin pencari menemukan semua halaman', async () => {
-    const peta = await (await ambil('/sitemap.xml')).text(), alamat = [...peta.matchAll(/<loc>([^<]+)</g)].map(m => new URL(m[1]).pathname); assert.equal(alamat.length, 1 + 2 * Object.keys(games).length);
-    for (const a of alamat) { const r = await ambil(a), isi = await r.text(); assert.equal(r.status, 200, a); assert.equal(new URL(isi.match(/rel="canonical" href="([^"]+)"/)[1]).pathname, a); assert.ok(!isi.includes('noindex')); if (!a.startsWith('/cerita')) assert.ok(JSON.parse(isi.match(/ld\+json">([^<]+)</)[1])['@type'], a); }
+    const peta = await (await ambil('/sitemap.xml')).text(), alamat = [...peta.matchAll(/<loc>([^<]+)</g)].map(m => new URL(m[1]).pathname); assert.equal(alamat.length, kode.length * (1 + 2 * Object.keys(games).length));
+    for (const a of alamat) { const r = await ambil(a), isi = await r.text(); assert.equal(r.status, 200, a); assert.equal(new URL(isi.match(/rel="canonical" href="([^"]+)"/)[1]).pathname, a); assert.ok(!isi.includes('noindex')); if (!a.includes('/cerita/')) assert.ok(JSON.parse(isi.match(/ld\+json">([^<]+)</)[1])['@type'], a); }
     assert.match(await (await ambil('/robots.txt')).text(), /Sitemap: http.*\/sitemap\.xml/); assert.match(await (await ambil('/tidak-ada')).text(), /noindex/); assert.ok((await (await ambil('/favicon.ico')).arrayBuffer()).byteLength > 500);
+});
+
+test('kode bahasa, tautan alternatif dan pemasangan sesuai dengan alamat pilihan', async () => {
+    for (const lang of kode) {
+        const awal = lang === 'id' ? '' : '/' + lang;
+        const page = await (await ambil(awal + '/main/ulur-tarik')).text();
+        assert.ok(page.includes(`<html lang="${lang}"`));
+        for (const other of [...kode, 'x-default']) {
+            const match = page.match(new RegExp(`hreflang="${other}" href="([^"]+)"`));
+            assert.ok(match, other);
+            assert.equal(new URL(match[1]).pathname, (['id','x-default'].includes(other) ? '' : '/' + other) + '/main/ulur-tarik');
+        }
+        const manifest = await (await ambil(awal + '/manifest.webmanifest')).json();
+        assert.equal(manifest.lang, lang);
+        assert.equal(manifest.start_url, awal || '/');
+        assert.equal(manifest.id, '/');
+    }
 });
 
 test('daftar simpanan tanpa internet hanya memuat berkas yang ada', async () => {

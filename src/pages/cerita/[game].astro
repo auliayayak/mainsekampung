@@ -1,46 +1,51 @@
 ---
 import Page from '../../layouts/Page.astro';
-import cerita from '../../cerita.js';
-import games from '../../games.js';
+import katalog from '../../games.js';
 import { kelompok } from '../../kelompok.js';
 import Sampul from '../../komponen/Sampul.astro';
 
-export const getStaticPaths = () => Object.keys(games).map(game => ({ params: { game } }));
+import Bahasa from '../../komponen/Bahasa.astro';
+import { lokal } from '../../bahasa.js';
+const lang = Astro.params.bahasa || 'id';
+const { games, t, url, kamus, isi } = lokal(lang, Astro.params.game, 'cerita');
 
-const slug = Astro.params.game, game = games[slug], isi = cerita[slug];
+export const getStaticPaths = () => Object.keys(katalog).map(game => ({ params: { game } }));
+
+const slug = Astro.params.game, game = games[slug];
 ---
-<Page title={`Cara main ${game.name}: aturan, tips, dan ceritanya`} description={`${isi.cara[0].split('. ')[0]}. Aturan lengkap ${game.name}, tiga tips, dan cerita di balik permainannya.`} image={`img/${slug}.jpg`} kelas="cerita" gaya={['css/cerita.css']} awal={['inti/alat.js']}>
+<Page kamus={kamus} title={lang !== 'id' ? t('Cara main {0}', game.name) : `Cara main ${game.name}: aturan, tips, dan ceritanya`} description={lang !== 'id' ? isi.cara.join(' ') : `${isi.cara[0].split('. ')[0]}. Aturan lengkap ${game.name}, tiga tips, dan cerita di balik permainannya.`} image={`img/${slug}.jpg`} kelas="cerita" gaya={['css/cerita.css']} awal={['inti/alat.js']}>
 <header class="sampul">
-  <a class="tombol kapur pulang" href="/">Main Sekampung</a>
+  <Bahasa label={t('Bahasa')} />
+  <a class="tombol kapur pulang" href={url('/')}>Main Sekampung</a>
   <Sampul slug={slug} sizes="max(100vw, 438px)" malas={false} />
 </header>
 <main>
-  <article>
-    <h1>Cara main {game.name}</h1>
+  <article data-kembali={t('Kembali ke tantangan')}>
+    <h1>{t('Cara main {0}', game.name)}</h1>
     <p class="ket">{game.tagline}</p>
-    <a class="tombol" href={`/main/${slug}`}>Main {game.name}</a>
-    <p><strong>Tantangan harian.</strong> {isi.harian} Setelah main, kirim skormu ke papan skor.</p>
-    <p><strong>Main untuk bintang.</strong> Menangkan satu hari untuk membuka hari berikutnya, dari Senin sampai Minggu.</p>
+    <a class="tombol" href={url(`/main/${slug}`)}>{t('Main {0}', game.name)}</a>
+    <p><strong>{t('Tantangan harian')}.</strong> {isi.harian} {t('Setelah main, kirim skormu ke papan skor.')}</p>
+    <p><strong>{t('Main untuk bintang')}.</strong> {t("Menangkan satu hari untuk membuka hari berikutnya, dari Senin sampai Minggu.")}</p>
     {isi.cara.map(t => <p>{t}</p>)}
-    <h2>Biar cepat jago</h2>
+    <h2>{t("Biar cepat jago")}</h2>
     <ul>{isi.tips.map(t => <li>{t}</li>)}</ul>
-    <h2>Aslinya di kampung</h2>
+    <h2>{t("Aslinya di kampung")}</h2>
     {isi.asli.map(t => <p>{t}</p>)}
-    <a class="tombol" href={`/main/${slug}`}>Main {game.name}</a>
+    <a class="tombol" href={url(`/main/${slug}`)}>{t('Main {0}', game.name)}</a>
   </article>
   <script is:inline>
     const jalur = Alat.jalurHarian(location.search);
     if (jalur) for (const a of document.querySelectorAll('article .tombol')) {
       a.search = jalur;
-      a.textContent = 'Kembali ke tantangan';
+      a.textContent = a.closest('article').dataset.kembali;
     }
   </script>
   <nav class="lain" aria-labelledby="lain">
-    <h2 id="lain">Cerita dan aturan game lain</h2>
+    <h2 id="lain">{t("Cerita dan aturan game lain")}</h2>
     {kelompok(slug).map(({ judul, kunci }) => (
       <div>
-        <h3>{judul}</h3>
-        <ul>{kunci.map(k => <li><a href={`/cerita/${k}`}><Sampul slug={k} sizes="(max-width: 860px) 60vw, 280px" />{games[k].name}</a></li>)}</ul>
+        <h3>{t(judul)}</h3>
+        <ul>{kunci.map(k => <li><a href={url(`/cerita/${k}`)}><Sampul slug={k} sizes="(max-width: 860px) 60vw, 280px" />{games[k].name}</a></li>)}</ul>
       </div>
     ))}
   </nav>

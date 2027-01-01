@@ -1,28 +1,34 @@
 ---
 import Page from '../layouts/Page.astro';
-import games from '../games.js';
+import katalog from '../games.js';
 import { kelompok } from '../kelompok.js';
 import Sampul from '../komponen/Sampul.astro';
+
+import Bahasa from '../komponen/Bahasa.astro';
+import { lokal } from '../bahasa.js';
+const lang = Astro.params.bahasa || 'id';
+const { games, t, url, kamus } = lokal(lang, Astro.params.game, 'home');
 
 // Kartu dan daftar tantangan memakai ukuran yang sama, supaya tiap sampul cukup diunduh sekali.
 const selebar = '(max-width: 359px) calc(131vw - 52px), (max-width: 600px) calc(95vw - 51px), (max-width: 860px) calc(66vw - 35px), 420px';
 const daftar = Object.entries(games), jumlah = daftar.length;
 const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas', 'Dua belas'][jumlah - 1] ?? jumlah;
 ---
-<Page title="Main Sekampung: game kampung, langsung main di browser" description={`Layangan, petak umpet, ronda malam, panjat pinang, congklak, dan lainnya. ${jumlah} game kampung gratis, tanpa akun, langsung di browser HP atau laptop.`}
-  data={{ '@type': 'WebSite', name: 'Main Sekampung', url: new URL('/', Astro.site), inLanguage: 'id' }} gaya={['css/home.css']} awal={['inti/alat.js']} skrip={['ulur-tarik/sim.js', 'inti/kampung.js', 'ulur-tarik/scene.js', 'js/home.js']}>
+<Page kamus={kamus} title={t('Main Sekampung: game kampung, langsung main di browser')} description={lang === 'id' ? `Layangan, petak umpet, ronda malam, panjat pinang, congklak, dan lainnya. ${jumlah} game kampung gratis, tanpa akun, langsung di browser HP atau laptop.` : t('{0} game kampung, gratis, langsung di browser.', jumlah)}
+  data={{ '@type': 'WebSite', name: 'Main Sekampung', url: new URL(url('/'), Astro.site), inLanguage: lang }} gaya={['css/home.css']} awal={['inti/alat.js']} skrip={['ulur-tarik/sim.js', 'inti/kampung.js', 'ulur-tarik/scene.js', 'js/home.js']}>
 <section class="langit" id="langit">
-  <canvas tabindex="0" role="button" aria-label="Terbangkan layangan. Tahan Spasi atau Enter untuk menarik, lepas untuk mengulur."></canvas>
+  <canvas tabindex="0" role="button" aria-label={t("Terbangkan layangan. Tahan Spasi atau Enter untuk menarik, lepas untuk mengulur.")}></canvas>
   <header class="atas">
-    <a class="merek" href="/"><img src="/img/ikon.svg" alt="" width="46" height="46">Main Sekampung</a>
-    <a class="ke-papan" href="#papan">Papan skor</a>
+    <a class="merek" href={url('/')}><img src="/img/ikon.svg" alt="" width="46" height="46">Main Sekampung</a>
+    <Bahasa label={t('Bahasa')} />
+    <a class="ke-papan" href="#papan">{t("Papan skor")}</a>
   </header>
   <div class="ajak">
-    <h1>Main dulu, sebelum magrib.</h1>
-    <p>{sebut} game kampung, gratis, langsung di browser. <span id="petunjuk-langit">Tahan langitnya untuk mencoba</span> <a href="/main/ulur-tarik">Ulur Tarik</a>.</p>
+    <h1>{t("Main dulu, sebelum magrib.")}</h1>
+    <p>{t('{0} game kampung, gratis, langsung di browser.', lang === 'id' ? sebut : jumlah)} <span id="petunjuk-langit">{t("Tahan langitnya untuk mencoba")}</span> <a href={url('/main/ulur-tarik')}>{games['ulur-tarik'].name}</a>.</p>
     <div class="pilihan">
       <a class="tombol" id="ajakan" hidden><span></span></a>
-      <a class="tombol kapur ke-rak" href="#game">Pilih game</a>
+      <a class="tombol kapur ke-rak" href="#game">{t("Pilih game")}</a>
     </div>
   </div>
 </section>
@@ -30,11 +36,11 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
 <main>
 <section class="lapak" id="game">
   <div class="isi">
-    <div class="judul-rak"><h2>Sore ini main apa?</h2><p id="sore" class="sore" hidden><span aria-hidden="true"></span><strong></strong></p></div>
+    <div class="judul-rak"><h2>{t("Sore ini main apa?")}</h2><p id="sore" class="sore" hidden><span aria-hidden="true"></span><strong></strong></p></div>
     <ul class="rak">
       {daftar.map(([slug, game]) => (
       <li>
-        <a href={`/main/${slug}`} data-game={slug}>
+        <a href={url(`/main/${slug}`)} data-game={slug}>
           <Sampul slug={slug} sizes={selebar} />
           <h3>{game.name}</h3>
           <p>{game.tagline}</p>
@@ -43,7 +49,7 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
       </li>
       ))}
     </ul>
-    <p id="pasang" hidden>Mau main tanpa internet? <button type="button" class="tombol">Pasang di perangkat ini</button></p>
+    <p id="pasang" hidden>{t("Mau main tanpa internet?")} <button type="button" class="tombol">{t("Pasang di perangkat ini")}</button></p>
   </div>
 </section>
 
@@ -51,10 +57,10 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
   <div class="isi">
     <div class="dua">
       <div>
-        <h2>Juara kampung</h2>
-        <p>Main tantangan harian, tulis namamu, lalu skormu naik ke sini. Tantangannya sama untuk semua orang dan berganti tiap tengah malam WIB.</p>
-        <p id="kabar" aria-live="polite">Memuat papan skor…</p>
-        <a class="tombol kuning" id="ikut">Ikut tantangan</a>
+        <h2>{t("Juara kampung")}</h2>
+        <p>{t("Main tantangan harian, tulis namamu, lalu skormu naik ke sini. Tantangannya sama untuk semua orang dan berganti tiap tengah malam WIB.")}</p>
+        <p id="kabar" aria-live="polite">{t("Memuat papan skor…")}</p>
+        <a class="tombol kuning" id="ikut">{t("Ikut tantangan")}</a>
       </div>
       <div class="panggung">
         <canvas aria-hidden="true"></canvas>
@@ -66,13 +72,13 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
     </div>
     <ul class="juara" id="juara" hidden></ul>
     <div id="rebutan">
-      <h3>Pilih tantanganmu</h3>
+      <h3>{t("Pilih tantanganmu")}</h3>
       <div class="kelompok">
         {kelompok().map(({ judul, kunci }) => (
           <div>
-            <h4>{judul}</h4>
+            <h4>{t(judul)}</h4>
             <ul class="rebut">
-              {kunci.map(slug => <li><a href={`/main/${slug}?harian`} data-rebut={slug}><Sampul slug={slug} sizes={selebar} /><span>{games[slug].name}</span></a></li>)}
+              {kunci.map(slug => <li><a href={url(`/main/${slug}?harian`)} data-rebut={slug}><Sampul slug={slug} sizes={selebar} /><span>{games[slug].name}</span></a></li>)}
             </ul>
           </div>
         ))}
@@ -84,9 +90,9 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
 <section class="dukung">
   <div class="isi">
     <div>
-      <h2>Suka mainnya? Kasih bintang.</h2>
-      <p>Satu bintang di GitHub membantu orang lain menemukan kampung ini. Belum punya akun GitHub? Ajak satu teman main, itu juga dukungan.</p>
-      <div class="pilihan"><a class="tombol kuning" href="https://github.com/auliayayak/mainsekampung"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1.800l3 6.600 7.200.800-5.400 4.900 1.500 7.100L12 17.600 5.700 21.200l1.500-7.100L1.800 9.200 9 8.400z" fill="currentColor"/></svg>Beri bintang di GitHub</a><button type="button" class="tombol kapur" id="ajak-teman">Ajak teman</button></div>
+      <h2>{t("Suka mainnya? Kasih bintang.")}</h2>
+      <p>{t("Satu bintang di GitHub membantu orang lain menemukan kampung ini. Belum punya akun GitHub? Ajak satu teman main, itu juga dukungan.")}</p>
+      <div class="pilihan"><a class="tombol kuning" href="https://github.com/auliayayak/mainsekampung"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1.800l3 6.600 7.200.800-5.400 4.900 1.500 7.100L12 17.600 5.700 21.200l1.500-7.100L1.800 9.200 9 8.400z" fill="currentColor"/></svg>{t("Beri bintang di GitHub")}</a><button type="button" class="tombol kapur" id="ajak-teman">{t("Ajak teman")}</button></div>
     </div>
     <canvas id="warga" width="920" height="690" aria-hidden="true"></canvas>
   </div>
@@ -94,9 +100,9 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
 </main>
 <footer class="kaki">
   <div class="isi">
-    <p>Main Sekampung gratis, tanpa akun dan tanpa iklan. Bintang, rekor, dan kemajuanmu hanya ada di browser ini.</p>
-    <p>Di papan skor kami menyimpan nama panggilan dan skor yang kamu kirim, ditambah kode acak browser-mu dalam bentuk tersamar supaya namamu tidak muncul dua kali. Nomor tiap tantangan yang dikirim juga dicatat sementara, supaya skornya tidak masuk dua kali. Semua itu disimpan di Firebase, layanan milik Google.</p>
-    <p>Kami juga menghitung berapa kali tiap game dimainkan, tanpa mencatat siapa yang memainkannya.</p>
+    <p>{t("Main Sekampung gratis, tanpa akun dan tanpa iklan. Bintang, rekor, dan kemajuanmu hanya ada di browser ini.")}</p>
+    <p>{t("Di papan skor kami menyimpan nama panggilan dan skor yang kamu kirim, ditambah kode acak browser-mu dalam bentuk tersamar supaya namamu tidak muncul dua kali. Nomor tiap tantangan yang dikirim juga dicatat sementara, supaya skornya tidak masuk dua kali. Semua itu disimpan di Firebase, layanan milik Google.")}</p>
+    <p>{t("Kami juga menghitung berapa kali tiap game dimainkan, tanpa mencatat siapa yang memainkannya.")}</p>
   </div>
 </footer>
 <script is:inline>
@@ -121,26 +127,26 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
     if (berganti) {
       const lama = rak.querySelector('.label')?.parentElement;
       if (lama) {
-        lama.href = '/main/' + lama.dataset.game;
+        lama.href = Alat.url('/main/' + lama.dataset.game);
         lama.querySelector('.label').remove(); lama.querySelector('.ganti').remove();
         for (const a of daftar) rak.append(a.parentElement);
       }
       rak.prepend(kartu.parentElement);
       [...rak.children].forEach((li, i) => lebar(li, i === 0 ? '(max-width: 860px) calc(131vw - 52px), min(92vw, 1086px)' : i === 6 ? kecil + '571px' : i === 7 ? kecil + '711px' : biasa));
-      kartu.href = `/main/${kunci}?harian`;
-      kartu.prepend(buat('label', 'Game hari ini'));
+      kartu.href = Alat.url(`/main/${kunci}?harian`);
+      kartu.prepend(buat('label', Alat.t('Game hari ini')));
       kartu.querySelector('.info').append(buat('ganti', ''));
-      const foto = kartu.querySelector('picture').cloneNode(true), teks = buat('', 'Main ' + nama);
+      const foto = kartu.querySelector('picture').cloneNode(true), teks = buat('', Alat.t('Main {0}', nama));
       lebar(foto, '134px'); foto.querySelector('img').loading = 'eager';
-      teks.append(buat('kecil', 'Game hari ini'));
+      teks.append(buat('kecil', Alat.t('Game hari ini')));
       ajakan.replaceChildren(foto, teks); ajakan.href = kartu.href; ajakan.hidden = false;
       q('#pusat').replaceChildren(nama, buat('kecil', ''));
-      Object.assign(q('#ikut'), { href: kartu.getAttribute('href'), textContent: 'Ikut tantangan ' + nama });
+      Object.assign(q('#ikut'), { href: kartu.getAttribute('href'), textContent: Alat.t('Ikut tantangan {0}', nama) });
       papan.dataset.kunci = kunci; papan.dataset.hari = hari;
     }
-    const kapan = jam ? jam + ' jam' : 'kurang dari sejam';
-    q('.ganti').textContent = 'Berganti ' + kapan + ' lagi';
-    if (berganti || !papan.dataset.rekor) q('#pusat .kecil').textContent = 'Game hari ini, berganti ' + kapan + ' lagi';
+    const kapan = jam ? Alat.t('{0} jam', jam) : Alat.t('kurang dari sejam');
+    q('.ganti').textContent = Alat.t('Berganti {0} lagi', kapan);
+    if (berganti || !papan.dataset.rekor) q('#pusat .kecil').textContent = Alat.t('Game hari ini, berganti {0} lagi', kapan);
     if (berganti) papan.dispatchEvent(new Event('gantihari'));
   }
   perbarui();

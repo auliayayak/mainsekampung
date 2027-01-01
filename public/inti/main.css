@@ -29,6 +29,15 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 
 #menu{position:absolute;inset:0;padding:var(--atas) var(--kanan) 20px max(clamp(20px,6vw,96px),env(safe-area-inset-left));display:flex;flex-direction:column;align-items:flex-start;justify-content:safe center;overflow-y:auto;z-index:2}
 #menu>*{flex:none}
+#menu .bahasa{position:absolute;left:calc(var(--kiri) + 206px);top:var(--atas);background:rgba(20,24,66,.8)}
+@media(max-width:660px){
+  #menu .pulang{width:46px;padding:0;justify-content:center;font-size:0;gap:0}
+  #menu .bahasa{left:calc(var(--kiri) + 52px)}
+}
+html:not(:lang(id)) #menu .utama{font-size:clamp(18px,4.9vw,22px);padding-inline:8px}
+html:not(:lang(id)) #menu .tombol small{font-size:16px}
+html:not(:lang(id)) #menu .ket{max-width:34em}
+html:not(:lang(id)) #pilih button{font-size:14px}
 #menu #mode-hari{flex-direction:row;font-size:18px;gap:12px;padding-inline:10px}
 #mode-hari::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 #mode-hari[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}

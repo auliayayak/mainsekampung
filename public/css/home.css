@@ -84,8 +84,8 @@ html:is(:lang(jv),:lang(su)) .ajak h1{max-width:11em;font-size:clamp(32px,9.5vw,
   #progres a{font-size:17px;gap:6px}
   #progres a b{max-width:42%;font-size:16px}
 }
-/* Dua puluh empat kartu. Kartu 9 sampai 24 empat sebaris. Di layar sempit, kartu terakhir mengisi satu baris penuh. */
-@media(min-width:861px){.rak li:nth-child(n+9){grid-column:span 3}.rak li:nth-child(n+9) h3{font-size:clamp(20px,2vw,28px);margin-inline:14px}.rak li:nth-child(n+9) :is(.info,p){margin-inline:15px}}
+/* Dua puluh lima kartu. Kartu 9 sampai 16 empat sebaris, sembilan terakhir tiga sebaris. */
+@media(min-width:861px){.rak li:nth-child(n+9):nth-child(-n+16){grid-column:span 3}.rak li:nth-child(n+9):nth-child(-n+16) h3{font-size:clamp(20px,2vw,28px);margin-inline:14px}.rak li:nth-child(n+9):nth-child(-n+16) :is(.info,p){margin-inline:15px}}
 .rak li{grid-column:span 4}.rak li:nth-child(1){grid-column:span 8;grid-row:span 2}.rak li:nth-child(7){grid-column:span 5}.rak li:nth-child(8){grid-column:span 7}
 .rak a{position:relative;display:flex;flex-direction:column;height:100%;border-radius:26px;overflow:hidden;background:var(--malam);color:#fff;text-decoration:none;border-bottom:9px solid var(--malam-tua);transition:transform .2s var(--luncur),border-width .2s var(--luncur),margin .2s var(--luncur)}
 .rak a:active{transform:translateY(6px);border-bottom-width:3px;margin-bottom:6px}
@@ -142,12 +142,12 @@ html:is(:lang(jv),:lang(su)) .ajak h1{max-width:11em;font-size:clamp(32px,9.5vw,
   .langit{height:calc(100svh - 76px);min-height:620px}.lapak{padding-top:26px}
   .ajak .tombol{font-size:20px;min-height:56px}#ajakan{padding-right:22px;font-size:22px}.pilihan{gap:10px}.label{top:12px;left:12px;font-size:18px}
   .ajak{margin-top:22px}.ajak p{margin:14px 0 18px;max-width:19em}
-  .rak{gap:14px}.rak li,.rak li:nth-child(7),.rak li:nth-child(8){grid-column:span 6}.rak li:nth-child(1),.rak li:last-child{grid-column:1/-1;grid-row:auto}.rak img,.rak li:nth-child(n) img{flex:none;height:auto;min-height:0;aspect-ratio:16/11}
+  .rak{gap:14px}.rak li,.rak li:nth-child(7),.rak li:nth-child(8){grid-column:span 6}.rak li:nth-child(1){grid-column:1/-1;grid-row:auto}.rak img,.rak li:nth-child(n) img{flex:none;height:auto;min-height:0;aspect-ratio:16/11}
   .rak a{border-radius:20px;border-bottom-width:7px}.rak h3{font-size:clamp(17px,4.9vw,32px);margin-inline:12px}.rak p{margin-inline:13px;font-size:17px;line-height:1.3}.info{margin-inline:13px;font-size:16px;padding-bottom:13px}
   .kelompok>div{width:100%}.rebut li{width:calc((100% - 48px)/5)}.skor .dua,.dukung .isi{grid-template-columns:1fr}.dukung .isi{gap:0}.dukung .isi>div{padding-bottom:26px}#warga{max-width:340px;justify-self:center}
 }
 /* HP: dua kartu sebaris terlalu sempit untuk kalimat; gambarnya yang bicara, kalimatnya ada di halaman game */
-@media (min-width:360px) and (max-width:600px){.rak li:not(:first-child):not(:last-child) img{aspect-ratio:1}.rak li:not(:first-child):not(:last-child) p{display:none}.rak li:not(:first-child):not(:last-child) .info{padding-top:8px}}
+@media (min-width:360px) and (max-width:600px){.rak li:not(:first-child) img{aspect-ratio:1}.rak li:not(:first-child) p{display:none}.rak li:not(:first-child) .info{padding-top:8px}}
 @media (max-width:359px){.rak li,.rak li:nth-child(n){grid-column:1/-1}.rak h3{font-size:28px}}
 /* Di HP, sisakan cukup langit di bawah kedua pilihan. */
 @media (max-width:600px){

@@ -164,4 +164,10 @@ export default {
         description: 'Ketuk untuk menyentakkan gasingmu, dorong lawan sampai jatuh dari tampah, dan hindari panah merah. Adu gasing di lapangan RT, gratis di browser.',
         limits: { hit: 200, bonus: 0, max_hits: 120, seconds_per_hit: 0.8 },
     },
+    'batik-tulis': {
+        name: 'Batik Tulis', kind: 'ikuti garis',
+        tagline: 'Ikuti garisnya, jangan sampai menetes.',
+        description: 'Ikuti garis motif dengan canting, isi malam dari wajan, lalu lihat kainnya dicelup sampai motifnya muncul. Membatik di halaman kampung, gratis di browser.',
+        limits: { hit: 200, bonus: 200, max_hits: 150, max_bonus: 45, seconds_per_hit: 1 },
+    },
 };

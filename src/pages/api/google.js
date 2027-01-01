@@ -23,9 +23,9 @@ export async function GET({ url, cookies }) {
             const flow = cookies.get(key)?.json();
             cookies.delete(key, kuki(config.secure, 0));
             if (kode.includes(flow?.lang)) lang = flow.lang;
-            const sub = await selesai(config, p, flow);
-            if (sub) {
-                const token = await masuk(firestore(), sub);
+            const identitas = await selesai(config, p, flow);
+            if (identitas) {
+                const token = await masuk(firestore(), identitas.sub, Date.now(), identitas);
                 cookies.set(namaSesi(config.secure), token, kuki(config.secure, umur));
                 return arah(alamat(lang, '/') + '#profil');
             }

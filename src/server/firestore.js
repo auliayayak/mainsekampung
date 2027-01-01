@@ -19,10 +19,14 @@ function akunTiruan() {
     return { project_id, client_email: `uji@${project_id}.iam.gserviceaccount.com`, private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) };
 }
 
+export function aplikasi() {
+    return getApps().find(app => app.name === '[DEFAULT]') ??
+        initializeApp({ projectId: akunLayanan().project_id, credential: cert(akunLayanan()) });
+}
+
 export function firestore() {
     if (db) return db;
-    const app = getApps()[0] ?? initializeApp({ projectId: akunLayanan().project_id, credential: cert(akunLayanan()) });
-    return (db = initializeFirestore(app, { preferRest: true })); // REST lebih cepat bangun di fungsi serverless daripada gRPC
+    return (db = initializeFirestore(aplikasi(), { preferRest: true })); // REST lebih cepat bangun di fungsi serverless daripada gRPC
 }
 
 /** Kunci untuk menandatangani tiket main. Diturunkan dari kunci Firebase, supaya tidak ada rahasia kedua yang harus diatur. */

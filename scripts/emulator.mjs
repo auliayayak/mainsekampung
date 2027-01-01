@@ -11,7 +11,8 @@ if (process.env.PERINTAH_EMULATOR) {
     const { PERINTAH_EMULATOR, ...env } = process.env;
     jalankan(PERINTAH_EMULATOR, env);
 } else {
-    const perintah = process.argv.slice(2).map(a => (/[\s*&|]/.test(a) ? `"${a}"` : a)).join(' '), env = { ...process.env };
+    const auth = process.argv[2] === '--auth';
+    const perintah = process.argv.slice(auth ? 3 : 2).map(a => (/[\s*&|]/.test(a) ? `"${a}"` : a)).join(' '), env = { ...process.env };
     if (!perintah) { console.error('Tulis perintahnya, misalnya: node scripts/emulator.mjs npx astro dev'); process.exit(1); }
     if (env.FIRESTORE_EMULATOR_HOST) jalankan(perintah, env); // emulatornya sudah jalan
     else {
@@ -20,6 +21,6 @@ if (process.env.PERINTAH_EMULATOR) {
             if (!java) { console.error('Java tidak ditemukan. Emulator Firestore butuh Java 21 atau lebih baru.'); process.exit(1); }
             const jalur = Object.keys(env).find(k => k.toLowerCase() === 'path') ?? 'PATH'; env.JAVA_HOME = java; env[jalur] = join(java, 'bin') + delimiter + env[jalur];
         }
-        jalankan(`npx -y firebase-tools@${VERSI} emulators:exec --config scripts/emulator/firebase.json --only firestore --project demo-mainsekampung "node scripts/emulator.mjs"`, { ...env, PERINTAH_EMULATOR: perintah });
+        jalankan(`npx -y firebase-tools@${VERSI} emulators:exec --config scripts/emulator/firebase.json --only ${auth ? 'firestore,auth' : 'firestore'} --project demo-mainsekampung "node scripts/emulator.mjs"`, { ...env, PERINTAH_EMULATOR: perintah });
     }
 }

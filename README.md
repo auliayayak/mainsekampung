@@ -204,7 +204,7 @@ Tiap kali permainan dimulai, server menambah satu angka untuk game itu, tanpa me
 
 ```bash
 npm test                      # aturan game
-npm run test:server           # papan skor dan alamat API, dengan Firestore tiruan
+npm run test:server           # API dan akun dengan emulator Firestore dan Firebase Authentication
 npm run balance               # tingkat kesulitan tiap hari menurut pemain otomatis
 npm run browser               # game sungguhan di Chrome, dengan Firestore tiruan
 npm run sampul                # membuat ulang gambar sampul tiap game (AVIF, WebP, JPG) dan pratinjau situs
@@ -215,9 +215,18 @@ Uji browser bisa dibagi supaya lebih cepat: `--fungsi --bagian=1/2` dan `--fungs
 
 ## Akun Google dan lencana
 
-Mode tamu tetap tersedia saat OAuth belum dikonfigurasi. Untuk mengaktifkan tombol Google di **Profil**, buat klien OAuth jenis **Web application** di Google Cloud. Tambahkan alamat pengalihan yang sama persis dengan `GOOGLE_REDIRECT_URI`, misalnya `http://localhost:4321/api/google` untuk pengembangan atau `https://mainsekampung.vercel.app/api/google` untuk produksi. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` di lingkungan server. Jangan memakai awalan `PUBLIC_`. Aktifkan ulang server setelah mengubahnya.
+Mode tamu tetap tersedia. Untuk mengaktifkan **Masuk dengan Google** di **Profil** melalui Firebase Authentication, gunakan proyek Firebase yang sama dengan Firestore.
 
-Masuk pertama otomatis membuat profil dengan nama samaran dan pilihan 60 wajah. Google hanya diminta memberikan identitas OpenID. Server memeriksa state, PKCE, token ID dan nonce. Firestore menyimpan profil di `warga` dan sidik token sesi di `sesi`. Masa sesi 30 hari. Keluar mencabut sesi perangkat tersebut. Untuk membersihkan dokumen sesi kedaluwarsa, gunakan nilai `sampai` dalam milidetik Unix. Server menolak sesi yang lewat waktu meski dokumennya masih ada.
+1. Di Firebase Console, buka **Authentication → Sign-in method** dan aktifkan **Google**. Periksa domain situs di **Settings → Authorized domains**.
+2. Di [Google Auth Platform](https://console.cloud.google.com/auth/clients), buka klien web yang dipakai penyedia Google di Firebase. Tambahkan `https://mainsekampung.vercel.app/api/google` ke **Authorized redirect URIs** tanpa menghapus URI bawaan Firebase. Sesuaikan domain dengan situs yang dipakai pemain.
+3. Di lingkungan server, isi `GOOGLE_REDIRECT_URI` dengan URI yang sama persis. Isi `FIREBASE_WEB_API_KEY` dari **Project settings → General**. Pastikan `FIREBASE_SERVICE_ACCOUNT` berasal dari proyek yang sama dan bisa membaca pengguna Firebase Auth serta mengakses Firestore. Jangan memakai awalan `PUBLIC_` atau memasukkan kunci ke Git.
+4. Deploy ulang. Masuk dari **Profil**, lalu periksa apakah akun muncul di **Authentication → Users**. Uji juga profil lama dengan akun Google yang sama.
+
+Server meminta kode OAuth lewat [createAuthUri](https://cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/createAuthUri), memeriksa state, menukar kode bersama ID sesi melalui [signInWithIdp](https://cloud.google.com/identity-platform/docs/reference/rest/v1/accounts/signInWithIdp), lalu memverifikasi token Firebase lewat Admin SDK. Firebase Authentication dapat menyimpan email. Dokumen game tetap memakai sidik ID Google sehingga pemain lama cukup masuk ulang sekali untuk melanjutkan progres. Masuk pertama membuat profil dengan nama samaran dan pilihan 60 wajah.
+
+Firestore menyimpan profil di `warga` dan sidik token sesi di `sesi`. Masa sesi 30 hari. Keluar mencabut sesi perangkat tersebut. Server memeriksa status akun Firebase dan menolak sesi yang kedaluwarsa. Untuk membersihkan sesi kedaluwarsa, gunakan nilai `sampai` dalam milidetik Unix.
+
+Tanpa `FIREBASE_WEB_API_KEY`, instalasi lama bisa memakai OAuth langsung dengan `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` dan `GOOGLE_REDIRECT_URI`. Jika kunci Firebase terisi, kegagalan Firebase tidak mengalihkan login ke jalur lama. Uji server memakai token Google tiruan dengan emulator Auth dan Firestore. Pengalihan Google asli perlu diuji di situs yang sudah dikonfigurasi.
 
 Status sinkronisasi bintang muncul di profil dan hasil solo. Bila perangkat luring, kiriman menunggu sampai tersambung kembali. Jika server gagal menerima bintang, tekan **Coba lagi**. Di galeri wajah, pilih dengan tombol panah dan tekan Enter. **Batalkan perubahan** mengembalikan profil tersimpan. **Simpan lalu unduh** hanya membuat kartu setelah server mengonfirmasi perubahan.
 

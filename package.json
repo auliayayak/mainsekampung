@@ -10,7 +10,7 @@
         "build": "astro build",
         "start": "node --env-file-if-exists=.env ./dist/server/entry.mjs",
         "test": "node --test \"tests/js/*.test.cjs\"",
-        "test:server": "astro build && node scripts/emulator.mjs node --test --test-concurrency=1 \"tests/server/*.test.js\"",
+        "test:server": "astro build && node scripts/emulator.mjs --auth node --test --test-concurrency=1 \"tests/server/*.test.js\"",
         "balance": "node tests/js/balance.cjs",
         "browser": "astro build && node scripts/emulator.mjs node tests/js/browser.mjs",
         "sampul": "astro build && node tests/js/sampul.mjs",

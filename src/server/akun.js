@@ -1,4 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { getAuth } from 'firebase-admin/auth';
+import { aplikasi } from './firestore.js';
 import { capaian, koleksi, levelKostum } from '../capaian.js';
 import { rapikan, salahNama } from './nama.js';
 import { Tolak } from './papan.js';
@@ -7,14 +9,14 @@ export const umur = 30 * 86400;
 const sidik = s => createHash('sha256').update(s).digest('hex');
 const sesi = (db, token) => db.doc('sesi/' + sidik(token));
 
-// Hanya sub Google yang dipakai. Nama asli dan surel tidak disimpan.
-export async function masuk(db, sub, kini = Date.now()) {
+// Kedua jalur memakai sub Google yang sama agar dokumen warga dan skor lama tetap terhubung.
+export async function masuk(db, sub, kini = Date.now(), { uid, authTime } = {}) {
     const id = sidik('google|' + sub), ref = db.doc('warga/' + id), token = randomBytes(32).toString('base64url');
     await db.runTransaction(async tx => {
         if (!(await tx.get(ref)).exists) {
             tx.create(ref, { nama: 'Warga ' + id.slice(0, 4), wajah: 0, sejak: kini, main: 0, rekor: {} });
         }
-        tx.create(sesi(db, token), { id, sampai: kini + umur * 1000 });
+        tx.create(sesi(db, token), { id, sampai: kini + umur * 1000, ...(uid ? { uid, authTime } : {}) });
     });
     return token;
 }
@@ -23,6 +25,18 @@ export async function pengguna(db, token, kini = Date.now()) {
     if (!/^[\w-]{43}$/.test(token ?? '')) return null;
     const data = (await sesi(db, token).get()).data();
     if (!data || data.sampai <= kini) return null;
+    if (data.uid) {
+        // Akun yang dinonaktifkan, dicabut, atau dilepas dari Google tidak boleh memakai sesi lama.
+        let user;
+        try { user = await getAuth(aplikasi()).getUser(data.uid); }
+        catch (e) { if (e.code === 'auth/user-not-found') return null; throw e; }
+        const google = user.providerData.find(p => p.providerId === 'google.com');
+        if (user.disabled || !google || sidik('google|' + google.uid) !== data.id ||
+            data.authTime * 1000 < Date.parse(user.tokensValidAfterTime)) return null;
+    } else if (process.env.FIREBASE_WEB_API_KEY?.trim()) {
+        // Sekali masuk ulang saat berpindah dari OAuth langsung ke Firebase.
+        return null;
+    }
     return db.doc('warga/' + data.id);
 }
 

@@ -27,7 +27,7 @@ test('Google memakai PKCE, state dan nonce. Hanya identitas terverifikasi yang d
     assert.equal(n, 0);
     assert.equal(await selesai(config, params, flow), null);
     nonce = flow.nonce;
-    assert.equal(await selesai(config, params, flow), 'warga');
+    assert.deepEqual(await selesai(config, params, flow), { sub: 'warga' });
 });
 
 test('daftar sekali, profil lintas sesi dan lencana hanya dari transaksi sah', async () => {
@@ -82,6 +82,7 @@ test('bintang dan hari terbuka menyatu lintas perangkat tanpa mengubah XP', asyn
 });
 
 test('API profil privat, perubahan profil, dan pencabutan sesi', async () => {
+    delete process.env.FIREBASE_WEB_API_KEY;
     process.env.GOOGLE_CLIENT_ID = 'contoh.apps.googleusercontent.com';
     process.env.GOOGLE_CLIENT_SECRET = 'contoh';
     process.env.GOOGLE_REDIRECT_URI = 'http://localhost:4321/api/google';

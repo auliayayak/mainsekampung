@@ -9,7 +9,7 @@ const kunci = Object.keys(games);
 const halaman = ['/', ...kunci.map(k => `/main/${k}`), ...kunci.map(k => `/cerita/${k}`)];
 const tetap = ['/img/ikon.svg', '/fonts/chango.woff2', '/fonts/gabarito.woff2'];
 const isi = folder => readdirSync(`public/${folder}`).filter(f => /\.(js|css)$/.test(f)).map(f => `${folder}/${f}`);
-const bersidik = [...['css', 'js', 'inti', ...kunci].flatMap(isi), ...kunci.map(k => `img/${k}-640.webp`)].map(berkas);
+const bersidik = [...['css', 'js', 'inti', ...kunci].flatMap(isi), ...kunci.map(k => `img/${k}-640.avif`)].map(berkas);
 
 const sumber = folder => readdirSync(folder, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => `${f.parentPath}/${f.name}`).sort();
 const sidik = createHash('sha256').update(bersidik.join()); for (const f of [...tetap.map(t => `public${t}`), ...sumber('src')]) sidik.update(readFileSync(f));
@@ -31,7 +31,10 @@ async function halaman(r) {
 // Berkas: dari simpanan dulu, karena alamatnya berubah kalau isinya berubah.
 async function berkas(r) {
   const ada = await caches.match(r); if (ada) return ada;
-  try { return await fetch(r); } catch (e) { const kecil = await caches.match(r.url.replace('-1200.webp', '-640.webp'), { ignoreSearch: true }); if (kecil) return kecil; throw e; }
+  try {
+    const j = await fetch(r); if (j.ok && r.url.includes('-640.webp')) { const c = j.clone(); caches.open(SIMPANAN).then(s => s.put(r, c)).catch(() => {}); } // browser tanpa AVIF: sampulnya disimpan saat dilihat
+    return j;
+  } catch (e) { const kecil = await caches.match(r.url.replace(/-\\d+\\.(avif|webp)/, '-640.$1'), { ignoreSearch: true }); if (kecil) return kecil; throw e; } // tanpa internet: ukuran apa pun diganti yang tersimpan
 }
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;

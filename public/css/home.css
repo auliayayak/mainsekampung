@@ -1,6 +1,7 @@
 .langit{position:relative;height:100svh;min-height:600px;max-height:1100px;overflow:hidden;background:#7fd3d6}
 .langit canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .langit canvas:active{cursor:grabbing}
+.langit canvas:focus-visible{outline-offset:-9px;box-shadow:inset 0 0 0 13px var(--malam)}
 .atas{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;width:min(1240px,100% - 40px);margin:auto;padding-top:18px;pointer-events:none}
 .atas a{pointer-events:auto}
 .merek{display:flex;align-items:center;gap:10px;font:400 25px/1 var(--judul);color:#fff;text-decoration:none;-webkit-text-stroke:6px var(--malam);paint-order:stroke fill}
@@ -9,6 +10,7 @@
 .ajak{position:relative;z-index:1;width:min(1240px,100% - 40px);margin:clamp(20px,6vh,70px) auto 0;pointer-events:none;color:#fff}
 .ajak h1{max-width:9.5em;font-size:clamp(40px,5.9vw,86px);line-height:1;-webkit-text-stroke:.17em var(--malam);paint-order:stroke fill}
 .ajak p{max-width:25em;margin:20px 0 24px;font-size:clamp(18px,1.6vw,22px);line-height:1.4;font-weight:600;color:var(--malam)}
+.ajak p a{pointer-events:auto;color:inherit;font-weight:800;text-underline-offset:3px;white-space:nowrap}
 .pilihan{display:flex;flex-wrap:wrap;gap:14px}.ajak .tombol{pointer-events:auto;font-size:24px;min-height:64px;padding-inline:30px}
 #ajakan{padding:9px 28px 9px 10px;gap:16px;text-align:left}#ajakan img{width:112px;height:70px;object-fit:cover;border-radius:10px}#ajakan .kecil{display:block;margin-top:5px;font-size:17px;font-weight:600}
 
@@ -43,7 +45,7 @@
 .podium{position:absolute;inset:auto 0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:end;width:min(470px,100% - 20px);margin:auto}
 .podium li{order:3;min-width:0;display:flex;flex-direction:column;align-items:center}.podium li:first-child{order:2}.podium li:nth-child(2){order:1}
 .podium canvas{width:86px;height:145px;margin-bottom:-6px}.podium .lowong canvas{opacity:.8}
-.podium div{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;height:94px;padding:8px 6px;border-radius:14px 14px 0 0;background:#ff9d5c;color:var(--malam);line-height:1.15;text-align:center}.podium li:first-child div{height:138px;background:var(--kunyit)}.podium li:nth-child(2) div{height:112px;background:var(--kabut)}
+.podium div{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:94px;padding:8px 6px;border-radius:14px 14px 0 0;background:#ff9d5c;color:var(--malam);line-height:1.15;text-align:center}.podium li:first-child div{min-height:138px;background:var(--kunyit)}.podium li:nth-child(2) div{min-height:112px;background:var(--kabut)}
 .podium b{font:400 26px/1 var(--judul)}.podium li:first-child b{font-size:38px}.podium span{max-width:100%;font-weight:700;overflow-wrap:anywhere}.podium strong{font-weight:900;font-variant-numeric:tabular-nums}.podium .aku div{outline:4px solid #fff;outline-offset:-4px}
 .podium.naik canvas{animation:naik .7s var(--luncur) backwards}.podium.naik li:nth-child(2) canvas{animation-delay:.14s}.podium.naik li:first-child canvas{animation-delay:.28s}@keyframes naik{from{transform:translateY(70%);clip-path:inset(0 0 70%)}to{transform:none;clip-path:inset(0)}}
 /* satu baris tiap game yang sudah punya juara */
@@ -56,13 +58,15 @@
 .rinci{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px 28px;padding:10px 20px 18px}.rinci h4{margin:0 0 4px;font-size:18px;font-weight:800;color:#fff}.rinci p{color:var(--kabut)}.rinci .papan li{gap:8px;grid-template-columns:1.8em 1fr auto;padding:6px 2px}
 /* game yang belum punya juara */
 #rebutan{margin-top:clamp(30px,4vw,48px)}#rebutan h3{font-size:clamp(22px,2.2vw,28px);color:#fff}
-.rebut{display:flex;flex-wrap:wrap;gap:14px 12px;margin-top:18px}.rebut li{width:calc((100% - 96px)/9)}
+.kelompok{display:flex;flex-wrap:wrap;gap:28px 36px;margin-top:24px}
+.kelompok>div{max-width:100%}.kelompok h4{margin:0 0 12px;color:var(--kunyit);font-size:20px}
+.rebut{display:flex;flex-wrap:wrap;gap:14px 12px}.rebut li{width:clamp(90px,calc((100vw - 230px)/11),97px)}
 .rebut a{display:block;color:var(--kabut);font-weight:700;line-height:1.2;text-align:center;text-decoration:none}.rebut img{display:block;width:100%;height:auto;aspect-ratio:1.25;object-fit:cover;margin-bottom:8px;border-radius:14px;border-bottom:5px solid var(--nila-terang);transition:transform .2s var(--luncur)}.rebut a:hover{color:var(--kunyit)}.rebut a:hover img{transform:translateY(-3px)}
 /* ajakan bintang: warga berdiri di tepi bawah bidang, jadi kanvasnya menempel ke dasar */
 .dukung{background:var(--daun);color:#fff;overflow:hidden}.dukung .isi{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,80px);align-items:end}
 .dukung .isi>div{padding:clamp(56px,6vw,88px) 0}.dukung h2{font-size:clamp(30px,3.7vw,50px)}.dukung p{max-width:29em;margin:18px 0 26px;font-size:20px;color:#e2f3ec}.dukung .tombol svg{flex:none}@media (max-width:600px){.dukung .tombol{flex:1 1 auto}}
 #warga{display:block;width:100%;max-width:460px;height:auto;justify-self:end}
-.kaki{padding:34px 0 40px;background:var(--malam-tua);color:#b9bff0;font-size:16px}.kaki p{max-width:44em}
+.kaki{padding:34px 0 40px;background:var(--malam-tua);color:#b9bff0;font-size:16px}.kaki p{max-width:66ch}.kaki p+p{margin-top:1em}
 
 @media (max-width:860px){
   .langit{height:calc(100svh - 76px);min-height:620px}.lapak{padding-top:26px}
@@ -70,13 +74,20 @@
   .ajak{margin-top:22px}.ajak p{margin:14px 0 18px;max-width:19em}
   .rak{gap:14px}.rak li,.rak li:nth-child(11n+7),.rak li:nth-child(11n+8){grid-column:span 6}.rak li:nth-child(11n+1){grid-column:1/-1;grid-row:auto}.rak img,.rak li:nth-child(n) img{flex:none;height:auto;min-height:0;aspect-ratio:16/11}
   .rak a{border-radius:20px;border-bottom-width:7px}.rak h3{font-size:clamp(17px,4.9vw,32px);margin-inline:12px}.rak p{margin-inline:13px;font-size:17px;line-height:1.3}.info{margin-inline:13px;font-size:16px;padding-bottom:13px}
-  .rebut li{width:calc((100% - 48px)/5)}.skor .dua,.dukung .isi{grid-template-columns:1fr}.dukung .isi{gap:0}.dukung .isi>div{padding-bottom:26px}#warga{max-width:340px;justify-self:center}
+  .kelompok>div{width:100%}.rebut li{width:calc((100% - 48px)/5)}.skor .dua,.dukung .isi{grid-template-columns:1fr}.dukung .isi{gap:0}.dukung .isi>div{padding-bottom:26px}#warga{max-width:340px;justify-self:center}
 }
 /* HP: dua kartu sebaris terlalu sempit untuk kalimat; gambarnya yang bicara, kalimatnya ada di halaman game */
 @media (min-width:360px) and (max-width:600px){.rak li:not(:nth-child(11n+1)) img{aspect-ratio:1}.rak li:not(:nth-child(11n+1)) p{display:none}.rak li:not(:nth-child(11n+1)) .info{padding-top:8px}}
 @media (max-width:359px){.rak li,.rak li:nth-child(n){grid-column:1/-1}.rak h3{font-size:28px}}
-/* di HP kartu pertama sudah tepat di bawah langit, jadi tombol ke sana tidak perlu */
-@media (max-width:600px){.ke-rak{display:none}}
+/* Di HP, sisakan cukup langit di bawah kedua pilihan. */
+@media (max-width:600px){
+  .ajak .pilihan{align-items:stretch;flex-wrap:nowrap;gap:8px}
+  .ajak .ke-rak{padding-inline:12px;font-size:18px;text-align:center;min-width:86px}
+  #ajakan{font-size:19px;gap:10px;padding:8px 12px 8px 8px}
+  #ajakan img{width:clamp(52px,16vw,84px);height:58px}
+  #ajakan .kecil{font-size:16px;margin-top:3px}
+  .panggung{min-height:415px}
+}
 /* nama portal dua baris di HP */
 @media (max-width:480px){.merek{font-size:20px;width:min-content}.ke-papan{padding:9px 13px}}
 @media (max-width:360px){.atas{gap:8px}.merek{gap:7px;font-size:16px}.merek img{width:38px;height:38px}.ke-papan{padding:9px 10px;font-size:16px}}

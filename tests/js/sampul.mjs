@@ -1,6 +1,7 @@
-// npm run sampul : membuat ulang gambar sampul tiap game dari gambar game itu sendiri (public/img/<kunci>.jpg), dan pratinjau situsnya (sampul.jpg).
-import { writeFileSync } from 'node:fs';
+// npm run sampul : membuat ulang gambar sampul tiap game dari gambar game itu sendiri dan pratinjau situsnya (sampul.jpg).
+// Semua ukuran dibuat langsung dari gambar tanpa kompresi: AVIF untuk halaman, WebP untuk browser lama, JPG untuk pratinjau tautan dan kartu skor.
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { open } from './chrome.mjs';
 import { nyalakan } from './server.mjs';
 const root = join(import.meta.dirname, '../..'), { base, matikan } = await nyalakan({ papan: false }), only = process.argv.slice(2);
@@ -21,7 +22,11 @@ const STAGE = {
   'air-ngalir': kamera(500, 610, 1480) + `g=new Sim.Game({day:4,seed:15});V.mulaiGame(g);g.cells.forEach((c,i)=>{if(i<g.w*2+2)c.m=c.ans});g.flow();for(let i=0;i<150;i++)V.draw(g,1/60);`,
   'panjat-pinang': kamera(500, 640, 1330) + `g=new Sim.Game({day:0,seed:4});V.mulaiGame(g);for(;g.n<5;){Sim.pilot(g,1/60,Sim.SKILL.jago);g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g);V.draw(g,1/60)};for(;!(g.phase%6.283>.5&&g.phase%6.283<.8);){Sim.pilot(g,1/60,Sim.SKILL.jago);g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g);V.draw(g,1/60)};V.words=[];V.fx=[];V.draw(g,1/60);`,
 };
-const list = Object.entries(STAGE).filter(([k]) => !only.length || only.includes(k)), next = async () => { for (let j; (j = list.shift());) { const p = await open(`${base}/main/${j[0] === 'sampul' ? 'ulur-tarik' : j[0]}`, { width: 1200, height: 630 }); try {
-  await p.run(`const s=document.createElement('style');s.textContent='#game>:not(#langit),body>:not(main){display:none!important}';document.head.append(s);window.requestAnimationFrame=()=>0;await new Promise(r=>setTimeout(r,200));const V=__game.view;let g=__game.g;${j[1]}`);
-  const url = await p.run(`return __game.view.cv.toDataURL('image/jpeg',.86)`); writeFileSync(join(root, 'public/img', j[0] + '.jpg'), Buffer.from(url.split(',')[1], 'base64')); console.log('ok', j[0], p.errors.join()); } catch (e) { console.log('GAGAL', j[0], e.message); process.exitCode = 1; } await p.close(); } };
+const simpan = async (nama, png) => {
+  const ke = (lebar, akhir) => [sharp(png).resize(lebar), join(root, 'public/img', nama + akhir)], [jpg, alamat] = ke(1200, '.jpg'); await jpg.jpeg({ quality: 88, mozjpeg: true }).toFile(alamat); if (nama === 'sampul') return;
+  for (const [lebar, mutu] of [[640, 60], [960, 60], [1400, 58], [2100, 50]]) { const [g, f] = ke(lebar, `-${lebar}.avif`); await g.avif({ quality: mutu, effort: 7, chromaSubsampling: '4:4:4' }).toFile(f); }
+  for (const lebar of [640, 1200]) { const [g, f] = ke(lebar, `-${lebar}.webp`); await g.webp({ quality: 80, effort: 6 }).toFile(f); }
+};
+const list = Object.entries(STAGE).filter(([k]) => !only.length || only.includes(k)), next = async () => { for (let j; (j = list.shift());) { const p = await open(`${base}/main/${j[0] === 'sampul' ? 'ulur-tarik' : j[0]}`, { width: 1200, height: 630, dpr: 2 }); try {
+  const url = await p.run(`const s=document.createElement('style');s.textContent='#game>:not(#langit),body>:not(main){display:none!important}';document.head.append(s);const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;await new Promise(r=>setTimeout(r,200));await new Promise(r=>raf(()=>raf(r)));const V=__game.view;let g=__game.g;${j[1]};return V.cv.toDataURL('image/png')`); /* diambil dalam panggilan yang sama, supaya tidak tertimpa bingkai menu */ await simpan(j[0], Buffer.from(url.split(',')[1], 'base64')); console.log('ok', j[0], p.errors.join()); } catch (e) { console.log('GAGAL', j[0], e.message); process.exitCode = 1; } await p.close(); } };
 await Promise.all([next(), next(), next()]); matikan();

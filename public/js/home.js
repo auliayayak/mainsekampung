@@ -17,15 +17,35 @@ function frame(now) {
   if (!seen || document.hidden) return;
   if (calm && mine <= 0) { lag = dt = 0; if (gulir === scrollY) return; } else lag += dt; // gerak dikurangi: langit diam sampai pengunjung memegangnya
   gulir = scrollY;
-  while (lag >= STEP) { lag -= STEP; if ((mine -= STEP) <= 0 && game.me.alive) { const foe = game.foes[0]; game.think(game.me, foe, STEP, PILOT); } game.time = 60; game.lives = 99; game.step(); }
+  while (lag >= STEP) { lag -= STEP; if (kendali === null && (mine -= STEP) <= 0 && game.me.alive) { const foe = game.foes[0]; game.think(game.me, foe, STEP, PILOT); } game.time = 60; game.lives = 99; game.step(); }
   for (const e of game.events.splice(0)) scene.handle(e);
   scene.draw(game, dt, clamp(0.16 + scrollY / box.offsetHeight * 0.95, 0, 1));
 }
-new ResizeObserver(size).observe(box); size();
+const ukuran = new ResizeObserver(size);
+ukuran.observe(box); ukuran.observe($('.ajak')); size();
 new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; jalan(); }).observe(box);
 const hold = on => { if (on && mine <= 0) game.me.hold = false; mine = 5; game.press(on); };
-cv.addEventListener('pointerdown', e => { if (e.button) return; try { cv.setPointerCapture(e.pointerId); } catch {} hold(true); });
-for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, () => { if (mine > 0) hold(false); });
+let kendali = null;
+function tarik(id) { if (kendali !== null) return; kendali = id; hold(true); }
+let sudahMencoba = false;
+function lepas(id, selesai = false) {
+  if (kendali === null || kendali !== id) return;
+  kendali = null; hold(false);
+  if (selesai && !sudahMencoba) {
+    sudahMencoba = true;
+    $('#petunjuk-langit').textContent = 'Lanjut adu layangan di';
+  }
+}
+cv.addEventListener('pointerdown', e => { if (e.button || kendali !== null) return; try { cv.setPointerCapture(e.pointerId); } catch {} tarik(e.pointerId); });
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, e => lepas(e.pointerId, t === 'pointerup'));
+cv.addEventListener('keydown', e => {
+  if (!['Space', 'Enter'].includes(e.code) || e.ctrlKey || e.altKey || e.metaKey) return;
+  e.preventDefault(); if (!e.repeat) tarik(e.code);
+});
+cv.addEventListener('keyup', e => lepas(e.code, true));
+cv.addEventListener('blur', () => lepas(kendali));
+addEventListener('blur', () => lepas(kendali));
+cv.addEventListener('click', e => { if (!e.detail && kendali === null) { tarik('klik'); lepas('klik', true); } });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 if (calm) { for (let i = 0; i < 200; i++) game.step(); game.events.length = 0; }
 document.fonts.ready.then(size); document.fonts.load('40px Chango').finally(() => { siap = true; jalan(); }); cv.addEventListener('contextrestored', () => { scene.ukuran = ''; size(); });
@@ -66,7 +86,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('#pasang').
 /* ---------- papan skor ---------- */
 const ribu = n => n.toLocaleString('id-ID'), buat = (tag, isi, kelas = '') => Object.assign(document.createElement(tag), { textContent: isi, className: kelas });
 const PANAH = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-const bagian = $('#papan'), utama = bagian.dataset.kunci, kabar = $('#kabar'), hariIni = Alat.tanggal();
+const bagian = $('#papan'), kabar = $('#kabar'), kelompok = $('.kelompok').cloneNode(true);
 
 /* panggung malam di belakang podium */
 {
@@ -98,7 +118,7 @@ new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { $('.po
 
 /* Skor yang pernah dikirim dari browser ini. Papan dari server bisa terlambat beberapa menit, jadi skor hari ini disisipkan sendiri. */
 const punyaku = slug => { try { return JSON.parse(localStorage.getItem(slug + ':papan')); } catch { return null; } };
-function denganku(baris, aku, skor) {
+function denganku(baris, aku, skor, hariIni) {
   if (!aku || !skor) return baris;
   let isi = baris.map(b => ({ ...b, me: b.name === aku.nama && b.score === skor }));
   if (aku.hari === hariIni && !isi.some(b => b.me)) isi = [...isi.filter(b => !(b.name === aku.nama && b.score === aku.dulu)), { name: aku.nama, score: skor, me: true }].sort((a, b) => b.score - a.score).slice(0, 10).map((b, i) => ({ ...b, rank: i + 1 }));
@@ -110,21 +130,46 @@ function daftarSkor(judul, baris, kosong) {
   const d = buat('div', ''); d.append(buat('h4', judul)); if (!baris.length) { d.append(buat('p', kosong)); return d; }
   const ol = buat('ol', '', 'papan'); for (const b of baris) { const li = buat('li', '', b.me ? 'aku' : ''); li.append(buat('b', b.rank), buat('span', b.name), buat('strong', ribu(b.score))); ol.append(li); } d.append(ol); return d;
 }
-function barisJuara({ slug, nama, hari, semua, aku }) {
+function barisJuara({ slug, nama, hari, semua, aku }, hariIni) {
   const li = buat('li', ''), b = buat('button', ''), juara = (hari[0] || semua[0]), skor = hari[0] ? aku?.hari === hariIni && aku.skor : aku?.terbaik, teks = buat('span', '', 'teks'), rinci = buat('div', '', 'rinci'), main = buat('a', 'Main', 'tombol kuning');
   li.dataset.juara = slug; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', rinci.id = 'rinci-' + slug); rinci.hidden = true;
   teks.append(buat('span', nama, 'game'), buat('span', `${hari[0] ? 'Juara hari ini' : 'Rekor'}: ${juara.name}`)); if (skor) teks.append(buat('span', jarak(juara, skor), 'aku'));
-  const gambar = $(`[data-rebut="${slug}"] img`).cloneNode(); b.append(gambar, teks, buat('strong', ribu(juara.score))); b.insertAdjacentHTML('beforeend', PANAH);
+  const gambar = $(`[data-rebut="${slug}"] picture`).cloneNode(true); b.append(gambar, teks, buat('strong', ribu(juara.score))); b.insertAdjacentHTML('beforeend', PANAH);
   main.href = `/main/${slug}?harian`; main.setAttribute('aria-label', `Main tantangan ${nama}`); rinci.append(daftarSkor('Hari ini', hari, 'Belum ada skor hari ini.'), daftarSkor('Sepanjang masa', semua, ''));
   b.addEventListener('click', () => { rinci.hidden = !rinci.hidden; b.setAttribute('aria-expanded', !rinci.hidden); }); li.append(b, main, rinci); return li;
 }
-fetch('/api/papan').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(papan => {
-  const game = all('[data-rebut]').map(a => { const slug = a.dataset.rebut, aku = punyaku(slug); return { slug, nama: a.textContent, aku, hari: denganku(papan[slug].hari, aku, aku?.hari === hariIni && aku.skor), semua: denganku(papan[slug].semua, aku, aku?.terbaik) }; });
-  const pusat = game.find(g => g.slug === utama), [juara] = pusat.hari, rekor = pusat.semua[0]; podium(juara ? pusat.hari : pusat.semua, ['Kamu?', 'Temanmu?']); if (!juara && rekor) $('#pusat .kecil').textContent = 'Rekor sepanjang masa'; // hari masih kosong: podium diisi pemegang rekor
+async function muatPapan() {
+  const { kunci: utama, hari: hariIni } = bagian.dataset;
+  if (!hariIni) return;
+  let papan;
+  try {
+    const r = await fetch('/api/papan');
+    if (!r.ok) throw new Error(r.status);
+    papan = await r.json();
+    if (!all('[data-rebut]').every(a => Array.isArray(papan[a.dataset.rebut]?.hari) && Array.isArray(papan[a.dataset.rebut]?.semua))) throw new Error('Papan belum lengkap');
+  } catch {
+    if (bagian.dataset.hari === hariIni) kabar.textContent = navigator.onLine ? 'Papan skor sedang tidak bisa dibuka. Muat ulang halaman ini sebentar lagi.' : 'Papan skor butuh internet. Semua gamenya tetap bisa dimainkan.';
+    return;
+  }
+  if (bagian.dataset.hari !== hariIni) return;
+  const game = all('[data-rebut]').map(a => { const slug = a.dataset.rebut, aku = punyaku(slug); return { slug, nama: a.textContent, aku, hari: denganku(papan[slug].hari, aku, aku?.hari === hariIni && aku.skor, hariIni), semua: denganku(papan[slug].semua, aku, aku?.terbaik, hariIni) }; });
+  const pusat = game.find(g => g.slug === utama), [juara] = pusat.hari, rekor = pusat.semua[0]; podium(juara ? pusat.hari : pusat.semua, ['Kamu?', 'Temanmu?']);
+  if (!juara && rekor) { bagian.dataset.rekor = '1'; $('#pusat .kecil').textContent = 'Rekor sepanjang masa'; }
   kabar.textContent = !juara ? rekor ? `Belum ada skor ${pusat.nama} hari ini. Skor pertama langsung memimpin.` : `Podium ${pusat.nama} masih kosong. Skor pertama langsung jadi juara.` : pusat.aku?.hari === hariIni ? jarak(juara, pusat.aku.skor) + (juara.me ? ' Bertahan sampai tengah malam?' : ' Naik lagi?') : `${juara.name} memimpin ${pusat.nama} dengan ${ribu(juara.score)} poin.`;
   const ada = game.filter(g => g.semua.length || g.hari.length).sort((a, b) => (b.slug === utama) - (a.slug === utama) || b.hari.length - a.hari.length || b.semua.length - a.semua.length);
-  $('#juara').append(...ada.map(barisJuara)); $('#juara').hidden = !ada.length; for (const g of ada) $(`[data-rebut="${g.slug}"]`).parentElement.remove();
+  $('#juara').append(...ada.map(g => barisJuara(g, hariIni))); $('#juara').hidden = !ada.length; for (const g of ada) $(`[data-rebut="${g.slug}"]`).parentElement.remove();
+  for (const grup of all('.kelompok>div')) grup.hidden = !grup.querySelector('[data-rebut]');
   $('#rebutan').hidden = ada.length === game.length; if (ada.length) $('#rebutan h3').textContent = 'Belum ada juara, rebut duluan';
   for (const g of game) if (g.hari.length) $(`[data-game="${g.slug}"] .jenis`).after(buat('span', `${g.hari[0].name} memimpin hari ini, ${ribu(g.hari[0].score)}`, 'rekor'));
-}).catch(() => { kabar.textContent = navigator.onLine ? 'Papan skor sedang tidak bisa dibuka. Muat ulang halaman ini sebentar lagi.' : 'Papan skor butuh internet. Semua gamenya tetap bisa dimainkan.'; });
+}
+bagian.addEventListener('gantihari', () => {
+  delete bagian.dataset.rekor;
+  $('#juara').replaceChildren(); $('#juara').hidden = true;
+  $('.kelompok').replaceWith(kelompok.cloneNode(true));
+  $('#rebutan').hidden = false; $('#rebutan h3').textContent = 'Pilih tantanganmu';
+  for (const r of all('.rak .rekor')) r.remove();
+  podium([], ['', '']); kabar.textContent = 'Memuat papan skor…';
+  muatPapan();
+});
+muatPapan();
 })();

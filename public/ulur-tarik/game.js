@@ -20,8 +20,9 @@ Main({
   pilot: (g, dt) => { if (g.me.alive) g.think(g.me, g.foes[0], dt, PILOT); },
   lifeName: 'layangan', lifeIcon: '<path d="M12 1.500C10 6 7 8.500 1.500 9.800 4 15.500 8 19.500 12 22.500c4-3 8-7 10.500-12.700C17 8.500 14 6 12 1.500z" fill="#e6266e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
   hud(g) { const hp = g.me.alive ? g.me.hp / g.me.max : 0; return { lives: g.lives, max: 3, goal: g.daily ? `${g.cuts} putus` : `Sisa ${g.queue.length + g.foes.length} lawan`, bar: { value: hp, cls: g.me.sharp > 0 ? 'tajam' : hp < 0.35 ? 'tipis' : '' }, sun: 1 - g.time / g.level.time, hurry: g.time < 15 && g.state === 'play' }; },
-  facts: g => `${g.cuts} benang putus`, bintang: () => ['paling banyak satu layangan hilang', 'jangan kehilangan satu layangan pun'], dailyText: 'Dua menit. Putuskan sebanyak mungkin.',
+  facts: g => `${g.cuts} benang putus`, bintang: () => ['paling banyak satu layangan hilang', 'jangan kehilangan satu layangan pun'], dailyText: 'Dua menit. Putuskan benang lawan sebanyak mungkin.',
   words: (g, day) => g.state === 'win' ? [g.daily ? 'Sudah magrib!' : day === 6 ? 'Benang Mbah putus!' : 'Langit milikmu'] : g.why === 'magrib' ? ['Sudah magrib, pulang!', `Masih ada ${g.queue.length + g.foes.length} lawan. Jangan menunggu diserang: tahan untuk melesat menyeberangi benangnya.`] : ['Layangan habis', 'Tarik terus saat benang bersilangan. Benang yang diam yang putus.'],
+  tujuanHarian: 'Gesek benang lawan sambil menarik supaya benangnya putus.',
   cara: ['Putuskan benang semua lawan sebelum magrib.', 'Tahan untuk melesat, lepas untuk berputar, ketuk cepat untuk membalik arah.', 'Saat benang bersilangan, terus tarik. Benang yang diam yang putus.'],
   teach: [
     ['Tahan layar. Layangan melesat ke arah titik putih.|Bisa juga klik atau tombol Spasi.', (g, e, m, dt) => { m.t = (m.t || 0) + (g.me.hold ? dt : 0); return m.t > 0.7; }],
@@ -32,7 +33,10 @@ Main({
   sfx(e, sound, g, { intro, buzz }) {
     if (e.type === 'cut') { sound.hit('cut', g.combo); buzz(30); return 0.3; }
     if (e.type === 'snapped' || e.type === 'stuck') { sound.hit(e.type); buzz([60, 40, 60]); return 0.35; }
-    if (e.type === 'arrive' && !g.met.has(e.foe)) { g.met.add(e.foe); intro({ title: FOES[e.foe].name, text: ABOUT[e.foe], draw: c => Scene.portrait(c, e.foe) }); }
+    if (e.type === 'arrive' && !g.met.has(e.foe)) {
+      g.met.add(e.foe);
+      intro({ title: FOES[e.foe].name, text: ABOUT[e.foe], draw: c => Scene.portrait(c, e.foe), masihAda: () => g.foes.some(f => f.type === e.foe) });
+    }
     sound.hit(e.type);
   },
   after(g, sound, on) { const me = g.me; sound.follow(!on || !me.alive ? 0 : clamp(me.v / 440, 0, 1), on ? g.contacts[0] : null); },

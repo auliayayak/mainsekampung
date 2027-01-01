@@ -2,7 +2,7 @@
     "regions": ["sin1"],
     "headers": [
         {
-            "source": "/(.*)\\.(js|css|webp|jpg)",
+            "source": "/(.*)\\.(js|css|avif|webp|jpg)",
             "has": [{ "type": "query", "key": "v" }],
             "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
         },

@@ -5,6 +5,7 @@ Main({
   hud: g => ({ goal: `Papan ${g.daily ? g.solved + 1 : Math.min(g.solved + 1, g.level.boards.length) + '/' + g.level.boards.length}, ${g.lit}/${g.houses} rumah`, sun: 1 - g.time / g.level.time, hurry: g.time < 15 && g.state === 'play' }),
   facts: g => `${g.hits} rumah kebagian air`, bintang: g => [12, 35].map(n => `selesai saat sisa waktu masih ${n}% (tadi ${Math.floor(g.time / g.level.time * 100)}%)`), dailyText: 'Dua menit. Papannya sama untuk semua orang, makin lama makin besar.',
   words: (g, day) => g.state === 'win' ? [g.daily ? 'Keburu azan' : day === 6 ? 'Sekampung segar' : 'Air ngalir lagi'] : ['Belum sempat mandi', `${g.lit} dari ${g.houses} rumah sudah tersambung. Mulai dari pojok: pipa siku di sana cuma punya satu arah.`],
+  tujuanHarian: 'Alirkan air dari toren oranye ke semua rumah untuk membuka papan berikutnya.',
   cara: ['Alirkan air dari toren oranye ke semua rumah. Tiap hari ada dua papan.', 'Ketuk pipa untuk memutarnya. Pipa yang biru sudah ada airnya.', 'Mulai dari pojok: pilihannya paling sedikit.'],
   teach: [
     ['Ketuk pipa untuk memutarnya.|Bisa juga panah, lalu Spasi.', (g, e) => e.some(x => x.type === 'putar')],

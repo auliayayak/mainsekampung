@@ -1,24 +1,27 @@
 ---
 import Page from '../layouts/Page.astro';
 import games from '../games.js';
-import { berkas } from '../versi.js';
+import { kelompok } from '../kelompok.js';
+import Sampul from '../komponen/Sampul.astro';
 
+// Kartu dan daftar tantangan memakai ukuran yang sama, supaya tiap sampul cukup diunduh sekali.
+const selebar = '(max-width: 359px) calc(131vw - 52px), (max-width: 600px) calc(95vw - 51px), (max-width: 860px) calc(66vw - 35px), 420px';
 const daftar = Object.entries(games), jumlah = daftar.length;
 const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas', 'Dua belas'][jumlah - 1] ?? jumlah;
 ---
 <Page title="Main Sekampung: game kampung, langsung main di browser" description={`Layangan, petak umpet, ronda malam, panjat pinang, congklak, dan lainnya. ${jumlah} game kampung gratis, tanpa akun, langsung di browser HP atau laptop.`}
   data={{ '@type': 'WebSite', name: 'Main Sekampung', url: new URL('/', Astro.site), inLanguage: 'id' }} gaya={['css/home.css']} awal={['inti/alat.js']} skrip={['ulur-tarik/sim.js', 'inti/kampung.js', 'ulur-tarik/scene.js', 'js/home.js']}>
 <section class="langit" id="langit">
-  <canvas aria-label="Langit sore. Tahan untuk menerbangkan layangan."></canvas>
+  <canvas tabindex="0" role="button" aria-label="Terbangkan layangan. Tahan Spasi atau Enter untuk menarik, lepas untuk mengulur."></canvas>
   <header class="atas">
     <a class="merek" href="/"><img src="/img/ikon.svg" alt="" width="46" height="46">Main Sekampung</a>
     <a class="ke-papan" href="#papan">Papan skor</a>
   </header>
   <div class="ajak">
     <h1>Main dulu, sebelum magrib.</h1>
-    <p>{sebut} game kampung, gratis, langsung di browser. Tahan langitnya untuk menarik layangan.</p>
+    <p>{sebut} game kampung, gratis, langsung di browser. <span id="petunjuk-langit">Tahan langitnya untuk mencoba</span> <a href="/main/ulur-tarik">Ulur Tarik</a>.</p>
     <div class="pilihan">
-      <a class="tombol" id="ajakan" hidden><img alt="" width="640" height="336"><span></span></a>
+      <a class="tombol" id="ajakan" hidden><span></span></a>
       <a class="tombol kapur ke-rak" href="#game">Pilih game</a>
     </div>
   </div>
@@ -32,7 +35,7 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
       {daftar.map(([slug, game]) => (
       <li>
         <a href={`/main/${slug}`} data-game={slug}>
-          <img src={berkas(`img/${slug}-640.webp`)} srcset={`${berkas(`img/${slug}-640.webp`)} 640w, ${berkas(`img/${slug}-1200.webp`)} 1200w`} sizes="(max-width: 860px) 50vw, 420px" alt="" width="1200" height="630" loading="lazy">
+          <Sampul slug={slug} sizes={selebar} />
           <h3>{game.name}</h3>
           <p>{game.tagline}</p>
           <span class="info"><span class="jenis">{game.kind}</span></span>
@@ -64,9 +67,16 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
     <ul class="juara" id="juara" hidden></ul>
     <div id="rebutan">
       <h3>Pilih tantanganmu</h3>
-      <ul class="rebut">
-        {daftar.map(([slug, game]) => <li><a href={`/main/${slug}?harian`} data-rebut={slug}><img src={berkas(`img/${slug}-640.webp`)} alt="" width="640" height="336" loading="lazy"><span>{game.name}</span></a></li>)}
-      </ul>
+      <div class="kelompok">
+        {kelompok().map(({ judul, kunci }) => (
+          <div>
+            <h4>{judul}</h4>
+            <ul class="rebut">
+              {kunci.map(slug => <li><a href={`/main/${slug}?harian`} data-rebut={slug}><Sampul slug={slug} sizes={selebar} /><span>{games[slug].name}</span></a></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>
@@ -82,15 +92,60 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
   </div>
 </section>
 </main>
-<footer class="kaki"><div class="isi"><p>Main Sekampung gratis, tanpa akun dan tanpa iklan. Di papan skor kami menyimpan nama panggilan dan skor yang kamu kirim, ditambah kode acak browser-mu dalam bentuk tersamar supaya namamu tidak muncul dua kali. Nomor tiap tantangan yang dikirim juga dicatat sementara, supaya skornya tidak masuk dua kali. Semua itu disimpan di Firebase, layanan milik Google. Kami juga menghitung berapa kali tiap game dimainkan, tanpa mencatat siapa yang memainkannya. Bintang, rekor, dan kemajuanmu hanya ada di browser ini.</p></div></footer>
+<footer class="kaki">
+  <div class="isi">
+    <p>Main Sekampung gratis, tanpa akun dan tanpa iklan. Bintang, rekor, dan kemajuanmu hanya ada di browser ini.</p>
+    <p>Di papan skor kami menyimpan nama panggilan dan skor yang kamu kirim, ditambah kode acak browser-mu dalam bentuk tersamar supaya namamu tidak muncul dua kali. Nomor tiap tantangan yang dikirim juga dicatat sementara, supaya skornya tidak masuk dua kali. Semua itu disimpan di Firebase, layanan milik Google.</p>
+    <p>Kami juga menghitung berapa kali tiap game dimainkan, tanpa mencatat siapa yang memainkannya.</p>
+  </div>
+</footer>
 <script is:inline>
 // Game hari ini naik ke kartu besar, tombol utama, dan podium. Dijalankan sebelum halaman digambar, supaya kartunya tidak berpindah di depan mata.
 {
-  const q = s => document.querySelector(s), semua = s => [...document.querySelectorAll(s)], kunci = Alat.gameHariIni(semua('[data-game]').map(a => a.dataset.game)), kartu = q(`[data-game="${kunci}"]`), nama = kartu.querySelector('h3').textContent, li = kartu.parentElement, jam = Alat.sisaJam();
-  li.parentElement.prepend(li); kartu.setAttribute('href', `/main/${kunci}?harian`); kartu.querySelector('img').sizes = '(max-width: 860px) 100vw, 820px';
+  const q = s => document.querySelector(s), rak = q('.rak'), daftar = [...rak.querySelectorAll('[data-game]')];
+  const biasa = rak.querySelector('source').sizes, kecil = biasa.replace(/[^,]+$/, ' ');
+  const lebar = (e, sizes) => { for (const x of e.querySelectorAll('source, img')) if (x.sizes !== sizes) x.sizes = sizes; };
   const buat = (kelas, teks) => Object.assign(document.createElement('span'), { className: kelas, textContent: teks });
-  kartu.prepend(buat('label', 'Game hari ini')); kartu.querySelector('.info').append(buat('ganti', jam ? `Berganti ${jam} jam lagi` : 'Berganti kurang dari sejam lagi'));
-  Object.assign(q('#ajakan'), { href: `/main/${kunci}?harian`, hidden: false }); q('#ajakan img').src = kartu.querySelector('img').getAttribute('src'); q('#ajakan span').append(`Main ${nama}`, buat('kecil', 'Game hari ini')); q('#pusat').append(nama, buat('kecil', `Game hari ini, berganti ${jam ? `${jam} jam` : 'kurang dari sejam'} lagi`)); Object.assign(q('#ikut'), { href: `/main/${kunci}?harian`, textContent: `Ikut tantangan ${nama}` }); q('#papan').dataset.kunci = kunci;
+  const papan = q('#papan'), ajakan = q('#ajakan');
+  let jam, timer;
+  function perbarui() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    const waktu = Date.now(), hari = Alat.tanggal(waktu), sisa = Alat.sisaJam(waktu);
+    timer = setTimeout(perbarui, 3600000 - waktu % 3600000);
+    const berganti = papan.dataset.hari !== hari;
+    if (!berganti && jam === sisa) return;
+    jam = sisa;
+    const kunci = Alat.gameHariIni(daftar.map(a => a.dataset.game), waktu);
+    const kartu = daftar.find(a => a.dataset.game === kunci), nama = kartu.querySelector('h3').textContent;
+    if (berganti) {
+      const lama = rak.querySelector('.label')?.parentElement;
+      if (lama) {
+        lama.href = '/main/' + lama.dataset.game;
+        lama.querySelector('.label').remove(); lama.querySelector('.ganti').remove();
+        for (const a of daftar) rak.append(a.parentElement);
+      }
+      rak.prepend(kartu.parentElement);
+      [...rak.children].forEach((li, i) => lebar(li, i === 0 ? '(max-width: 860px) calc(131vw - 52px), min(92vw, 1086px)' : i === 6 ? kecil + '571px' : i === 7 ? kecil + '711px' : biasa));
+      kartu.href = `/main/${kunci}?harian`;
+      kartu.prepend(buat('label', 'Game hari ini'));
+      kartu.querySelector('.info').append(buat('ganti', ''));
+      const foto = kartu.querySelector('picture').cloneNode(true), teks = buat('', 'Main ' + nama);
+      lebar(foto, '134px'); foto.querySelector('img').loading = 'eager';
+      teks.append(buat('kecil', 'Game hari ini'));
+      ajakan.replaceChildren(foto, teks); ajakan.href = kartu.href; ajakan.hidden = false;
+      q('#pusat').replaceChildren(nama, buat('kecil', ''));
+      Object.assign(q('#ikut'), { href: kartu.getAttribute('href'), textContent: 'Ikut tantangan ' + nama });
+      papan.dataset.kunci = kunci; papan.dataset.hari = hari;
+    }
+    const kapan = jam ? jam + ' jam' : 'kurang dari sejam';
+    q('.ganti').textContent = 'Berganti ' + kapan + ' lagi';
+    if (berganti || !papan.dataset.rekor) q('#pusat .kecil').textContent = 'Game hari ini, berganti ' + kapan + ' lagi';
+    if (berganti) papan.dispatchEvent(new Event('gantihari'));
+  }
+  perbarui();
+  addEventListener('pageshow', perbarui);
+  document.addEventListener('visibilitychange', perbarui);
 }
 </script>
 </Page>

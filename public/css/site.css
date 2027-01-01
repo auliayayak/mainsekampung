@@ -1,5 +1,6 @@
 @font-face{font-family:Chango;src:url(../fonts/chango.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+picture{display:contents}source{display:none}
 :root{
   --jambu:#e6266e;--jambu-tua:#a3124a;--mangga:#ffb52e;--kunyit:#ffd23f;--daun:#0c6b55;--malam:#1d2359;--malam-tua:#141842;--kapur:#fbfdf8;--jambu-gelap:#d11b60;--nila:#2e357c;--nila-terang:#3b4396;--kabut:#dfe2ff;--kabut-redup:#cfd4fb;
   --judul:Chango,"Arial Rounded MT Bold",sans-serif;--isi:Gabarito,"Trebuchet MS",sans-serif;
@@ -18,7 +19,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 [hidden]{display:none!important}
 .tombol{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 26px;border:0;border-radius:16px;background:var(--jambu);color:#fff;font:700 20px/1.1 var(--isi);text-decoration:none;
   background-image:linear-gradient(#ff5c97 0,#e6266e 46%,#cf1a5e 100%);border-bottom:6px solid var(--jambu-tua);transition:transform .16s var(--luncur),border-width .16s var(--luncur),margin .16s var(--luncur),filter .16s}
-.tombol:hover{filter:brightness(1.07)}
+.tombol:not(.kapur,.kuning):hover{background-image:linear-gradient(#dd2367,var(--jambu-gelap) 46%,var(--jambu-tua))}
+.tombol.kapur:hover,.tombol.kuning:hover{filter:brightness(1.07)}
 .tombol:active{transform:translateY(4px);border-bottom-width:2px;margin-bottom:4px}
 .tombol[disabled]{filter:grayscale(.7) brightness(.9);cursor:default}
 .tombol.kuning{background-image:linear-gradient(#ffe680 0,#ffd23f 46%,#ffbe1f 100%);border-bottom-color:#c47d00;color:var(--malam)}

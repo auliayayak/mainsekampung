@@ -17,11 +17,12 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
   <div id="hud" hidden>
     <div class="benang">
       <div id="nyawa" role="img" hidden></div>
-      <div id="tegang" role="img" aria-label="Kekuatan" hidden><span></span><div class="batang"><i id="hp"></i></div></div>
+      <div id="tegang" role="meter" aria-label="Kekuatan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span></span><div class="batang"><i id="hp"></i></div></div>
       <div id="target" hidden></div>
     </div>
-    <div class="hari" hidden><i id="matahari"></i></div>
+    <div class="hari" role="progressbar" aria-label="Waktu berlalu" aria-valuenow="0" hidden><i id="matahari"></i></div>
     <output id="poin" aria-live="off">0</output>
+    <span id="lokal" hidden>Tanpa papan skor</span>
   </div>
   <nav id="alat" aria-label="Pengaturan">
     <button type="button" id="tanya" aria-label="Cara main"><svg {...ikon}><path d="M8.500 9a3.600 3.600 0 1 1 5.300 3.200c-1.200.700-1.800 1.300-1.800 2.600M12 18.800v.100"/></svg><span>Cara main</span></button>
@@ -40,13 +41,22 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
     <h1 style={`--huruf:${Math.max(...game.name.split(' ').map(k => k.length))}`}>{game.name}</h1>
     <p class="ket">{game.tagline}</p>
     <div id="tantang" hidden><canvas width="144" height="144" aria-hidden="true"></canvas><p><strong></strong><span></span></p></div>
-    <button type="button" class="tombol utama" id="harian"><strong>Tantangan harian</strong><small>Skormu masuk papan skor</small></button>
+    <button type="button" class="tombol utama" id="harian"><strong>Tantangan harian</strong><small>Kirim skor setelah main</small></button>
     <button type="button" class="tombol kuning" id="mulai"><strong>Mulai</strong><small>Kumpulkan bintang</small></button>
+    <button type="button" class="tombol kapur" id="mode-hari" aria-expanded="false" aria-controls="pilih syarat" hidden>Main untuk bintang</button>
     <h2>Pilih hari</h2>
     <ol id="pilih"></ol>
     <p id="syarat"></p>
     <a class="asal" href={`/cerita/${slug}`}><span>Aturan dan cerita {game.name}</span></a>
   </section>
+
+  <dialog id="persiapan" aria-labelledby="menunggu" aria-describedby="kendala">
+    <h2 id="menunggu">Menyiapkan tantangan…</h2>
+    <p id="kendala" role="alert" hidden></p>
+    <button type="button" class="tombol" id="coba-lagi" hidden>Coba lagi</button>
+    <button type="button" class="tombol kuning" id="tanpa-papan" hidden>Main tanpa papan skor</button>
+    <button type="button" class="tombol kapur" id="batal">Batal</button>
+  </dialog>
 
   <section id="panel" role="dialog" aria-labelledby="judul" aria-describedby="kata" hidden>
     <h2 id="judul" tabindex="-1"></h2>
@@ -60,7 +70,7 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
       <div><input id="nama" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" aria-describedby="salah"><button class="tombol">Kirim</button></div>
       <p id="salah" role="alert"></p>
     </form>
-    <div id="hasil" hidden><p id="peringkat"></p><ol class="papan"></ol><a href="/#papan">Lihat juara semua game</a></div>
+    <div id="hasil" hidden><p id="peringkat" role="status" tabindex="-1"></p><ol class="papan"></ol><a href="/#papan">Lihat juara semua game</a></div>
     <div id="masuk" hidden><p></p><button type="button" class="tombol kuning">Ikut tantangan harian</button></div>
     <div class="aksi">
       <button type="button" class="tombol" id="lanjut"></button>

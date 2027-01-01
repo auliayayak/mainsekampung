@@ -61,5 +61,10 @@ function penantang(cari, hariIni = tanggal()) {
   if (!/^\d{1,7}$/.test(skor) || +skor < 1 || !/^\d{4}-\d\d-\d\d$/.test(hari) || Number.isNaN(Date.parse(hari)) || hari > hariIni) return null;
   return { nama: /^[\p{L}\p{N}][\p{L}\p{N} ._'-]{1,13}$/u.test(nama) ? nama : '', skor: +skor, hari };
 }
-root.Alat = { STEP, random, clamp, HARI, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang };
+/** Hanya teruskan data tantangan yang sah saat membuka aturan dan kembali ke game. */
+function jalurHarian(cari) {
+  const lawan = penantang(cari);
+  return lawan ? tautan(lawan) : new URLSearchParams(cari).has('harian') ? '?harian' : '';
+}
+root.Alat = { STEP, random, clamp, HARI, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian };
 })(globalThis);

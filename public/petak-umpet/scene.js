@@ -17,6 +17,21 @@ function benda(c, o, lit) {
 
 class Magrib extends Panggung {
   mulaiGame() { this.mark = 0; }
+  // Gradasinya tetap, yang bergerak hanya batas pandangan. Simpan dua warna untuk jarak saat ini.
+  cahaya(jarak, waspada) {
+    if (this.jarakCahaya !== jarak) { this.jarakCahaya = jarak; this.lampu = {}; }
+    const warna = waspada ? 'merah' : 'kuning';
+    if (this.lampu[warna]) return this.lampu[warna];
+    const gambar = document.createElement('canvas');
+    gambar.width = gambar.height = 256;
+    const c = gambar.getContext('2d', { willReadFrequently: true });
+    const f = c.createRadialGradient(128, 128, 20 * 128 / jarak, 128, 128, 128);
+    f.addColorStop(0, waspada ? 'rgba(255,96,84,.78)' : 'rgba(255,228,120,.72)');
+    f.addColorStop(1, waspada ? 'rgba(255,96,84,.24)' : 'rgba(255,228,120,.2)');
+    c.fillStyle = f; c.fillRect(0, 0, 256, 256);
+    this.lampu[warna] = gambar;
+    return gambar;
+  }
   latar(c) {
     const { L, T, R, B } = this, w = R - L, h = B - T, r = random(21), g = c.createLinearGradient(L, T, R, B); g.addColorStop(0, '#8f6fc4'); g.addColorStop(0.5, '#6f62b3'); g.addColorStop(1, '#4f5299'); c.fillStyle = g; c.fillRect(L, T, w, h);
     for (let i = 0; i < w * h / 26000; i++) lonjong(c, L + r() * w, T + r() * h, 60 + r() * 120, 24 + r() * 36, r() < 0.5 ? 'rgba(255,170,150,.12)' : 'rgba(29,24,90,.13)', r() * 3); c.lineCap = 'round'; for (let i = 0; i < w * h / 7000; i++) { const x = L + r() * w, y = T + r() * h; c.strokeStyle = r() < 0.5 ? '#4a8fa0' : '#5aa79e'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 5, y - 15); c.moveTo(x, y); c.lineTo(x - 7, y - 11); c.stroke(); }
@@ -33,7 +48,10 @@ class Magrib extends Panggung {
   }
   sorot(c, g, s) { // sorot mata, terpotong di belakang benda
     const L = g.level, N = 26, pts = []; for (let i = 0; i <= N; i++) { const a = s.a - L.half + i / N * L.half * 2, dx = Math.cos(a), dy = Math.sin(a); let far = L.range; for (const o of g.covers) { const t = (o.x - s.x) * dx + (o.y - s.y) * dy; if (t < 0 || t > far + o.r) continue; const off = Math.abs((o.x - s.x) * dy - (o.y - s.y) * dx), r = o.r * 0.62; if (off < r) far = Math.min(far, Math.max(20, t - Math.sqrt(r * r - off * off))); } pts.push([s.x + dx * far, s.y + dy * far]); }
-    const hot = g.meter > 0.02 && g.spotter === s, f = c.createRadialGradient(s.x, s.y, 20, s.x, s.y, L.range); f.addColorStop(0, hot ? 'rgba(255,96,84,.78)' : 'rgba(255,228,120,.72)'); f.addColorStop(1, hot ? 'rgba(255,96,84,.24)' : 'rgba(255,228,120,.2)'); c.fillStyle = f; c.beginPath(); c.moveTo(s.x, s.y); for (const p of pts) c.lineTo(p[0], p[1]); c.closePath(); c.fill(); c.strokeStyle = hot ? '#ff8a7c' : 'rgba(255,240,170,.85)'; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke();
+    const hot = g.meter > 0.02 && g.spotter === s, r = L.range;
+    c.beginPath(); c.moveTo(s.x, s.y); for (const p of pts) c.lineTo(p[0], p[1]); c.closePath();
+    c.save(); c.clip(); c.drawImage(this.cahaya(r, hot), s.x - r, s.y - r, 2 * r, 2 * r); c.restore();
+    c.strokeStyle = hot ? '#ff8a7c' : 'rgba(255,240,170,.85)'; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke();
   }
   draw(g, dt) {
     const c = this.mulai(dt), t = this.t, goal = g.target, me = g.me, hid = g.hidden, buka = g.counting <= 0; if (g.level.night) { c.fillStyle = 'rgba(14,14,62,.5)'; c.fillRect(this.L, this.T, this.R - this.L, this.B - this.T); }

@@ -139,6 +139,7 @@ Ada di akhir halaman depan, dan satu baris di panel hasil saat pemain sedang sen
 ## Main tanpa internet
 
 - Beberapa detik setelah kunjungan pertama, browser menyimpan semua halaman dan game, sekitar 700 KB. Pemain yang menyalakan penghemat data dilewati. Papan skor tetap butuh internet.
+- Kalau tantangan harian gagal tersambung, waktu belum berjalan. Pilih “Coba lagi” untuk menyambung ke papan skor atau “Main tanpa papan skor” untuk bermain langsung. Skor ronde tanpa papan tidak bisa dikirim belakangan.
 - Halaman selalu diambil dari internet dulu. Berkas lain diambil dari simpanan, dan alamatnya berubah sendiri kalau isinya berubah. Jadi tidak ada nomor versi yang perlu dinaikkan.
 - `npm run dev` tidak memakai simpanan ini. Untuk mencobanya, jalankan `npm run build` lalu `npm start`.
 
@@ -160,8 +161,8 @@ npm test                      # aturan game
 npm run test:server           # papan skor dan alamat API, dengan Firestore tiruan
 npm run balance               # tingkat kesulitan tiap hari menurut pemain otomatis
 npm run browser               # game sungguhan di Chrome, dengan Firestore tiruan
-npm run sampul                # membuat ulang gambar sampul tiap game dan pratinjau situs
-npm run gambar                # membuat ulang versi kecil (WebP) dari sampul untuk halaman depan, dan ikon dari img/ikon.svg
+npm run sampul                # membuat ulang gambar sampul tiap game (AVIF, WebP, JPG) dan pratinjau situs
+npm run ikon                  # membuat ulang ikon PNG dan favicon dari img/ikon.svg
 ```
 
 Uji browser bisa dibagi supaya lebih cepat: `--fungsi --bagian=1/2` dan `--fungsi --bagian=2/2` bersamaan, lalu `--fungsi --peka`, lalu `--kecepatan`, masing-masing sebagai argumen `node tests/js/browser.mjs`. Semuanya harus berjalan di dalam satu `node scripts/emulator.mjs <perintah>`, setelah `npm run build`.

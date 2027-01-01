@@ -6,6 +6,7 @@ Main({
   hud: g => ({ lives: g.lives, max: 3, goal: g.daily ? `${g.hits} penumpang` : `${g.score}/${g.level.goal} setoran`, sun: 1 - g.time / g.level.time, hurry: g.time < 12 && g.state === 'play' }),
   facts: g => `${g.hits} penumpang sampai`, bintang: () => ['paling banyak sekali menabrak', 'jangan menabrak apa pun'], dailyText: 'Dua menit. Rute dan lubangnya sama untuk semua orang.',
   words: (g, day) => g.state === 'win' ? [g.daily ? 'Masuk pangkalan' : day === 6 ? 'Juragan tersenyum' : 'Setoran aman'] : g.why === 'magrib' ? ['Setoran kurang', `Baru ${g.score} dari ${g.level.goal}. Lewati setiap halte, di lajur paling kiri.`] : ['Ban habis', 'Lihat jauh ke depan. Selalu ada satu lajur yang kosong.'],
+  tujuanHarian: 'Antar penumpang sebanyak mungkin sebelum waktu habis.',
   cara: ['Antar penumpang sampai setorannya cukup sebelum magrib.', 'Ketuk kiri atau kanan untuk pindah lajur. Halte selalu di lajur paling kiri.', 'Turunkan penumpang di halte yang warnanya sama. Tabrakan merusak ban.'],
   teach: [
     ['Ketuk kiri atau kanan untuk pindah lajur.|Bisa juga panah kiri dan kanan.', (g, e) => e.some(x => x.type === 'belok')],

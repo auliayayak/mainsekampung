@@ -6,6 +6,7 @@ Main({
   hud: g => { const f = 1 - Math.abs(g.lean); return { lives: g.lives, max: 3, bar: { value: f, cls: f < 0.35 ? 'tipis' : '' }, goal: g.daily ? `${g.n} orang` : `${g.n}/${g.level.goal} orang`, sun: g.level.time ? 1 - g.time / g.level.time : null, hurry: g.level.time && g.time < 12 && g.state === 'play' }; },
   facts: g => `${g.hits} warga tersusun`, bintang: () => ['paling banyak sekali jatuh', 'jangan ada yang jatuh'], dailyText: 'Dua menit, tiga kesempatan. Susun setinggi mungkin.',
   words: (g, day) => g.state === 'win' ? [g.daily ? 'Lomba ditutup' : day === 6 ? 'Sepedanya dapat!' : 'Hadiahnya turun'] : g.why === 'roboh' ? ['Roboh bareng-bareng', 'Kalau susunan condong ke kanan, jatuhkan orang berikutnya sedikit ke kiri.'] : ['Mandi lumpur', 'Tiga orang meleset. Lepaskan sedikit sebelum tepat di atas, karena jatuhnya butuh waktu.'],
+  tujuanHarian: 'Tumpuk warga di pundak temannya tanpa menjatuhkan mereka.',
   cara: ['Susun warga sampai ke hadiah di puncak.', 'Ketuk untuk melepas warga yang berayun, tepat di atas susunan.', 'Kalau susunan condong, jatuhkan orang berikutnya sedikit ke sisi sebaliknya.'],
   teach: [
     ['Ketuk layar untuk melepas warga yang berayun, tepat di atas susunan.|Bisa juga Spasi.', (g, e) => e.some(x => x.type === 'naik')],

@@ -12,7 +12,7 @@ test('tiap game punya halaman, sampul, dan batas skor', async () => {
     const papan = await (await ambil('/api/papan')).json(); assert.deepEqual(Object.keys(papan), Object.keys(games));
     for (const [slug, game] of Object.entries(games)) {
         const r = await ambil(`/main/${slug}`); assert.equal(r.status, 200); const isi = await r.text(); assert.ok(isi.includes(`<h1`) && isi.includes(game.name) && isi.includes(`img/${slug}.jpg`), slug);
-        for (const f of ['.jpg', '-640.webp', '-1200.webp']) assert.ok(existsSync(`public/img/${slug}${f}`), slug + f); for (const k of ['hit', 'bonus', 'max_hits', 'seconds_per_hit']) assert.equal(typeof game.limits[k], 'number', `${slug}: ${k}`);
+        for (const f of ['.jpg', '-640.webp', '-1200.webp', '-640.avif', '-960.avif', '-1400.avif', '-2100.avif']) assert.ok(existsSync(`public/img/${slug}${f}`), slug + f); for (const k of ['hit', 'bonus', 'max_hits', 'seconds_per_hit']) assert.equal(typeof game.limits[k], 'number', `${slug}: ${k}`);
     }
 });
 

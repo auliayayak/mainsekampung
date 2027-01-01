@@ -447,6 +447,49 @@ Object.assign(checks, {
     const p = await latihan('air-ngalir', true); await tekan(p, 'ArrowDown'); const i = await p.run('return __game.g.cursor'), s = await p.run(`return __game.g.cells[${i}].spin`); await tekan(p, 'Space'); assert.equal(await p.run(`return __game.g.cells[${i}].spin`), s + 1);
     const n = await p.run('return __game.g.cells.length'); for (let k = 0; k < n; k++) for (let t = 0; t < 4 && await p.run(`const g=__game.g;return !g.solved&&g.cells[${k}].m!==g.cells[${k}].ans`); t++) { const [x, y] = await p.run(`const g=__game.g,q=__game.view.size(g);return [q.x+(${k}%g.w+.5)*q.s,q.y+(Math.floor(${k}/g.w)+.5)*q.s]`); await ketuk(p, x, y); } assert.equal(await p.run('return __game.g.solved'), 1); await until(p, '!__game.g.wait||__game.g.wait<=0', 4000); assert.equal(await p.run('return __game.g.done'), false); return p;
   },
+  async 'progres: bintang, hari terlewat dan pilihan solo di HP'() {
+    const p = await open(base + '/ms', { width: 320, height: 568, mobile: true });
+    assert.ok(await p.run("return document.querySelector('#progres').hidden"));
+    await p.run(`
+      localStorage.setItem('gobak-sodor:bintang', '{"0":3,"2":1}');
+      localStorage.setItem('gobak-sodor:lewati', '[1]');
+      localStorage.setItem('congklak:bintang', '[3,2,1,3,3,3,3]');
+      localStorage.setItem('kelereng:bintang', 'rusak');
+      dispatchEvent(new Event('pageshow'));
+      document.querySelector('#progres summary').click();
+    `);
+    assert.deepEqual(await p.run(`
+      const panel=document.querySelector('#progres');
+      return [panel.open,panel.querySelector('summary strong').textContent,panel.querySelector('summary span').textContent,
+        panel.querySelectorAll('a').length,panel.querySelector('a').getAttribute('href'),
+        panel.querySelector('[data-progres=congklak]').getAttribute('href'),document.documentElement.scrollWidth<=innerWidth];
+    `), [true,'22/252 bintang','9/84 hari selesai',12,'/ms/main/gobak-sodor?solo=2','/ms/main/congklak?solo=3',true]);
+    await p.run("document.querySelector('[data-progres=gobak-sodor]').click()");
+    await until(p, "window.__game?.g.index===1 && document.querySelector('#menu').hidden");
+    assert.ok(await p.run("return !__game.g.daily && location.search==='' && document.documentElement.lang==='ms'"));
+    await p.send('Page.navigate',{url:base+'/ms/main/congklak?solo=7'});
+    await until(p,"location.pathname==='/ms/main/congklak' && !!window.__game");
+    assert.ok(await p.run("return __game.g.index===6 && !__game.g.daily"));
+    await p.send('Page.navigate',{url:base+'/ms/main/gobak-sodor?solo=7'});
+    await until(p,"location.pathname==='/ms/main/gobak-sodor' && !!window.__game");
+    assert.ok(await p.run("return !document.querySelector('#menu').hidden && document.querySelector('#pilih li:last-child button').disabled"));
+    return p;
+  },
+  async 'progres: semua bintang, pembaruan tab lain, dan penyimpanan dikosongkan'() {
+    const p = await open(base + '/', {width:1280,height:820});
+    await p.run(`
+      for (const a of document.querySelectorAll('[data-game]')) localStorage.setItem(a.dataset.game+':bintang', '[3,3,3,3,3,3,3]');
+      dispatchEvent(new StorageEvent('storage',{key:'congklak:bintang'}));
+      document.querySelector('#progres').open=true;
+    `);
+    assert.deepEqual(await p.run(`
+      const d=document.querySelector('#progres');
+      return [d.querySelector('summary strong').textContent, d.querySelector('summary span').textContent,
+        d.querySelectorAll('.lengkap').length,d.querySelectorAll('a[href*="?solo"]').length,document.querySelectorAll('.rak .koleksi').length];
+    `), ['252/252 bintang','84/84 hari selesai',12,0,12]);
+    assert.ok(await p.run("localStorage.clear();dispatchEvent(new StorageEvent('storage'));return document.querySelector('#progres').hidden && !document.querySelector('.rak .koleksi')"));
+    return p;
+  },
   async 'lanjut main: game hari ini tetap membuka mode solo'() {
     const p = await open(base + '/', { width: 360, height: 740, mobile: true });
     const slug = await p.run(`const slug=document.querySelector('.rak a').dataset.game;

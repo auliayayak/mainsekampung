@@ -67,30 +67,61 @@ document.fonts.ready.then(size); document.fonts.load('40px Chango').finally(() =
   $('.dukung a').addEventListener('click', () => { try { localStorage.setItem('mainsekampung:github', '"sudah"'); } catch {} }); // ajakan yang sama di dalam game berhenti
 }
 
-// Hanya hari permainan solo. Cocokkan dengan tautan lokal agar bahasa tetap mengikuti halaman.
-function lanjutMain() {
-  const link = $('#lanjut-main');
-  link.hidden = true;
-  try {
-    const data = JSON.parse(localStorage.getItem('mainsekampung:lanjut'));
-    if (!Number.isInteger(data?.day) || data.day < 0 || data.day > 6) return;
-    const game = all('[data-game]').find(a => a.dataset.game === data.slug);
-    if (!game) return;
-    const won = JSON.parse(localStorage.getItem(data.slug + ':bintang')) || {};
-    let total = 0;
-    for (let i = 0; i < 7; i++) if ([1, 2, 3].includes(won[i])) total += won[i];
-    link.href = Alat.url('/main/' + data.slug) + '?lanjut';
-    $('strong', link).textContent = $('h3', game).textContent;
-    $('small', link).textContent = Alat.t("Hari {0} · {1}/21 bintang", data.day + 1, total);
-    link.hidden = false;
-  } catch {} // Penyimpanan perangkat bisa dinonaktifkan.
+// Satu pembacaan progres untuk pintasan, ringkasan dan bintang pada kartu game.
+function baca(kunci) {
+  try { return JSON.parse(localStorage.getItem(kunci)); } catch { return null; }
 }
-lanjutMain();
-addEventListener('pageshow', lanjutMain);
-addEventListener('storage', lanjutMain);
+const panelProgres = $('#progres'), daftarProgres = all('[data-progres]', panelProgres);
+function tampilkanProgres() {
+  const link = $('#lanjut-main'), terakhir = baca('mainsekampung:lanjut');
+  const panel = panelProgres, daftar = daftarProgres;
+  const berjalan = [], ulangi = [], baru = [], lengkap = [];
+  const hari = Alat.HARI.length, maks = hari * 3;
+  let bintang = 0, selesai = 0;
+  link.hidden = true;
+  for (const item of daftar) {
+    const slug = item.dataset.progres, path = Alat.url('/main/' + slug);
+    const g = Alat.progres(baca(slug + ':bintang'), baca(slug + ':lewati'));
+    bintang += g.total;
+    selesai += g.selesai;
+    if (terakhir?.slug === slug && Number.isInteger(terakhir.day) && terakhir.day >= 0 && terakhir.day <= g.next) {
+      link.href = path + '?lanjut';
+      $('strong', link).textContent = $('strong', item).textContent;
+      $('small', link).textContent = Alat.t("Hari {0} · {1}/21 bintang", terakhir.day + 1, g.total);
+      link.hidden = false;
+    }
+    const kartu = $('[data-game="' + slug + '"] .info');
+    let label = $('.koleksi', kartu);
+    if (g.total) {
+      if (!label) { label = document.createElement('span'); label.className = 'koleksi'; kartu.append(label); }
+      label.textContent = Alat.t("Bintangmu {0} dari 21", g.total);
+    } else label?.remove();
 
-/* bintang yang sudah dikumpulkan di browser ini */
-for (const a of all('[data-game]')) { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem(a.dataset.game + ':bintang')) || {}).reduce((x, y) => x + y, 0); } catch {} if (n) { const s = document.createElement('span'); s.textContent = Alat.t("Bintangmu {0} dari 21", n); a.querySelector('.info').append(s); } }
+    const ulang = g.selesai === hari || (g.saran !== null && g.saran < g.next);
+    const kelompok = g.saran === null ? lengkap : g.selesai === hari ? ulangi : g.total || g.next ? berjalan : baru;
+    kelompok.push(item.parentElement);
+    $('small', item).textContent = Alat.t("{0}/{1} bintang", g.total, maks);
+    $('b', item).textContent = g.saran === null ? Alat.t("Bintang lengkap!") :
+      ulang ? Alat.t("Ulangi hari {0}", g.saran + 1) :
+      g.saran === 0 ? Alat.t("Mulai hari 1") : Alat.t("Lanjut hari {0}", g.saran + 1);
+    item.href = g.saran === null ? path : path + '?solo=' + (g.saran + 1);
+    item.classList.toggle('lengkap', g.saran === null);
+  }
+  panel.hidden = !bintang;
+  if (!bintang) { panel.open = false; return; }
+  // Pertahankan fokus pemain saat tab lain memperbarui bintang.
+  const list = $('ul', panel);
+  if (!list.contains(document.activeElement)) list.replaceChildren(...berjalan, ...ulangi, ...baru, ...lengkap);
+  const kapasitas = daftar.length * maks;
+  $('summary strong', panel).textContent = Alat.t("{0}/{1} bintang", bintang, kapasitas);
+  $('summary span', panel).textContent = Alat.t("{0}/{1} hari selesai", selesai, daftar.length * hari);
+  Object.assign($('progress', panel), { max: kapasitas, value: bintang });
+}
+tampilkanProgres();
+addEventListener('pageshow', tampilkanProgres);
+addEventListener('storage', e => {
+  if (!e.key || e.key === 'mainsekampung:lanjut' || /:(bintang|lewati)$/.test(e.key)) tampilkanProgres();
+});
 
 /* main beruntun: hanya tampil kalau hitungannya masih berjalan */
 {

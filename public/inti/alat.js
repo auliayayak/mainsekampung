@@ -25,6 +25,20 @@ function random(seed) {
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
+/** Sama untuk menu dan beranda. Hari yang dilewati membuka hari berikutnya tanpa memberi bintang. */
+function progres(bintang, lewati) {
+  const won = HARI.map((_, i) => [1, 2, 3].includes(bintang?.[i]) ? bintang[i] : 0);
+  const skip = Array.isArray(lewati) ? lewati : [];
+  const batas = won.findIndex((n, i) => !n && !skip.includes(i));
+  const next = batas < 0 ? HARI.length - 1 : batas;
+  const total = won.reduce((a, b) => a + b, 0);
+  const selesai = won.filter(Boolean).length;
+  // Utamakan hari yang belum menang, termasuk yang pernah dilewati.
+  const palingSedikit = Math.min(...won);
+  const saran = palingSedikit === 3 ? null : won.indexOf(palingSedikit);
+  return { won, next, total, selesai, saran };
+}
+
 /** Dasar semua permainan selain Ulur Tarik: status, waktu, skor, dan peristiwa untuk layar. */
 class Dasar {
   constructor(opts, levels, harian) {
@@ -75,5 +89,5 @@ function jalurHarian(cari) {
   const lawan = penantang(cari);
   return lawan ? tautan(lawan) : new URLSearchParams(cari).has('harian') ? '?harian' : '';
 }
-root.Alat = { STEP, random, clamp, HARI, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian, t, url, locale };
+root.Alat = { STEP, random, clamp, HARI, progres, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian, t, url, locale };
 })(globalThis);

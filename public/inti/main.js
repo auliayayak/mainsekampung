@@ -52,8 +52,7 @@ function Main(spec) {
   }
   /** Skor tantangan hari ini yang sudah dikirim ke papan dari browser ini, atau null. */
   const terkirim = () => { const p = store.get('papan', null); return p?.hari === root.Alat.tanggal() ? p : null; };
-  /** Hari yang sudah dimenangkan, dan hari berikutnya yang terbuka. Hari yang dilewati dihitung terbuka, tapi tanpa bintang. */
-  function bukaan() { const won = store.get('bintang', {}), skip = store.get('lewati', []), n = NAMES.findIndex((_, i) => !won[i] && !skip.includes(i)); return { won, next: n < 0 ? 6 : n }; }
+  const bukaan = () => Alat.progres(store.get('bintang', {}), store.get('lewati', []));
   function menu() {
     batalkanPersiapan();
     mode = 'menu'; paused = false; hitung = 0; lalu = null; view.menu = true; view.bawah = 0; size(); for (const id of ['#panel', '#berbagi', '#hud', '#jeda', '#ajar', '#kenalan', '#hitung']) show(id, false); show('#menu', true); show('#tanya', true);
@@ -233,7 +232,7 @@ function Main(spec) {
       return panel(words[0], facts + rekor(best) + (sim.state === 'lose' && words[1] ? ' ' + words[1] : '') + (!run ? Alat.t(" Skor ini tidak bisa masuk papan: {0}.", gagal) : sim.score > 0 ? '' : Alat.t(" Kumpulkan poin dulu supaya bisa masuk papan skor.")), { go: Alat.t("Main lagi"), act: daily, share: sim.score > 0 && (!run || menang ? menang ? Alat.t("Tantang balik") : true : Alat.t("Tantang teman")), form: !!run && sim.score > 0, lain: true, duel: !!(LAWAN && run), dukung: menang });
     }
     if (sim.state === 'win') {
-      const n = sim.stars(), won = store.get('bintang', {}); won[day] = Math.max(won[day] || 0, n); store.set('bintang', won); store.set('kalah', { ...store.get('kalah', {}), [day]: 0 }); const lastDay = day === 6;
+      const n = sim.stars(), won = { ...bukaan().won }; won[day] = Math.max(won[day], n); store.set('bintang', won); store.set('kalah', { ...store.get('kalah', {}), [day]: 0 }); const lastDay = day === 6;
       ingat(bukaan().next);
       const semua = store.get('rekor', {}), best = semua[day] || 0; if (sim.score > best) store.set('rekor', { ...semua, [day]: sim.score });
       return panel(words[0], facts + rekor(best) + (n < 3 ? Alat.t(" Bintang {0}: {1}.", n === 1 ? Alat.t("kedua") : Alat.t("ketiga"), spec.bintang(sim)[n - 1]) : ''), { n, go: lastDay ? Alat.t("Tantangan harian") : Alat.t("Lanjut ke hari {0}", day + 2), act: () => lastDay ? daily() : begin(day + 1), share: true, lain: true, masuk: lastDay || terkirim() ? '' : Alat.t("Poin ini untuk bintang. Namamu masuk papan skor lewat tantangan harian."), dukung: n === 3 || lastDay });
@@ -361,10 +360,13 @@ function Main(spec) {
   if (spec.barName) { $('#tegang').setAttribute('aria-label', spec.barName[0]); $('#tegang span').textContent = spec.barName[1]; }
   document.fonts.addEventListener('loadingdone', size); cv.addEventListener('contextrestored', () => { view.ukuran = ''; size(); }); document.addEventListener('visibilitychange', bangun);
   new ResizeObserver(size).observe(el); rebah.addEventListener('change', putar); size(); menu();
-  if (!dariPapan && !LAWAN && location.search === '?lanjut') {
+  // Saran beranda membawa nomor hari. Periksa lagi di perangkat yang membuka tautan.
+  const solo = /^\?solo=([1-7])$/.exec(location.search);
+  if (!dariPapan && !LAWAN && (solo || location.search === '?lanjut')) {
     const data = who.get('lanjut', null);
+    const i = solo ? Number(solo[1]) - 1 : data?.slug === el.dataset.slug ? data.day : null;
     history.replaceState(history.state, '', location.pathname);
-    if (data?.slug === el.dataset.slug && Number.isInteger(data.day) && data.day >= 0 && data.day <= bukaan().next) begin(data.day);
+    if (Number.isInteger(i) && i >= 0 && i <= bukaan().next) begin(i);
   }
   document.fonts.load('40px Chango').finally(() => requestAnimationFrame(frame));
   root.__game = { get g() { return sim; }, begin, daily, menu, view, spec };

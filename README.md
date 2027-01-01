@@ -57,6 +57,7 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 - **Latihan singkat** di awal tiap game, jadi tidak perlu membaca aturan.
 - **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang. Kumpulkan sampai 252 bintang di 12 game.
 - **Lanjut main** di beranda membuka kembali hari solo terakhir. Setelah menang, pintasan menuju hari berikutnya yang terbuka. Posisi di tengah ronde tidak disimpan.
+- **Ringkasan bintang** muncul setelah bintang pertama. Buka untuk melihat progres semua game di perangkat ini. Tiap game menyarankan hari pertama yang belum dimenangi, termasuk yang pernah dilewati. Kalau tujuh hari sudah selesai, ulangi hari dengan bintang paling sedikit.
 - **Main berdua** di Congklak memakai satu layar. P1 dan P2 bergantian memilih lubang berlingkar putih. Mode ini tidak mengirim skor atau mengubah progres solo.
 - **Tantangan harian** yang sama untuk semua orang. Kirim tautan tantangan, dan temanmu langsung melihat skor yang harus dikejar.
 - **Bisa dengan sentuhan, tetikus, atau papan tombol.**

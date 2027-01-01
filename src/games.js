@@ -170,4 +170,10 @@ export default {
         description: 'Ikuti garis motif dengan canting, isi malam dari wajan, lalu lihat kainnya dicelup sampai motifnya muncul. Membatik di halaman kampung, gratis di browser.',
         limits: { hit: 200, bonus: 200, max_hits: 150, max_bonus: 45, seconds_per_hit: 1 },
     },
+    'perahu-kertas': {
+        name: 'Perahu Kertas', kind: 'dorong riak',
+        tagline: 'Ketuk airnya, perahunya jangan karam.',
+        description: 'Ketuk air selokan, lalu riaknya mendorong perahu kertasmu lewat gerbang bambu. Hindari batu, sandal hanyut, dan pusaran. Main habis hujan, gratis di browser.',
+        limits: { hit: 200, bonus: 0, max_hits: 120, seconds_per_hit: 1 },
+    },
 };

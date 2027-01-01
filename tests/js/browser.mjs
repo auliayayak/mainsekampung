@@ -132,7 +132,7 @@ const checks = {
     await until(p, "document.querySelector('#profil')?.open && !document.querySelector('#sunting').hidden");
     await p.run("document.querySelector('[data-arah=\"-1\"]').click();document.querySelector('#panggilan').value='Tari';document.querySelector('#sunting').requestSubmit()");
     await until(p, "document.querySelector('#status-akun').textContent==='Profil tersimpan.'");
-    assert.deepEqual(await p.run("const d=document.querySelector('#profil'),p=(await(await fetch('/api/akun')).json()).profil;return [p.nama,p.wajah,d.scrollWidth<=d.clientWidth,d.querySelectorAll('#lencana li').length]"), ['Tari',59,true,33]);
+    assert.deepEqual(await p.run("const d=document.querySelector('#profil'),p=(await(await fetch('/api/akun')).json()).profil;return [p.nama,p.wajah,d.scrollWidth<=d.clientWidth,d.querySelectorAll('#lencana li').length]"), ['Tari',59,true,34]);
     await shot(p, 'profil');
     assert.equal(await p.run("return document.querySelectorAll('#kostum option:disabled').length"), 3);
     await p.run("document.querySelector('#pilih-warga summary').click()");
@@ -157,7 +157,7 @@ const checks = {
     await until(p, "teksKartu.includes('Rini')");
     assert.equal(await p.run("return (await(await fetch('/api/akun')).json()).profil.nama"),'Rini');
     await p.run("document.querySelector('#tab-lencana').click();document.querySelector('#lihat-medali').click()");
-    assert.equal(await p.run("return document.querySelectorAll('#lencana img').length"), 25);
+    assert.equal(await p.run("return document.querySelectorAll('#lencana img').length"), 26);
     await p.run("document.querySelector('#tab-profil').click()");
     await p.run("window.normalFetch=window.fetch;window.fetch=async()=>new Response('{}',{status:503});Simpan.catat('sate-bakar',[2,1])");
     await until(p, "!document.querySelector('.sinkron button').hidden");
@@ -172,7 +172,7 @@ const checks = {
     assert.equal(await p.run("return document.querySelector('#judul-lencana span').textContent"),'Pratinjau lencana');
     assert.equal(await p.run("return (await(await fetch('/api/akun')).json()).profil"), null);
     await p.run("document.querySelector('#tab-pencapaian').click()");
-    assert.deepEqual(await p.run("return [document.querySelector('#pencapaian').hidden,document.querySelector('#capaian-tamu').hidden,document.querySelector('#solo-profil strong').textContent]"),[true,false,'1/525 bintang']);
+    assert.deepEqual(await p.run("return [document.querySelector('#pencapaian').hidden,document.querySelector('#capaian-tamu').hidden,document.querySelector('#solo-profil strong').textContent]"),[true,false,'1/546 bintang']);
     await shot(p,'profil-tamu');
     if (await p.run("return !document.querySelector('#capaian-tamu button').hidden")) {
       await p.run("document.querySelector('#capaian-tamu button').click()");
@@ -562,7 +562,7 @@ const checks = {
     const r = await fetch(base + '/tidak-ada'); assert.equal(r.status, 404); assert.match(await r.text(), /lang="id"[\s\S]*Layangannya nyasar/); return p;
   },
 };
-const GAMES = ['ulur-tarik', 'bakso-malam', 'kelereng', 'kejar-setoran', 'engklek', 'congklak', 'petak-umpet', 'ronda-malam', 'kembalian', 'air-ngalir', 'panjat-pinang', 'gobak-sodor', 'panen-mangga', 'pancing-kali', 'balap-karung', 'kartu-jajan', 'usir-hama', 'racik-es', 'antar-surat', 'tendang-bola', 'nyala-lampu', 'sate-bakar', 'bola-bekel', 'adu-gasing', 'batik-tulis'], OTO = `window.__pilot=Sim.pilot?(g,dt)=>Sim.pilot(g,dt,Sim.SKILL.jago):(g,dt)=>g.think(g.me,g.foes[0],dt,{aim:.18,rest:[.1,.4],aggr:.95,smart:true});`;
+const GAMES = ['ulur-tarik', 'bakso-malam', 'kelereng', 'kejar-setoran', 'engklek', 'congklak', 'petak-umpet', 'ronda-malam', 'kembalian', 'air-ngalir', 'panjat-pinang', 'gobak-sodor', 'panen-mangga', 'pancing-kali', 'balap-karung', 'kartu-jajan', 'usir-hama', 'racik-es', 'antar-surat', 'tendang-bola', 'nyala-lampu', 'sate-bakar', 'bola-bekel', 'adu-gasing', 'batik-tulis', 'perahu-kertas'], OTO = `window.__pilot=Sim.pilot?(g,dt)=>Sim.pilot(g,dt,Sim.SKILL.jago):(g,dt)=>g.think(g.me,g.foes[0],dt,{aim:.18,rest:[.1,.4],aggr:.95,smart:true});`;
 const tekan = async (p, code) => { const key = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Space: 32, Enter: 13, Backspace: 8, KeyF: 70, Digit2: 50, Digit1: 49, Digit3: 51, KeyQ: 81 }[code]; for (const type of ['keyDown', 'keyUp']) { await p.send('Input.dispatchKeyEvent', { type, code, key: code, windowsVirtualKeyCode: key }); await sleep(40); } };
 const titik = (p, x, y) => p.run(`const V=__game.view,r=V.cv.getBoundingClientRect();return [r.left+V.ox+${x}*V.k,r.top+V.oy+${y}*V.k]`), sentuh = (p, type, [x, y] = [0, 0]) => p.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }), ketuk = async (p, x, y) => { const q = await titik(p, x, y); await sentuh(p, 'touchStart', q); await sleep(50); await sentuh(p, 'touchEnd', q); await sleep(60); };
 
@@ -634,7 +634,7 @@ Object.assign(checks, {
       return [panel.open,panel.querySelector('summary strong').textContent,panel.querySelector('summary span').textContent,
         panel.querySelectorAll('a').length,panel.querySelector('a').getAttribute('href'),
         panel.querySelector('[data-progres=congklak]').getAttribute('href'),document.documentElement.scrollWidth<=innerWidth];
-    `), [true,'22/525 bintang','9/175 hari selesai',25,'/ms/main/gobak-sodor?solo=2','/ms/main/congklak?solo=3',true]);
+    `), [true,'22/546 bintang','9/182 hari selesai',26,'/ms/main/gobak-sodor?solo=2','/ms/main/congklak?solo=3',true]);
     await p.run("document.querySelector('[data-progres=gobak-sodor]').click()");
     await until(p, "window.__game?.g.index===1 && document.querySelector('#menu').hidden");
     assert.ok(await p.run("return !__game.g.daily && location.search==='' && document.documentElement.lang==='ms'"));
@@ -657,7 +657,7 @@ Object.assign(checks, {
       const d=document.querySelector('#progres');
       return [d.querySelector('summary strong').textContent, d.querySelector('summary span').textContent,
         d.querySelectorAll('.lengkap').length,d.querySelectorAll('a[href*="?solo"]').length,document.querySelectorAll('.rak .koleksi').length];
-    `), ['525/525 bintang','175/175 hari selesai',25,0,25]);
+    `), ['546/546 bintang','182/182 hari selesai',26,0,26]);
     assert.ok(await p.run("localStorage.clear();dispatchEvent(new StorageEvent('storage'));return document.querySelector('#progres').hidden && !document.querySelector('.rak .koleksi')"));
     return p;
   },
@@ -792,6 +792,13 @@ Object.assign(checks, {
     assert.ok(await p.run("return __game.g.duo && __game.g.side===1 && __game.g.cursor===11 && __game.g.turns===0"));
     return p;
   },
+  async 'perahu-kertas: latihan dengan jari, lalu papan tombol'() {
+    const p = await latihan('perahu-kertas', true), sebelah = n => p.run(`const g=__game.g,q=g.layar(g.me.u+${n},g.me.d);return [q.x,q.y]`);
+    await until(p, '__game.g.saran()===0'); assert.match(await teks(p), /^Ketuk air di sebelah/); await ketuk(p, ...await sebelah(110)); await until(p, '__game.g.me.vu<-40'); await sleep(80); assert.match(await teks(p), /^Sekarang lewati gerbang/);
+    for (let i = 0; i < 60 && !await p.run('return __game.g.hits'); i++) { const beda = await p.run('const g=__game.g;return g.tujuan.u-g.me.u-g.me.vu*.6'); if (Math.abs(beda) > 45) await ketuk(p, ...await sebelah(-Math.sign(beda) * (Math.abs(beda) > 130 ? 110 : 210))); await sleep(180); }
+    assert.equal(await p.run('return __game.g.hits'), 1); await sleep(80); assert.match(await teks(p), /^Batu, sandal, dan pusaran/);
+    await p.run("localStorage.setItem('perahu-kertas:latihan','true');__game.begin(0)"); await sleep(200); await tekan(p, 'ArrowRight'); await until(p, '__game.g.me.vu>40'); assert.ok(await p.run('return __game.g.keyboard&&__game.g.lives===3')); return p;
+  },
   async 'batik-tulis: latihan dengan jari, isi malam, lalu papan tombol'() {
     const p = await latihan('batik-tulis', true), ikut = async (dari, ke) => { await sentuh(p, 'touchStart', await titik(p, ...dari)); await sentuh(p, 'touchMove', await titik(p, ...ke)); };
     assert.match(await teks(p), /^Tahan di titik merah/); const jalan = await p.run('const g=__game.g.garis[0];return g.p.filter((_,i)=>i%5===0||i===g.p.length-1)');
@@ -821,7 +828,7 @@ Object.assign(checks, {
     const { run } = await (await fetch(base + '/api/bakso-malam/mulai', { method: 'POST' })).json(); await sleep(1500); const kirim = await fetch(base + '/api/bakso-malam/skor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ run, player: 'c'.repeat(32), name: 'Wati', score: 150, hits: 1, bonus: 0 }) }); assert.equal(kirim.status, 200);
     const p = await open(base + '/', { width: 1440, height: 860 }); await until(p, `!/Memuat/.test(document.querySelector('#kabar').textContent)`); assert.match(await p.run(`return document.querySelector('[data-juara=bakso-malam] button').textContent`), /Bakso MalamJuara hari ini: (Wati|Tono)[\d.]+$/); /* Tono dari uji Bakso Malam bisa lebih dulu masuk papan yang sama */ assert.match(await p.run(`return document.querySelector('[data-juara=bakso-malam] .rinci').textContent`), /Wati150/); assert.equal(await p.run(`return document.querySelector('[data-rebut=bakso-malam]')`), null); assert.match(await p.run(`return document.querySelector('[data-game=bakso-malam] .rekor').textContent`), /memimpin hari ini/); await sleep(300); await shot(p, 'depan'); assert.deepEqual(await p.run(`return [...document.querySelectorAll('.rak a')].map(a=>a.dataset.game).sort()`), [...GAMES].sort());
     assert.match(await p.run("return document.querySelector('[data-juara=bakso-malam] .kejar a').getAttribute('href')"), /^\/main\/bakso-malam\?harian&dari=(Wati|Tono)&skor=/);
-    await p.run(`for(const i of document.images)i.loading='eager';await Promise.all([...document.images].map(i=>i.decode()));document.querySelector('[data-juara=bakso-malam] button').click()`); const berat = await p.run(`return performance.getEntriesByType('resource').filter(r=>/\\.(avif|webp|jpg)/.test(r.name)).reduce((a,r)=>a+r.transferSize,0)/1024`); assert.equal(await p.run(`return document.querySelector('.dukung a').href`), 'https://github.com/auliayayak/mainsekampung'); assert.ok(berat > 50 && berat < 400, `gambar halaman depan ${Math.round(berat)} KB`); assert.deepEqual(await p.run(`const l=document.querySelector('[data-juara=bakso-malam]');return [l.querySelector('button').getAttribute('aria-expanded'),l.querySelector('.rinci').hidden,l.querySelectorAll('.rinci .papan li').length>=2,l.querySelector('a').getAttribute('href')]`), ['true', false, true, '/main/bakso-malam?harian']);
+    await p.run(`for(const i of document.images)i.loading='eager';await Promise.all([...document.images].map(i=>i.decode()));document.querySelector('[data-juara=bakso-malam] button').click()`); const berat = await p.run(`return performance.getEntriesByType('resource').filter(r=>/\\.(avif|webp|jpg)/.test(r.name)).reduce((a,r)=>a+r.transferSize,0)/1024`); assert.equal(await p.run(`return document.querySelector('.dukung a').href`), 'https://github.com/auliayayak/mainsekampung'); assert.ok(berat > 50 && berat < 470, `gambar halaman depan ${Math.round(berat)} KB`); assert.deepEqual(await p.run(`const l=document.querySelector('[data-juara=bakso-malam]');return [l.querySelector('button').getAttribute('aria-expanded'),l.querySelector('.rinci').hidden,l.querySelectorAll('.rinci .papan li').length>=2,l.querySelector('a').getAttribute('href')]`), ['true', false, true, '/main/bakso-malam?harian']);
     const full = async n => { const h = await p.run('return document.documentElement.scrollHeight'); if (out) writeFileSync(join(out, n + '.png'), await p.shot(true, { x: 0, y: 0, width: await p.run('return innerWidth'), height: h, scale: 0.7 })); }; await full('depan-penuh');
     for (const w of [390, 320]) { await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: 760, deviceScaleFactor: 1, mobile: true }); await sleep(400); assert.ok(await p.run('return document.documentElement.scrollWidth<=innerWidth'), `melebar di ${w}`); assert.ok(await p.run(`const a=document.querySelector('.merek').getBoundingClientRect(),b=document.querySelector('.ke-papan').getBoundingClientRect();return a.right<b.left&&b.right<=innerWidth-16`), `kepala halaman sempit di ${w}`); if (w === 390) await full('depan-hp'); } return p;
   },

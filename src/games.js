@@ -152,4 +152,10 @@ export default {
         description: 'Matangkan kedua sisi sate sebelum gosong. Ketuk saat penanda masuk hijau. Sekali untuk membalik, sekali lagi untuk mengangkat. Dahulukan penanda yang paling kanan di tiap garis.',
         limits: { hit: 100, bonus: 0, max_hits: 220, seconds_per_hit: 0.49 },
     },
+    'bola-bekel': {
+        name: 'Bola Bekel', kind: 'adu tangkas',
+        tagline: 'Lempar, sapu bijinya, tangkap bolanya.',
+        description: 'Lempar bola, sapu biji emas sebanyak yang diminta, lalu tangkap bolanya setelah satu pantulan. Main bola bekel di teras rumah, gratis di browser.',
+        limits: { hit: 100, bonus: 300, max_hits: 200, max_bonus: 33, seconds_per_hit: 0.6 },
+    },
 };

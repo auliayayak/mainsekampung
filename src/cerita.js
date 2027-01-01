@@ -134,4 +134,10 @@ export default {
         tips: ["Dahulukan penanda yang paling kanan di tiap garis.","Pilih tusuk yang tandanya sudah melewati batas hijau sebelah kiri. Kalau masih di jingga, tunggu sebentar.","Sesudah membalik satu tusuk, periksa tusuk sebelahnya. Masing-masing punya waktu mulai yang sedikit berbeda."],
         asli: ["Kipas bambu berayun, asap naik, antrean di depan gerobak mulai panjang.","Di meja kecil sudah ada lontong dan irisan bawang merah. Begitu satu porsi matang, pembeli berikutnya langsung maju sambil menyebutkan jumlah tusuk yang dipesan."],
     },
+    'bola-bekel': {
+        harian: 'Ambil biji sebanyak mungkin dalam dua menit. Lantai yang bersih dapat 300 poin tambahan.',
+        cara: ['Ketuk layar atau tekan Spasi untuk melempar bola. Selama bolanya di udara, ambil biji emas sebanyak lingkaran di kain. Setelah bola memantul sekali, ketuk bolanya untuk menangkap. Kalau bolanya jatuh dua kali, satu nyawa hilang dan biji di tanganmu kembali ke lantai.', 'Bisa ketuk biji satu per satu, atau geser jari untuk menyapu beberapa sekaligus. Di papan tombol, pilih biji dengan panah lalu tekan Spasi. Mulai hari keempat ada kerikil abu-abu. Menyentuhnya juga menghabiskan satu nyawa.'],
+        tips: ['Cari dulu biji yang berdekatan, baru lempar. Waktu baru terasa sempit setelah bolanya naik.', 'Kalau kainnya sudah penuh, berhenti melihat lantai. Cincin putih di sekeliling bola menandakan bolanya sudah boleh ditangkap.', 'Jangan menyapu kalau ada kerikil di jalurnya. Ketuk bijinya satu per satu.'],
+        asli: ['Bola bekel dimainkan sambil duduk melingkar di lantai yang licin, biasanya teras atau ruang tamu. Bolanya dari karet, bijinya dari kuningan atau timah. Ada juga yang memakai kulit kerang. Namanya sering dihubungkan dengan bikkelen, permainan serupa dari Belanda.', 'Urutannya naik pelan-pelan: ambil satu-satu sampai habis, lalu dua-dua, sampai semuanya diraup sekali lempar. Di permainan aslinya, biji juga dibalik ke sisi tertentu sebelum diambil. Bagian itu dilewati di sini.'],
+    },
 };

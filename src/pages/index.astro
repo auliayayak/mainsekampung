@@ -16,7 +16,7 @@ const daftar = Object.entries(games), jumlah = daftar.length;
 const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas', 'Dua belas'][jumlah - 1] ?? jumlah;
 ---
 <Page kamus={kamus} title={t('Main Sekampung: game kampung, langsung main di browser')} description={lang === 'id' ? `Layangan, petak umpet, ronda malam, panjat pinang, congklak, dan lainnya. ${jumlah} game kampung gratis, bisa tanpa akun, langsung di browser HP atau laptop.` : t('{0} game kampung, gratis, langsung di browser.', jumlah)}
-  data={{ '@type': 'WebSite', name: 'Main Sekampung', url: new URL(url('/'), Astro.site), inLanguage: lang }} gaya={['css/home.css', 'css/profil.css']} awal={['inti/alat.js']} skrip={['ulur-tarik/sim.js', 'inti/kampung.js', 'ulur-tarik/scene.js', 'inti/simpan.js', 'js/home.js', 'js/profil.js']}>
+  data={{ '@type': 'WebSite', name: 'Main Sekampung', url: new URL(url('/'), Astro.site), inLanguage: lang }} gaya={['css/home.css', 'css/profil.css']} awal={['inti/alat.js']} skrip={['ulur-tarik/sim.js', 'inti/kampung.js', 'inti/hewan.js', 'ulur-tarik/scene.js', 'inti/simpan.js', 'js/home.js', 'js/profil.js']}>
 <section class="langit" id="langit">
   <canvas tabindex="0" role="button" aria-label={t("Terbangkan layangan. Tahan Spasi atau Enter untuk menarik, lepas untuk mengulur.")}></canvas>
   <header class="atas">

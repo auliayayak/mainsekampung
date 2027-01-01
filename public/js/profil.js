@@ -11,7 +11,7 @@
   function potret(cv, i, gaya = 0) {
     const c = cv.getContext('2d'), s = cv.width / 256;
     c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 256, 256);
-    Kampung.orang(c, 128, 350, 1.6, Kampung.busana(i, gaya), { legs: false });
+    Kampung.orang(c, 128, 350, 1.6, Kampung.busana(i, gaya), { legs: false, rata: true });
     cv.setAttribute('aria-label', Kampung.namaWarga[i]);
   }
   function gambar(i) {
@@ -180,7 +180,7 @@
     }
     c.restore();
     c.fillStyle = '#df2864'; c.beginPath(); c.arc(540, 502, 285, 0, 2 * Math.PI); c.fill();
-    Kampung.orang(c, 540, 861, 3.15, Kampung.busana(profil.wajah, profil.kostum), { mood: 1, arms: 1 });
+    Kampung.orang(c, 540, 861, 3.15, Kampung.busana(profil.wajah, profil.kostum), { mood: 1, arms: 1, rata: true });
     c.fillStyle = malam; c.fillRect(0, 814, 1080, 536);
     Kampung.tulis(c, 'Main Sekampung', 540, 113, 67, '#fff', malam);
     const baris = (teks, y, ukuran, warna) => {

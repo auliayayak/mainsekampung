@@ -11,6 +11,40 @@ for (const file of ['alat.js', 'kampung.js']) {
 }
 const { WARGA, wajah } = box.Kampung;
 
+test('tiap warga punya sosok, dan semua pose, raut, barang, serta hewan bisa digambar', () => {
+  const layar = vm.createContext({ Path2D: class {} });
+  for (const file of ['alat.js', 'kampung.js', 'hewan.js']) {
+    vm.runInContext(readFileSync(join(__dirname, '../../public/inti', file), 'utf8'), layar, { filename: file });
+  }
+  // Kanvas tiruan: semua ukuran harus berupa angka, dan save/restore harus seimbang.
+  let dalam = 0;
+  const c = new Proxy({}, {
+    get: (_, nama) => (...isi) => {
+      if (nama === 'save') dalam++;
+      if (nama === 'restore') dalam--;
+      for (const v of isi) if (typeof v === 'number') assert.ok(Number.isFinite(v), String(nama));
+      return { addColorStop() {} };
+    },
+    set: () => true,
+  });
+  const { Kampung: K } = layar;
+  const gambar = (...a) => { K.orang(c, 0, 0, 1, ...a); assert.equal(dalam, 0); };
+  for (const [i, d] of K.WARGA.entries()) {
+    assert.ok(d.tubuh === 'biasa' || K.TUBUH[d.tubuh], 'tubuh ' + i);
+    assert.ok(K.BARANG[d.barang], 'barang ' + i);
+    gambar(i, { pose: 'bawa', t: 1 }); gambar(i, { rata: true });
+    K.penonton(c, 0, 0, 1, i, { t: 1 }); assert.equal(dalam, 0);
+  }
+  for (const pose of ['', 'lari', 'jaga', 'engklek', 'hitung', ...Object.keys(K.GAYA)]) for (const t of [0, 1]) gambar(4, { pose, t });
+  for (const rasa of Object.keys(K.RAUT)) for (const i of [1, 8]) gambar(i, { rasa });
+  for (const bawa of Object.keys(K.BARANG)) for (const t of [0, 1]) gambar(0, { bawa, t });
+  for (const jenis of Object.keys(K.HEWAN)) for (const aksi of ['', 'jalan', 'tidur', 'patuk', 'kokok', 'renang', 'makan', 'terbang']) {
+    K.hewan(c, jenis, 0, 0, 1, { t: 1, aksi }); assert.equal(dalam, 0);
+  }
+  // Warga rekaan sebuah game tidak perlu punya sosok.
+  gambar({ shirt: '#ffffff', skin: '#c98a58', hair: '#d8443a', style: 'topi' }, { pose: 'bawa' });
+});
+
 test('semua indeks warga di simulasi punya gambar dan bisa muncul sebagai avatar', () => {
   assert.equal(box.Alat.JUMLAH_WARGA, WARGA.length);
   const muncul = new Set();

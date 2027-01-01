@@ -1,12 +1,13 @@
 (function (root) {
 'use strict';
-const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang } = Kampung;
+const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang, penonton, hewan } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return g.pusat(i); }
   latar(c) {
+    this.langit = 60; // burung lewat di atas mistar
     this.kampung(c, 640, '#53c5f3', '#67c24e');
-    for (let i = 0; i < 22; i++) orang(c, i * 67 - 140, 641, .74, i, { arms: true });
+    for (let i = Math.floor(this.L / 92) - 1; i * 92 < this.R + 90; i++) penonton(c, i * 92, 641 - (i & 1) * 10, .76, (i * 7 + 420) % 60, { t: 1 + i, giliran: i + 50 });
     kotak(c, 59, 210, 882, 574, 5, '#1b534bc9');
     for (let x = 65; x <= 940; x += 49) garis(c, x, 210, x, 785, 4, '#f5ffcb88');
     for (let y = 210; y <= 785; y += 48) garis(c, 60, y, 940, y, 5, '#f5ffcb80');
@@ -18,6 +19,7 @@ root.Scene = class extends Lapangan {
     lonjong(c, 500, 1087, 113, 30, '#3e913f');
   }
   main(c, g, t) {
+    hewan(c, 'ayam', 946, 905, .8, { t, arah: -1, aksi: this.gerak('pas', 1) ? 'kokok' : 'patuk' });
     const [x, y] = g.pusat(g.target);
     c.save(); c.translate(x, y); c.rotate(.1 * Math.sin(t * 3));
     bentuk(c, 'M0 -102 L29 -32 L107 -28 L48 20 L63 98 L0 54 L-63 98 L-48 20 L-107 -28 L-29 -32Z', kuning, tinta, 12);
@@ -32,7 +34,7 @@ root.Scene = class extends Lapangan {
       c.restore();
     }
     const loncat = g.bola != null && !this.calm ? Math.sin(Math.PI * g.wait / .58) : 0;
-    orang(c, g.kiper, 773 - 87 * loncat, 2.1, 37, { t, pose: 'jaga', langkah: Math.sin(g.fase * 5), arms: true, look: Math.sign(x - g.kiper) });
+    orang(c, g.kiper, 773 - 87 * loncat, 2.1, 37, { t, pose: 'jaga', langkah: Math.sin(g.fase * 5), arms: true, look: Math.sign(x - g.kiper), rasa: { tawa: 'sedih', kaget: 'tawa', sedih: 'tawa' }[this.raut(g)] || (g.bola != null ? 'kaget' : '') });
     this.fokusPetak(c, g, g.cursor, ...g.pusat(g.cursor), 263);
     const p = g.bola == null ? 0 : 1 - g.wait / .58, [a, b] = g.pusat(g.bola ?? 0);
     c.save(); c.translate(500 + (a - 500) * p, 1004 + (b - 1004) * p - Math.sin(p * Math.PI) * 98);

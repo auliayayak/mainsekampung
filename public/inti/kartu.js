@@ -30,7 +30,7 @@ async function buat(d) {
   // Warga menonton dari pinggir jalan; yang datang tetap sama untuk game yang sama.
   const acak = random([...d.nama].reduce((n, h) => n * 31 + h.charCodeAt(0) | 0, 7)), awal = Math.floor(acak() * root.Kampung.WARGA.length);
   c.fillStyle = '#e3e9e0'; c.fillRect(0, JALAN, W, H - JALAN); c.fillStyle = '#c3cdc4'; c.fillRect(0, JALAN, W, 12);
-  for (const [i, x, s] of [[0, 752, 1.12], [1, 874, 1.3], [2, 996, 1.08]]) orang(c, x, JALAN + 16, s, i === 1 && root.Simpan?.pemain ? root.Simpan.pemain : awal + i * 3, { mood: 0.95, t: i * 1.7 + 0.4, arms: i === 1 ? 1 : 0 });
+  for (const [i, x, s] of [[0, 752, 1.12], [1, 874, 1.3], [2, 996, 1.08]]) orang(c, x, JALAN + 16, s, i === 1 && root.Simpan?.pemain ? root.Simpan.pemain : awal + i * 3, { mood: 0.95, t: i * 1.7 + 0.4, arms: i === 1 ? 1 : 0, pose: ['tepuk', '', 'dada'][i], rasa: i === 1 ? 'tawa' : '' });
   if (ikon) c.drawImage(ikon, TEPI, JALAN + 34, 84, 84);
   baris(c, 'Main Sekampung', TEPI + 106, JALAN + 74, 42, 500, { warna: MALAM, huruf: '{}px Chango, sans-serif' });
   baris(c, d.alamat, TEPI + 106, JALAN + 114, 32, 700, { warna: MALAM, huruf: '700 {}px Gabarito, sans-serif' });

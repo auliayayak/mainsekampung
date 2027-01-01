@@ -70,7 +70,7 @@ document.fonts.ready.then(size); document.fonts.load('40px Chango').finally(() =
 /* tiga warga di ajakan GitHub; yang di tengah mengangkat bintang */
 {
   const c = $('#warga').getContext('2d'); c.scale(2, 2);
-  for (const [x, s, siapa, arms, look] of [[92, 1.02, 3, 0, 1], [368, 1.02, 6, 0, -1], [230, 1.12, 4, 1, 0]]) Kampung.orang(c, x, 345, s, siapa, { mood: 0.95, t: 0.4, arms, look });
+  for (const [x, s, siapa, arms, look, pose, rasa] of [[92, 1.02, 3, 0, 1, 'tepuk', ''], [368, 1.1, 6, 0, -1, 'joget', 'kagum'], [230, 1.12, 4, 1, 0, '', 'tawa']]) Kampung.orang(c, x, 345, s, siapa, { mood: 0.95, t: 0.4, arms, look, pose, rasa, rata: siapa === 4 });
   c.translate(230, 56); c.rotate(-0.12); c.scale(4.4, 4.4); c.translate(-12, -12); const p = new Path2D('M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6 5.7 21.2l1.5-7.1L1.8 9.2 9 8.4z'); c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = '#1d2359'; c.stroke(p); c.fillStyle = '#ffd23f'; c.fill(p);
 }
 
@@ -231,7 +231,7 @@ function podium(baris, kosong) {
     const b = baris[i], cv = $('canvas', li), c = cv.getContext('2d'); let siapa = b ? b.wajah ?? Kampung.wajah(b.name) : [4, 3, 6][i];
     if (b?.wajah == null) while (dipakai.includes(siapa)) siapa = (siapa + 1) % Kampung.WARGA.length;
     dipakai.push(siapa);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cv.width, cv.height); c.scale(2, 2); Kampung.orang(c, 65, 209, 0.97, Kampung.busana(siapa, b?.kostum), { mood: 0.95 - i * 0.12, t: 0.4, arms: b && !i ? 1 : 0, look: [0, 1, -1][i] });
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cv.width, cv.height); c.scale(2, 2); Kampung.orang(c, 65, 209, 0.97, Kampung.busana(siapa, b?.kostum), { mood: 0.95 - i * 0.12, t: 0.4, arms: b && !i ? 1 : 0, look: [0, 1, -1][i], rata: true, rasa: b && !i ? 'tawa' : '', pose: b ? ['', 'tepuk', 'pinggang'][i] : '' });
     if (!b) { c.globalCompositeOperation = 'source-in'; c.fillStyle = '#1d2359'; c.fillRect(0, 0, 130, 220); } // tempat yang belum terisi: bayangan orang
     li.className = b ? (b.me ? 'aku' : '') : 'lowong'; $('span', li).textContent = b ? b.name : i === baris.length ? kosong[0] : kosong[1]; $('strong', li).textContent = b ? ribu(b.score) : '';
   });

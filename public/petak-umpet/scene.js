@@ -137,7 +137,7 @@ class Magrib extends Panggung {
       { y: TIANG.y + 6, f: () => this.tiang(c, t) },
       ...g.seekers.map((s, i) => ({ y: s.y + 30, f: () => {
         orang(c, s.x, s.y + 30, 0.68, JAGA[i % 2], {
-          mood: g.state === 'lose' ? 1 : g.spotter === s && g.meter > 0.02 ? 0.05 : 0.5,
+          mood: 0.5, rasa: g.state === 'lose' ? 'tawa' : g.state === 'win' ? 'sedih' : g.spotter === s && g.meter > 0.02 ? 'kaget' : '',
           look: clamp(Math.cos(s.a) * 1.6, -1.6, 1.6), t,
           pose: buka ? '' : 'hitung', arms: g.state === 'lose' ? 1 : 0,
         });
@@ -148,7 +148,8 @@ class Magrib extends Panggung {
         c.save(); c.translate(hid ? hid.x + 34 : me.x, (hid ? hid.y + 4 : me.y + 30) - Math.abs(langkah) * 7);
         c.rotate(langkah * 0.05);
         orang(c, 0, 0, 0.64, ME, {
-          mood: g.meter > 0.02 ? 0.2 : 0.95, t, look: Math.cos(me.dir), legs: !hid,
+          mood: 0.95, t, look: Math.cos(me.dir), legs: !hid,
+          rasa: g.state === 'win' ? 'tawa' : g.state === 'lose' ? 'sedih' : g.meter > 0.02 ? 'kaget' : hid ? 'iseng' : '',
           arms: g.state === 'win' ? 1 : 0, pose: lari ? 'lari' : '', langkah,
         });
         c.restore();

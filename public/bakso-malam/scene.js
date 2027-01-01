@@ -1,7 +1,7 @@
 // Gambar Bakso Malam: jalan kampung malam hari, pembeli di seberang gerobak, dan meja racik.
 (function (root) {
 'use strict';
-const { random, clamp } = root.Alat, { TAU, Panggung, bulat, lonjong, kotak, tulis, orang, house, palm, mix2 } = root.Kampung, { BAHAN, SLOTS, READY, SOFT } = root.Sim;
+const { random, clamp } = root.Alat, { TAU, Panggung, bulat, lonjong, kotak, tulis, orang, house, palm, mix2, hewan } = root.Kampung, { BAHAN, SLOTS, READY, SOFT } = root.Sim;
 const BOX = i => ({ x: 134 + (i % 4) * 244, y: 868 + Math.floor(i / 4) * 178 }), POT = [{ x: 178, y: 668 }, { x: 822, y: 668 }], BOWL = { x: 500, y: 690 };
 
 /** Satu bahan, kira-kira selebar 60 x s. */
@@ -101,7 +101,8 @@ class Gerobak extends Panggung {
     c.restore();
   }
   draw(g, dt) {
-    const c = this.mulai(dt), t = this.calm ? 0 : this.t; g.queue.forEach((k, i) => { if (!k) return; const come = Math.min(1, k.age / 0.35), go = k.gone ? Math.max(0, (k.gone - 0.25) / 0.45) : 0, x = SLOTS[i] + (1 - come) * (1 - come) * (i - 1 || 1) * 300 + go * go * (i - 1 || 1) * 420, f = k.left / k.max; orang(c, x, 636, 1.5, k.who, { mood: k.gone ? (k.happy ? 1 : 0) : clamp(f * 1.3, 0, 0.85), t, arms: k.gone && k.happy ? 1 : 0, legs: false }); });
+    const c = this.mulai(dt), t = this.calm ? 0 : this.t; g.queue.forEach((k, i) => { if (!k) return; const come = Math.min(1, k.age / 0.35), go = k.gone ? Math.max(0, (k.gone - 0.25) / 0.45) : 0, x = SLOTS[i] + (1 - come) * (1 - come) * (i - 1 || 1) * 300 + go * go * (i - 1 || 1) * 420, f = k.left / k.max; orang(c, x, 636, 1.5, k.who, { mood: k.gone ? (k.happy ? 1 : 0) : clamp(f * 1.3, 0, 0.85), t, arms: k.gone && k.happy ? 1 : 0, legs: false, pose: k.gone ? '' : k.age < 1.3 ? 'dada' : f < 0.45 ? 'dagu' : '', rasa: k.shake > 0 ? 'kaget' : !k.gone && f < 0.22 ? 'marah' : '' }); });
+    for (const [x, warna, f] of [[346, 'oren', 0], [660, 'hitam', 2.6]]) hewan(c, 'kucing', x, 632 - 26 * Math.max(0, Math.sin(t * 0.5 + f)) * (this.calm ? 0 : 1), 0.95, { t: t + f, warna, lirik: Math.sin(t + f), bayang: false }); // mengintip dari balik gerobak
     c.drawImage(this.back, 0, (this.oy + 536 * this.k) * this.s / this.k, this.back.width, this.back.height, this.L, 536, this.R - this.L, this.B - this.T); g.queue.forEach((k, i) => { if (k && !k.gone && k.age > 0.25) this.pesanan(c, k, SLOTS[i], t); });
     POT.forEach((q, i) => this.panci(c, g.pots[i], q, t)); this.mangkuk(c, g, BOWL.x, BOWL.y);
     BAHAN.forEach((b, i) => { const q = BOX(i), on = g.level.items.includes(b.id), p = this.press[b.id] || 0; this.press[b.id] = Math.abs(p) < dt ? 0 : p - Math.sign(p) * dt; const j = p < 0 ? Math.sin(p * 60) * 6 : 0, s = 1 - Math.max(0, p) * 0.6; c.globalAlpha = on ? 1 : 0.28; for (const [a, o, z] of [[-52, 2, 0.92], [50, 0, 0.92], [0, -8, 1.12]]) bahan(c, b.id, q.x + a + j, q.y - 14 + o, z * 1.15 * s); tulis(c, Alat.t(b.name), q.x, q.y + 57, 36, '#1d2359', null); c.globalAlpha = 1; });

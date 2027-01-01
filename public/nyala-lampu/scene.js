@@ -1,6 +1,6 @@
 (function (root) {
 'use strict';
-const { Lapangan, bentuk, garis, kotak, bulat, lonjong } = Kampung;
+const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang, hewan } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return g.pusat(i); }
@@ -12,7 +12,14 @@ root.Scene = class extends Lapangan {
       garis(c, x, 369, x, 961, 6, '#b58080'); garis(c, 204, y, 796, y, 6, '#b58080');
     }
   }
-  main(c, g) {
+  main(c, g, t) {
+    // Warga menengadah di sela lampion. Makin banyak yang menyala, makin kagum.
+    const nyala = g.lampu.filter(Boolean).length, kagum = nyala === 9 || g.state === 'win';
+    [[56, 40, .74], [352, 1, .76], [648, 45, .76], [944, 46, .74], [-130, 4, .8], [1130, 8, .8]].forEach(([x, who, s], i) => {
+      const siapa = i === 1 ? this.pemain(who) : who;
+      orang(c, x, 1194, s, siapa, { t: t && t + i, mood: .5 + nyala * .05, look: x < 500 ? .7 : -.7, rasa: kagum ? 'kagum' : '', pose: kagum ? (i % 2 ? 'joget' : 'tepuk') : i % 2 ? 'dagu' : 'bawa' });
+    });
+    hewan(c, 'kucing', 500, 1196, .6, { t, warna: 'hitam', lirik: kagum ? 0 : Math.sin(t) });
     g.lampu.forEach((on, i) => {
       const [x, y] = g.pusat(i); c.save(); c.translate(x, y);
       if (this.aksi && !this.calm) {

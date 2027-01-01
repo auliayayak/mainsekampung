@@ -122,7 +122,7 @@ function Main(spec) {
   /** Menu untuk yang datang dari tautan teman: penantangnya menggantikan kalimat pembuka. */
   function tantang() {
     show('#menu .ket', false); show('#tantang', true); $('#harian strong').textContent = Alat.t("Terima tantangan"); $('#tantang strong').textContent = siapa; $('#tantang span').textContent = Alat.t(" menantangmu: {0} poin{1}. Bisa lebih?", ribu(LAWAN.skor), usang() ? Alat.t(" pada {0}", panjang(LAWAN.hari)) : '');
-    const c = $('#tantang canvas').getContext('2d'); c.setTransform(1.5, 0, 0, 1.5, 0, 0); c.clearRect(0, 0, 96, 96); root.Kampung.orang(c, 48, 176, 0.82, root.Kampung.wajah(siapa), { mood: 0.95, t: 0.4 });
+    const c = $('#tantang canvas').getContext('2d'); c.setTransform(1.5, 0, 0, 1.5, 0, 0); c.clearRect(0, 0, 96, 96); root.Kampung.orang(c, 48, 176, 0.82, root.Kampung.wajah(siapa), { mood: 0.95, t: 0.4, rata: true });
   }
   /** Sekali tiap permainan, tepat saat skor penantang terlewati. */
   function salip() { if (!LAWAN || !run || terlewati || !sim.daily || sim.state !== 'play' || sim.score <= LAWAN.skor) return; terlewati = true; intro({ title: Alat.t("{0} terlewati!", siapa), text: Alat.t("Teruskan, perlebar jaraknya."), lama: 2.4 }); }
@@ -274,7 +274,7 @@ function Main(spec) {
       const cv = document.createElement('canvas');
       cv.width = cv.height = 96;
       cv.setAttribute('aria-hidden', 'true');
-      Kampung.orang(cv.getContext('2d'), 48, 134, .61, Kampung.busana(o.wajah, o.kostum), { legs: false });
+      Kampung.orang(cv.getContext('2d'), 48, 134, .61, Kampung.busana(o.wajah, o.kostum), { legs: false, rata: true });
       li.querySelector('span').prepend(cv);
     }
     return li;
@@ -462,7 +462,7 @@ function Main(spec) {
     if (cv.hidden) return;
     const c = cv.getContext('2d');
     c.clearRect(0, 0, 104, 104);
-    Kampung.orang(c, 52, 142, .65, Simpan.pemain, { legs: false });
+    Kampung.orang(c, 52, 142, .65, Simpan.pemain, { legs: false, rata: true });
   }
   addEventListener('progres-akun', () => { pemain(); if (mode === 'menu' && !persiapan) menu(); });
   if (Simpan.wajah != null) fetch('/api/akun').then(r => r.ok ? r.json() : null)

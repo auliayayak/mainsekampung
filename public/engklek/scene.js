@@ -62,7 +62,7 @@ class Aspal extends Panggung {
     c.save(); c.translate(px, lantai - lompat * 70);
     c.rotate(goyah * Math.sin(t * 26) * 0.14 + lompat * Math.sign(b - a) * 0.1);
     orang(c, 0, 0, 0.94, ME, {
-      mood: salah || g.state === 'lose' ? 0.05 : 0.95, t, shadow: false,
+      mood: 0.95, t, shadow: false, rasa: g.state === 'win' ? 'tawa' : salah ? 'kaget' : g.state === 'lose' ? 'sedih' : '',
       pose: g.state === 'win' || salah ? '' : 'engklek', langkah, lompat,
       arms: g.state === 'win' || salah ? 1 : 0, look: Math.sign(b - a) * lompat,
     });

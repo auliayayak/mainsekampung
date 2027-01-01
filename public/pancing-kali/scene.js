@@ -1,6 +1,6 @@
 (function (root) {
 'use strict';
-const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang } = Kampung;
+const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang, hewan } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return [500, 647]; }
@@ -18,7 +18,14 @@ root.Scene = class extends Lapangan {
   }
   main(c, g, t) {
     const pull = g.tali ? Math.sin(Math.PI * g.tali / .8) : 0;
-    orang(c, 220, 395, 1.37, this.pemain(35), { t, look: 1, arms: true });
+    // Keluarga bebek menyeberang jauh di belakang pelampung.
+    const lebar = this.R - this.L + 300, bx = this.L - 150 + (t * 26 + lebar * .78) % lebar;
+    hewan(c, 'bebek', bx, 474, .74, { t, aksi: 'renang' });
+    for (let j = 1; j < 4; j++) hewan(c, 'bebek', bx - 28 - j * 52, 482, .4, { t: t + j, aksi: 'renang' });
+    hewan(c, 'kucing', 66, 394, .95, { t, lirik: 1 });
+    orang(c, 220, 395, 1.37, this.pemain(35), { t, look: 1, pose: 'pancing', rasa: this.raut(g, pull && g.kena ? 'kagum' : '') });
+    lonjong(c, 862, 1130, 104, 34, '#0d5f6c'); lonjong(c, 862, 1121, 100, 32, '#4fb65a');
+    bentuk(c, 'M862 1121 L968 1098 L972 1132Z', '#1d7f9b'); hewan(c, 'kodok', 846, 1119, 1.05, { t, bayang: false });
     garis(c, 281, 241, 500, 79, 21, tinta); garis(c, 281, 239, 500, 77, 12, '#ffb349');
     const y = 735 - pull * 367;
     garis(c, 500, 80, 500, y, 6, '#fff');

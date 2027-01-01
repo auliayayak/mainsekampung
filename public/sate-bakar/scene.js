@@ -1,12 +1,11 @@
 (function (root) {
 'use strict';
-const { Lapangan, garis, kotak, bulat, lonjong, tulis, orang, mix } = Kampung;
+const { Lapangan, garis, kotak, bulat, lonjong, tulis, orang, mix, hewan } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return [g.pusat(i)[0], 509]; }
   latar(c) {
     this.kampung(c, 386, '#46347c', '#874334', true);
-    orang(c, 471, 486, 1.72, 39, { arms: true });
     for (let x = -30; x < 33; x++) kotak(c, x * 120, this.T - 100, 121, 143 - this.T, 36, x % 2 ? '#ffc443' : '#ec4736');
     kotak(c, 9, 414, 982, 542, 58, tinta); kotak(c, 23, 432, 954, 499, 44, '#682538');
     const r = Alat.random(11);
@@ -14,6 +13,12 @@ root.Scene = class extends Lapangan {
     for (let y = 481; y < 941; y += 71) garis(c, 20, y, 975, y, 18, tinta);
   }
   main(c, g, t) {
+    // Penjual mengipasi arang dari balik panggangan. Ia panik kalau ada tusuk yang hampir gosong.
+    const gosong = g.sate.some(s => s.panas > 1.45), { L, R } = this;
+    c.save(); c.beginPath(); c.rect(L, this.T, R - L, 414 - this.T); c.clip();
+    orang(c, 471, 486, 1.72, 39, { t, pose: 'bawa', bawa: 'kipas', look: Math.sin(t * .8) * .8, rasa: this.raut(g, gosong ? 'kaget' : '') });
+    c.restore();
+    hewan(c, 'kucing', 176, 418, 1.05, { t, lirik: 1, bayang: false }); hewan(c, 'kucing', 800, 418, .95, { t: t + 2, lirik: -1, warna: 'hitam', bayang: false });
     g.sate.forEach((s, i) => {
       const [x] = g.pusat(i);
       c.save(); c.translate(x, 686);

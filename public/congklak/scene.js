@@ -1,7 +1,7 @@
 // Gambar Congklak: teras rumah, tikar, papan kayu ukir, dan biji kerang. Layar tegak memakai papan tegak.
 (function (root) {
 'use strict';
-const { random, clamp } = root.Alat, { TAU, Panggung, bulat, lonjong, kotak, tulis, orang, palm, house, SKY } = root.Kampung;
+const { random, clamp } = root.Alat, { TAU, Panggung, bulat, lonjong, kotak, tulis, orang, palm, house, SKY, hewan } = root.Kampung;
 function kerang(c, x, y, a, s = 1, k = 0) { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); lonjong(c, -2, 3, 12, 8.5, 'rgba(50,16,16,.4)'); lonjong(c, 0, 0, 12, 8.5, ['#e8d2a6', '#f4e6c8', '#dcb98a'][k % 3]); lonjong(c, 0, -1, 10, 6.5, ['#fff6de', '#ffffff', '#f7dfb8'][k % 3]); c.strokeStyle = '#a5673b'; c.lineWidth = 2; c.beginPath(); c.moveTo(-7, 0); c.quadraticCurveTo(0, 2.5, 7, 0); c.stroke(); c.restore(); }
 
 class Teras extends Panggung {
@@ -11,7 +11,7 @@ class Teras extends Panggung {
     if (i === 7) return { x: 1150, y: 590 }; if (i === 15) return { x: 150, y: 590 }; return i < 7 ? { x: 296 + i * 118, y: 672 } : { x: 296 + (14 - i) * 118, y: 508 };
   }
   pick(p) { let best = null, d = this.tall ? 66 : 74; for (let i = 0; i < 16; i++) { if (i === 7 || i === 15) continue; const q = this.pos(i), e = Math.hypot(p.x - q.x, p.y - q.y); if (e < d) { d = e; best = i; } } return best; }
-  mulaiGame() { this.hx = null; }
+  mulaiGame() { this.hx = null; this.kaget = this.girang = -9; }
   latar(c) {
     const { L, T, R, B } = this, w = R - L, floor = this.tall ? 196 : 400, rnd = random(9), g = c.createLinearGradient(0, T, 0, floor); g.addColorStop(0, '#5a5fb4'); g.addColorStop(0.6, '#ffa57c'); g.addColorStop(1, '#ffd564'); c.fillStyle = g; c.fillRect(L, T, w, floor - T + 2); bulat(c, L + w * 0.76, floor - 150, 62, '#fff0a0');
     for (let x = L; x < R + 90; x += 300) palm(c, x + rnd() * 100, floor, 200 + rnd() * 50, rnd, false); for (let x = L - 40; x < R + 40;) { const hw = 200 + rnd() * 110; house(c, x, hw, floor - 134 + rnd() * 24, floor, rnd, false); x += hw + 20; }
@@ -28,12 +28,16 @@ class Teras extends Panggung {
   }
   handle(e, g) {
     const q = e.i != null ? this.pos(e.i) : null; if (e.type === 'taruh') { this.percik(q.x, q.y, 2, ['#fff3c0'], 90); if (e.i === 7) this.percik(q.x, q.y, 6, ['#ffd23f', '#fff'], 180); }
-    if (e.type === 'tembak') { const s = this.pos(e.side ? 15 : 7); this.percik(q.x, q.y, 16, ['#ffd23f', '#fff', '#e6266e'], 340); this.kata(q.x, q.y - 50, Alat.t("Tembak {0}!", e.n), e.side ? '#ffb3aa' : '#ffd23f', 62); this.getar(8); } if (e.type === 'lagi') this.kata(this.tall ? 360 : 650, this.tall ? 700 : 590, g.duo ? Alat.t("Pemain {0} main lagi", e.side + 1) : e.side ? Alat.t("{0} main lagi", g.level.foe) : Alat.t("Main lagi!"), e.side ? '#ffb3aa' : '#ffd23f', this.tall ? 52 : 70);
+    if (e.type === 'tembak') { this[e.side ? 'girang' : 'kaget'] = this.t; const s = this.pos(e.side ? 15 : 7); this.percik(q.x, q.y, 16, ['#ffd23f', '#fff', '#e6266e'], 340); this.kata(q.x, q.y - 50, Alat.t("Tembak {0}!", e.n), e.side ? '#ffb3aa' : '#ffd23f', 62); this.getar(8); } if (e.type === 'lagi') this.kata(this.tall ? 360 : 650, this.tall ? 700 : 590, g.duo ? Alat.t("Pemain {0} main lagi", e.side + 1) : e.side ? Alat.t("{0} main lagi", g.level.foe) : Alat.t("Main lagi!"), e.side ? '#ffb3aa' : '#ffd23f', this.tall ? 52 : 70);
     if (e.type === 'kosong') this.kata(q.x, q.y - 50, Alat.t("Kosong"), '#fff', 40); if (e.type === 'bukan') this.kata(this.tall ? 360 : 650, this.tall ? 700 : 590, g.duo ? Alat.t("Pilih yang putih") : this.tall ? Alat.t("Lubangmu di kiri") : Alat.t("Lubangmu di bawah"), '#fff', 48); if (e.type === 'win') { const s = this.pos(g.duo && g.show[15] > 49 ? 15 : 7); this.percik(s.x, s.y - 40, 70, ['#e6266e', '#ffd23f', '#12a59b', '#fff'], 700, 'kertas'); }
   }
   biji(c, i, n) { const q = this.pos(i), big = i === 7 || i === 15, r = big ? 52 : this.tall ? 25 : 31, show = Math.min(n, big ? 34 : 13), rnd = random(i * 77 + 5); for (let k = 0; k < show; k++) { const a = k * 2.4 + rnd(), d = Math.sqrt((k + 0.4) / Math.max(show, 5)) * r; kerang(c, q.x + Math.cos(a) * d, q.y + Math.sin(a) * d, rnd() * 3, 1, k); } }
   draw(g, dt) {
-    const c = this.mulai(dt), t = this.t, tall = this.tall, fx = tall ? 360 : 650, fy = tall ? 236 : 440; const think = !g.duo && g.side === 1 && !g.steps.length && g.state === 'play'; c.save(); c.beginPath(); c.rect(this.L, this.T, this.R - this.L, (tall ? 214 : 420) - this.T); c.clip(); orang(c, fx, fy + (tall ? 18 : 30), tall ? 0.95 : 1.42, g.duo ? g.side : g.level.who, { mood: g.duo ? 1 : g.state === 'win' && !g.daily ? 0.05 : g.state === 'lose' ? 1 : g.mood, t: this.calm ? 0 : t, legs: false, look: think ? Math.sin(t * 2.4) : 0, arms: g.state === 'lose' ? 1 : 0 }); c.restore(); if (think) for (let i = 0; i < 3; i++) bulat(c, fx + (tall ? 70 : 104) + i * 24, fy - (tall ? 190 : 280) - Math.abs(Math.sin(t * 4 - i * 0.6)) * 12, 8, '#fff');
+    const c = this.mulai(dt), t = this.t, tall = this.tall, fx = tall ? 360 : 650, fy = tall ? 236 : 440; const think = !g.duo && g.side === 1 && !g.steps.length && g.state === 'play', kt = this.calm ? 0 : t;
+    const rasa = g.duo ? '' : g.state === 'win' && !g.daily ? 'sedih' : t - this.kaget < 1.4 ? 'kaget' : t - this.girang < 1.4 ? 'tawa' : '';
+    if (tall) { hewan(c, 'kucing', 118, 198, 0.66, { t: kt, lirik: 1 }); hewan(c, 'ayam', 606, 198, 0.62, { t: kt, arah: -1, aksi: 'patuk' }); }
+    else { hewan(c, 'kucing', 176, 410, 1.05, { t: kt, lirik: 1 }); hewan(c, 'ayam', 1122, 410, 1, { t: kt, arah: -1, aksi: rasa === 'kaget' ? 'kokok' : 'patuk' }); }
+    c.save(); c.beginPath(); c.rect(this.L, this.T, this.R - this.L, (tall ? 214 : 420) - this.T); c.clip(); orang(c, fx, fy + (tall ? 18 : 30), tall ? 0.95 : 1.42, g.duo ? g.side : g.level.who, { mood: g.duo ? 1 : g.state === 'win' && !g.daily ? 0.05 : g.state === 'lose' ? 1 : g.mood, t: this.calm ? 0 : t, legs: false, look: think ? Math.sin(t * 2.4) : 0, rasa, pose: think ? 'dagu' : rasa === 'tawa' ? 'tepuk' : '', arms: g.state === 'lose' ? 1 : 0 }); c.restore(); if (think) for (let i = 0; i < 3; i++) bulat(c, fx + (tall ? 70 : 104) + i * 24, fy - (tall ? 190 : 280) - Math.abs(Math.sin(t * 4 - i * 0.6)) * 12, 8, '#fff');
     const ready = g.ready(); for (let i = 0; i < 16; i++) {
       const q = this.pos(i), n = g.show[i], big = i === 7 || i === 15, r = big ? 76 : tall ? 45 : 53, can = ready && !big && (g.side ? i >= 8 : i < 7) && n; if (can) { const on = g.keys ? g.cursor === i : g.hover === i; c.strokeStyle = on ? '#fff' : `rgba(255,255,255,${0.8 + 0.2 * Math.sin(t * 4 + i * 0.5)})`; c.lineWidth = on ? 13 : 8; c.beginPath(); c.arc(q.x, q.y, r + 7, 0, TAU); c.stroke(); } if (i === g.at) { c.strokeStyle = g.side ? '#ff8a7c' : '#ffd23f'; c.lineWidth = 9; c.beginPath(); c.arc(q.x, q.y, r + 6, 0, TAU); c.stroke(); } this.biji(c, i, n);
       if (big) { tulis(c, String(n), q.x, q.y, 58, i === 7 ? '#ffd23f' : '#fff'); if (tall) tulis(c, g.duo ? (i === 7 ? "P1" : "P2") : i === 7 ? Alat.t("Kamu") : g.level.foe, q.x + (i === 7 ? -178 : 178), q.y + (i === 7 ? 34 : -34), 34, '#fff'); else tulis(c, g.duo ? (i === 7 ? "P1" : "P2") : i === 7 ? Alat.t("Kamu") : g.level.foe, q.x + (i === 7 ? -10 : 10), q.y + 206, 36, '#fff'); } else { const mine = i < 7; tulis(c, String(n), q.x + (tall ? (mine ? -86 : 86) : 0), q.y + (tall ? 0 : mine ? 76 : -76), 32, n ? '#fff' : '#d99a86'); }

@@ -1,10 +1,11 @@
 (function (root) {
 'use strict';
-const { Lapangan, bentuk, garis, jajan, kotak, bulat, lonjong, orang } = Kampung;
+const { Lapangan, bentuk, garis, jajan, kotak, bulat, lonjong, orang, hewan } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return [190 + i * 310, 704]; }
   latar(c) {
+    this.langit = 210; // burung lewat di atas buah yang jatuh
     this.kampung(c, 855, '#4dbde7', '#8ecc45');
     for (const x of [6, 994]) {
       garis(c, x, 30, x, 919, 116, '#814731');
@@ -17,6 +18,9 @@ root.Scene = class extends Lapangan {
     for (let i = 0; i < 3; i++) lonjong(c, 190 + i * 310, 1130, 130, 27, '#488b40');
   }
   main(c, g, t) {
+    hewan(c, 'kambing', 66, 1000, .92, { t, aksi: 'makan', warna: 'putih' });
+    hewan(c, 'ayam', 944, 992, .82, { t, warna: 'betina', arah: -1, aksi: 'patuk' });
+    for (const [x, f] of [[866, 0], [1002, 1.4]]) hewan(c, 'anakayam', x, 1014, .9, { t: t + f, arah: -1, aksi: 'patuk' });
     for (const b of g.buah) {
       const x = 190 + b.lane * 310;
       garis(c, x, b.y - 98, x, b.y - 158, 10, '#fff6d891');
@@ -34,7 +38,7 @@ root.Scene = class extends Lapangan {
         c.restore();
       }
     }
-    orang(c, g.x, 1130, 1.17, this.pemain(32), { arms: true, look: g.lane - 1, t });
+    orang(c, g.x, 1130, 1.17, this.pemain(32), { arms: true, look: g.lane - 1, t, rata: true, rasa: this.raut(g) });
     const pantul = this.gerak('pas', .36);
     c.save(); c.translate(g.x, 837 + 31 * pantul);
     for (let j = 0; j < Math.min(3, g.hits); j++)

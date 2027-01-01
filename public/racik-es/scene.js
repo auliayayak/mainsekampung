@@ -1,6 +1,6 @@
 (function (root) {
 'use strict';
-const { Lapangan, bentuk, garis, jajan, kotak, bulat, lonjong, tulis, orang } = Kampung;
+const { Lapangan, bentuk, garis, jajan, kotak, bulat, lonjong, tulis, orang, hewan } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return [177 + i * 323, 858]; }
@@ -8,10 +8,13 @@ root.Scene = class extends Lapangan {
     this.kampung(c, 680, '#ff9cb1', '#b95449');
     for (let i = -20; i < 28; i++) kotak(c, i * 130, this.T - 200, 131, 225 - this.T, 45, i % 2 ? jambu : '#fff5d6');
     for (let y = 692; y < this.B; y += 94) garis(c, this.L, y, this.R, y, 5, '#8e3841');
-    orang(c, 218, 704, 1.72, 28, { arms: true, look: 1 });
-    orang(c, 782, 704, 1.59, 33, { look: -1 });
   }
-  main(c, g) {
+  main(c, g, t) {
+    // Dua pembeli: ikut mengingat resep, lalu bereaksi pada hasilnya.
+    const rasa = this.raut(g), senang = rasa === 'tawa';
+    orang(c, 206, 704, 1.72, 28, { t, look: 1, rasa, pose: senang ? 'joget' : g.lihat ? 'dagu' : 'tunjuk' });
+    orang(c, 800, 704, 1.59, 33, { t, look: -1, rasa: rasa || (g.lihat ? 'kagum' : ''), pose: senang ? 'tepuk' : g.lihat ? 'pinggang' : 'dada' });
+    hewan(c, 'kucing', 944, 790, .86, { t, warna: 'hitam', lirik: -1 });
     tulis(c, Alat.t(g.lihat ? 'Ingat!' : 'Giliranmu!'), 500, 81, 54);
     g.resep.forEach((v, i) => {
       const x = 500 + (i - (g.resep.length - 1) / 2) * 166;

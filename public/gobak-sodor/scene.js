@@ -1,7 +1,7 @@
 // Lapangan tanah di depan rumah. Koordinat jalur sama dengan sasaran ketukan.
 (function (root) {
 'use strict';
-const { Panggung, orang, bulat, lonjong, house, palm, cloud, TAU } = root.Kampung;
+const { Panggung, orang, bulat, lonjong, house, palm, cloud, TAU, hewan, penonton } = root.Kampung;
 const X = lane => 500 + lane * 290, Y = (g, row) => 1210 - row * 900 / g.level.rows;
 const kapur = '#fff7d8', tinta = '#262455', kuning = '#ffd23f';
 function garis(c, x, y, u, v, warna, w) {
@@ -68,6 +68,11 @@ class Lapangan extends Panggung {
     c.lineCap = 'round';
     const u = m ? Math.min(1, m.elapsed / Sim.LANGKAH) : 0, f = m?.blocked ? 0.45 * Math.sin(u * Math.PI) : u;
     const x = X(m ? m.from + (m.lane - m.from) * Math.min(1, u * 2) : g.lane), y = Y(g, g.row + g.dir * f);
+    // Penonton dan ternak tetap di luar garis lapangan.
+    [[150, 9], [300, 23], [706, 12], [858, 45], [-90, 3], [-210, 20], [1090, 17], [1210, 36]].forEach(([px, who], i) => penonton(c, px, 204, 0.5, who, { t: t && t + i, giliran: i + 2, look: px < 500 ? 0.8 : -0.8 }));
+    hewan(c, 'kucing', 430, 206, 0.5, { t, warna: 'hitam' }); hewan(c, 'ayam', 580, 206, 0.5, { t, arah: -1, aksi: 'patuk' });
+    if (this.L < -90) hewan(c, 'kambing', -130, 760, 1, { t, aksi: 'makan' });
+    if (this.R > 1090) { hewan(c, 'ayam', 1120, 620, 0.9, { t, arah: -1, warna: 'betina', aksi: 'patuk' }); hewan(c, 'anakayam', 1068, 650, 0.9, { t, arah: -1, aksi: 'patuk' }); }
     const pemain = [];
     for (let i = 0; i < g.level.rows; i++) {
       const gy = Y(g, i + 0.5), gx = X(g.guard(i)), aktif = i === g.next;
@@ -87,7 +92,7 @@ class Lapangan extends Panggung {
         c.beginPath(); c.ellipse(x, y, 65, 29, 0, 0, TAU); c.strokeStyle = tinta; c.lineWidth = 18; c.stroke(); c.strokeStyle = kuning; c.lineWidth = 10; c.stroke();
       }
       orang(c, p.x, p.y - hop, p.aku ? 0.62 : 0.55, p.who, {
-        t, mood: p.aku && m?.blocked ? 0 : 0.85, shadow: false,
+        t, mood: 0.85, rasa: p.aku ? (g.state === 'win' ? 'tawa' : m?.blocked || g.state === 'lose' ? 'kaget' : '') : m?.blocked && p.aktif ? 'tawa' : '', shadow: false,
         pose: p.aktif ? 'jaga' : berlari ? 'lari' : '', langkah,
         look: p.aku ? (m ? Math.sign(m.lane - m.from) : 0) : Math.sign(x - p.x),
       });

@@ -17,7 +17,7 @@ const lain = [...semua.slice(i + 1), ...semua.slice(0, i)].map(s => ({ slug: s, 
 const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
 ---
 <Page kamus={kamus} title={t('{0} di Main Sekampung', game.name + ': ' + game.kind)} description={game.description} image={`img/${slug}.jpg`} kelas="main" data={{ '@type': 'VideoGame', name: game.name, description: game.description, genre: game.kind, url: new URL(url(`/main/${slug}`), Astro.site), image: new URL(`/img/${slug}.jpg`, Astro.site), inLanguage: lang, gamePlatform: 'Web browser', playMode: katalog[slug].duo ? ['SinglePlayer', 'MultiPlayer'] : 'SinglePlayer', isAccessibleForFree: true }} gaya={['inti/main.css']}
-  skrip={['inti/alat.js', 'inti/simpan.js', `${slug}/sim.js`, 'inti/kampung.js', `${slug}/scene.js`, 'inti/suara.js', 'inti/kartu.js', 'inti/main.js', `${slug}/game.js`]}>
+  skrip={['inti/alat.js', 'inti/simpan.js', `${slug}/sim.js`, 'inti/kampung.js', 'inti/hewan.js', `${slug}/scene.js`, 'inti/suara.js', 'inti/kartu.js', 'inti/main.js', `${slug}/game.js`]}>
 <main id="game" data-berdua={katalog[slug].duo} data-slug={slug} data-medali={JSON.stringify(lencanaUmum.map(nama => t(nama)))} data-api={`/api/${slug}`} data-url={url(`/main/${slug}`)} data-seni={berkas(`img/${slug}.jpg`)} data-lain={JSON.stringify(lain)}>
   <canvas id="langit" aria-label={t('Arena {0}', game.name)}></canvas>
 

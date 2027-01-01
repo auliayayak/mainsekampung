@@ -88,6 +88,12 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 
 Bintang, favorit dan riwayat tamu tersimpan di browser. Keluar dari akun untuk melihatnya lagi. Favorit dan riwayat akun juga hanya tersimpan di perangkat itu. Masuk dengan Google untuk menyimpan progres akun, profil, rekor tantangan harian dan lencana lintas perangkat. Bintang terbaik dan hari yang terbuka disatukan setelah perangkat tersambung kembali. Pemain tamu tetap bisa mengirim skor.
 
+## Warganya
+
+<img src="docs/gambar/warga.png" alt="Enam puluh warga kampung dengan tubuh, wajah, dan barang bawaan yang berbeda" width="100%">
+
+Ada 60 warga: bocah ompong, kakek bertongkat, sampai tukang sate yang tidak lepas dari kipasnya. Mereka tertawa, kaget, atau kesal mengikuti permainanmu. Di sekitarnya ada kucing, ayam, bebek, dan kambing kampung.
+
 ## Di balik layar
 
 [Astro](https://astro.build), Firestore, HTML, CSS, dan JavaScript murni. Tidak ada mesin game, dan tidak ada framework JavaScript yang dikirim ke browser. Semua gambar, musik, dan efek suara dibuat lewat kode. Tidak ada berkas gambar di dalam game: rumah, layangan, sampai kuah baksonya digambar langsung ke canvas.
@@ -113,6 +119,7 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 | Aturan, gambar, dan teks tiap game | `public/<kunci>/sim.js`, `scene.js`, `game.js` |
 | Kerangka bersama: menu, hari, jeda, kirim skor | `public/inti/main.js`, `main.css` |
 | Gambar bersama: langit, rumah, orang, percikan | `public/inti/kampung.js` |
+| Hewan kampung dan barang bawaan warga | `public/inti/hewan.js` |
 | Suara dan musik | `public/inti/suara.js` |
 | Angka acak, waktu, dan nyawa | `public/inti/alat.js` |
 | Halaman game (satu untuk semua) | `src/pages/main/[game].astro` |
@@ -148,6 +155,8 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
 - Warna ada di `:root` dalam `public/css/site.css`. Jambu untuk tombol utama, kunyit untuk tombol kedua, malam untuk garis tepi dan teks.
 - Judul memakai Chango putih bergaris tepi malam. Teks dan angka memakai Gabarito.
 - Tiap game punya latar dan warna utama sendiri; orang, rumah, dan pohon diambil dari `inti/kampung.js` supaya tetap satu kampung.
+- Tiap warga punya tubuh, ciri wajah, dan barang bawaan sendiri (`SOSOK`). Panggil `orang` dengan `pose` dan `rasa` supaya warga ikut bereaksi pada permainan, dan `penonton` untuk kerumunan. Pakai `rata: true` kalau tinggi badan menentukan permainan atau bingkai potret.
+- Hewan hanya penghias. Taruh di luar jalur dan sasaran, supaya tidak disangka rintangan.
 - Teks kecil di dalam gambar game memakai ukuran minimal 36 pada arena selebar 1000, supaya setinggi 14 px di HP.
 - Teks: bahasa sehari-hari, pendek, sedikit bercanda. Kalau pemain kalah, sebutkan apa yang bisa dicoba.
 

@@ -108,7 +108,7 @@ function kid(c, k, t) {
   kotak(c, -10, -3, 20, 6, 2, '#8b4926'); kotak(c, -6, -6, 12, 12, 2, '#eda74e');
   kotak(c, -4, -5, 8, 10, 1, '#fffde2'); c.restore();
   c.translate(0, -70 * s); c.scale(0.45 * s, 0.45 * s);
-  kepala(c, d, k.angry ? 0.1 : pull ? 0.52 : 0.9, dir * 1.3, false);
+  kepala(c, d, pull ? 0.52 : 0.9, dir * 1.3, false, k.angry ? 'marah' : k.alive === false ? 'sedih' : k.hp / k.max < 0.3 ? 'kaget' : '');
   c.restore();
   // Ujung benang tetap di (k.hx, HAND).
   c.beginPath(); c.moveTo(dir * 10 * s * w + lean, -50 * s);
@@ -231,19 +231,7 @@ class Scene {
     if (this.waktu) {
       // Seekor kucing lewat di tepi jalan. Bentuk tetap terbaca saat gerak dikurangi.
       const t = this.calm ? 0 : this.t;
-      c.save(); c.translate(((t * 45 + W * .35) % (W + 180)) - 90, 960);
-      const bulu = bulan ? '#80536a' : '#c8612f';
-      for (const i of [-1, 1]) {
-        const kaki = Math.sin(t * 11) * i * 6;
-        Kampung.garis(c, i * 15, -15, i * 15 + kaki, -2, 8, bulu);
-      }
-      c.lineCap = 'round'; c.strokeStyle = bulu; c.lineWidth = 9;
-      c.beginPath(); c.moveTo(-18, -15); c.quadraticCurveTo(-57, -21, -42 + Math.sin(t * 2) * 8, -48); c.stroke();
-      Kampung.lonjong(c, 0, -17, 27, 14, bulu);
-      Kampung.bentuk(c, 'M9 -33 L8 -53 L23 -44 L39 -54 L40 -33Z', bulu);
-      Kampung.bulat(c, 24, -30, 17, bulu);
-      for (const o of [-1, 1]) Kampung.bulat(c, 27 + o * 7, -30, 2.7, bulan ? '#ffdf86' : '#29163b');
-      c.restore();
+      Kampung.hewan(c, 'kucing', ((t * 45 + W * .35) % (W + 180)) - 90, 962, .62, { t: t || .2, aksi: 'jalan', warna: bulan ? 'hitam' : 'oren' });
       if (bulan || this.waktu === 'senja') for (let i = 0; i < 16; i++) {
         const x = W * (i + .5) / 16 + Math.sin(t + i) * 25, y = 715 + Math.cos(t * .8 + i * 4) * 114;
         const r = 3 + 1.4 * Math.sin(t * 2 + i * 5);

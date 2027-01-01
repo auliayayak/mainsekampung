@@ -1,6 +1,6 @@
 (function (root) {
 'use strict';
-const { Lapangan, garis, kotak, bulat, lonjong } = Kampung;
+const { Lapangan, garis, kotak, bulat, lonjong, orang, hewan } = Kampung;
 const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
 root.Scene = class extends Lapangan {
   tunjuk(g, i) { return g.pusat(i); }
@@ -18,6 +18,9 @@ root.Scene = class extends Lapangan {
     }
   }
   main(c, g, t) {
+    // Petani mengawasi dari pematang bersama ayamnya.
+    orang(c, 346, 292, .98, this.pemain(42), { t, pose: 'bawa', bawa: 'sapu', rasa: this.raut(g), look: .6 });
+    hewan(c, 'ayam', 654, 286, .8, { t, arah: -1, aksi: this.raut(g) === 'tawa' ? 'kokok' : 'patuk' });
     const [x, y] = g.pusat(g.hama), [a, b] = g.pusat(g.kupu);
     for (const d of [-1, 1]) {
       lonjong(c, a + d * 50, b - 28, 41, 68, tinta, d * .72);

@@ -127,7 +127,7 @@ class Jalan extends Panggung {
   halte(c, s, y, t) {
     kotak(c, 52, y - 126, 150, 176, 14, SH); kotak(c, 62, y - 138, 150, 176, 14, mix2(WARNA[s.kind])); kotak(c, 62, y - 142, 150, 172, 14, WARNA[s.kind]); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(62, y - 60, 150, 10); lambang(c, s.kind, 137, y - 92, 34); tulis(c, NAMA[s.kind], 137, y - 26, 37, '#fff', '#1d2359');
     if (!s.done) { c.strokeStyle = '#ffd23f'; c.lineWidth = 9; c.setLineDash([26, 18]); c.lineDashOffset = -t * 40; c.beginPath(); c.roundRect(252, y - 100, 194, 200, 20); c.stroke(); c.setLineDash([]); }
-    s.wait.forEach((p, i) => { const x = 92 + i * 52, q = y + 128; orang(c, x, q, 0.56, p.who, { mood: 0.8, t: this.calm ? 0 : t + i, arms: 1 }); lambang(c, p.to, x, q + 28, 20); });
+    s.wait.forEach((p, i) => { const x = 92 + i * 52, q = y + 128; orang(c, x, q, 0.56, p.who, { mood: 0.8, t: this.calm ? 0 : t + i, pose: i % 2 ? 'tunjuk' : 'dada' }); lambang(c, p.to, x, q + 28, 20); });
   }
   draw(g, dt) {
     const c = this.mulai(dt), t = this.calm ? 0 : this.t; this.tanah(c, g); const seen = o => { const y = g.y(o); return y > this.T - 200 && y < this.B + 200; };

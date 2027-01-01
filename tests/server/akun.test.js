@@ -60,7 +60,7 @@ test('daftar sekali, profil lintas sesi dan lencana hanya dari transaksi sah', a
     await assert.rejects(ubah(ref, { nama: 'Ayu', wajah: 31, kostum: 3 }));
     assert.ok(p.diraih['sate-bakar']);
     assert.equal(p.rekor['sate-bakar'], 1000);
-    assert.equal(p.lencana.length, 36);
+    assert.equal(p.lencana.length, 37);
     assert.deepEqual(p.lencana.slice(0, 5), [true, true, true, false, false]);
     assert.equal(profil((await (await pengguna(db, await masuk(db, 'orang-2'))).get()).data()).main, 0);
 });

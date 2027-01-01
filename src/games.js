@@ -188,4 +188,10 @@ export default {
         description: 'Tahan untuk membuka mulut, bidik kerupuk yang berayun, lalu lepas untuk menggigit. Jangan sampai talinya putus. Lomba makan kerupuk tujuh belasan, gratis di browser.',
         limits: { hit: 200, bonus: 150, max_hits: 300, max_bonus: 40, seconds_per_hit: 0.4 },
     },
+    'kunang-kunang': {
+        name: 'Kunang-Kunang', kind: 'tarik lingkaran',
+        tagline: 'Lingkari cahayanya, tawonnya jangan ikut.',
+        description: 'Tarik selendang mengelilingi kunang-kunang di sawah, kumpulkan di toples, lalu lepaskan lagi. Awas tawon dan kelelawar. Main malam hari, gratis di browser.',
+        limits: { hit: 60, bonus: 150, max_hits: 400, max_bonus: 40, seconds_per_hit: 0.25 },
+    },
 };

@@ -13,6 +13,7 @@ const LEVELS = [
   { title: 'Halaman sempit', marbles: 10, goal: 8, shots: 6, stones: 4, puddles: 1, heavy: 1, hint: 'Pakai pantulan pagar bambu.' },
   { title: 'Juara kampung', marbles: 12, goal: 11, shots: 8, stones: 3, puddles: 2, heavy: 3, hint: 'Hampir semuanya harus keluar.' },
 ];
+const RONDE = 5;
 const HARIAN = { marbles: 10, goal: 0, shots: 12, stones: 2, puddles: 1, heavy: 2 };
 
 /** Satu langkah fisika. Dipakai permainan dan juga khayalan pilot. */
@@ -40,8 +41,15 @@ function gerak(w, dt, hit) {
 
 class Game extends Dasar {
   constructor(opts) {
-    super(opts, LEVELS, HARIAN); this.shots = this.level.shots; this.balls = [{ x: CX, y: 1010, vx: 0, vy: 0, r: BIG, m: 1.6, me: true }]; this.stones = []; this.puddles = [];
+    super(opts, LEVELS, HARIAN);
+    this.duo = !!opts.duo && !this.daily;
+    if (this.duo) {
+      this.level = { marbles: 8, stones: 0, puddles: 0, shots: RONDE * 2 };
+      this.side = 0; this.round = 1; this.points = [0, 0];
+    }
+    this.shots = this.level.shots; this.balls = [{ x: CX, y: 1010, vx: 0, vy: 0, r: BIG, m: 1.6, me: true }]; this.stones = []; this.puddles = [];
     this.aim = null; this.angle = -Math.PI / 2; this.charge = 0; this.turning = 0; this.charging = false; this.rolling = false; this.inShot = 0; this.rest = 0; this.rack = 0; this.fill();
+    if (this.duo) this.awalRonde = this.balls.map(b => ({ ...b }));
   }
   get me() { return this.balls[0]; }
   fill() {
@@ -54,7 +62,29 @@ class Game extends Dasar {
     for (let i = 0; i < L.marbles; i++) { const heavy = i < (L.heavy || 0), r = heavy ? 36 : SMALL; for (let n = 0; n < 200; n++) { const a = this.rnd() * 6.283, d = Math.sqrt(this.rnd()) * (L.cluster ? 110 + n * 0.6 : R - 60), x = CX + Math.cos(a) * d, y = CY + Math.sin(a) * d; if (free(x, y, r) || n === 199) { this.balls.push({ x, y, vx: 0, vy: 0, r, m: heavy ? 2.6 : 1, heavy, color: Math.floor(this.rnd() * 7), spin: this.rnd() * 6 }); break; } } }
   }
   get left() { return this.balls.length - 1; }
-  out(b) { this.inShot++; this.hits++; const n = 100 * Math.min(5, this.inShot); this.score += n; this.emit('keluar', { x: b.x, y: b.y, vx: b.vx, vy: b.vy, ball: b, n, combo: this.inShot }); }
+  out(b) {
+    this.inShot++; this.hits++;
+    const n = this.duo ? 1 : 100 * Math.min(5, this.inShot);
+    if (this.duo) this.points[this.side] += n;
+    this.score += n;
+    this.emit('keluar', { x: b.x, y: b.y, vx: b.vx, vy: b.vy, ball: b, n, combo: this.inShot });
+  }
+
+  // Pulihkan susunan sebelum sentilan P1. Baru undi susunan berikutnya setelah P2.
+  gantiPemain() {
+    if (!this.shots) return this.finish('win', this.points[0] === this.points[1] ? 'seri' : 'selesai');
+    this.side = 1 - this.side;
+    if (this.side === 1) {
+      this.balls = this.awalRonde;
+    } else {
+      this.round++;
+      Object.assign(this.me, { x: CX, y: 1010, vx: 0, vy: 0, spin: 0 });
+      this.fill();
+      this.awalRonde = this.balls.map(b => ({ ...b }));
+    }
+    this.angle = -Math.PI / 2; this.aim = null; this.key('', false);
+    this.emit('giliran', { side: this.side, round: this.round });
+  }
 
   /* kendali: tarik ke belakang lalu lepas, atau panah untuk arah dan Spasi untuk tenaga */
   ready() { return this.state === 'play' && !this.rolling && this.shots > 0; }
@@ -77,13 +107,14 @@ class Game extends Dasar {
     if (this.clock(dt)) { gerak(this, dt); return; }
     if (this.turning) this.angle += this.turning * dt * 1.3; if (this.charging) { this.chargeT += dt; this.charge = 0.5 - 0.5 * Math.cos(this.chargeT * 2.6); }
     if (!this.rolling) return;
-    const moving = gerak(this, dt, (kind, b, v) => { if (v > 45) this.emit(kind, { x: b.x, y: b.y, v }); }); this.rest = moving ? 0 : this.rest + dt; if (this.rest < 0.12) return;
+    const moving = gerak(this, dt, (kind, b, v) => { if (v > 45) this.emit(kind, { x: b.x, y: b.y, v }); }); this.rest = moving ? 0 : this.rest + dt; if (this.rest < (this.duo ? 0.45 : 0.12)) return;
     this.rolling = false; this.emit('diam', { n: this.inShot });
+    if (this.duo) return this.gantiPemain();
     if (!this.daily && this.hits >= this.level.goal) { this.bonusShots = this.shots; this.finish('win', 'cukup'); return; }
     if (this.left === 0) { this.fill(); this.emit('isi', {}); }
     if (this.shots <= 0) this.finish(this.daily ? 'win' : 'lose', 'habis');
   }
-  stars() { return this.state !== 'win' || this.daily ? 0 : this.shots >= 2 ? 3 : this.shots >= 1 ? 2 : 1; }
+  stars() { return this.state !== 'win' || this.daily || this.duo ? 0 : this.shots >= 2 ? 3 : this.shots >= 1 ? 2 : 1; }
 }
 
 /* Pilot: membayangkan beberapa sentilan, lalu memilih yang paling banyak mengeluarkan kelereng. */
@@ -96,5 +127,5 @@ function pilot(g, dt, skill = SKILL.biasa) {
   g.angle += Math.atan2(Math.sin(p.angle - g.angle), Math.cos(p.angle - g.angle)) * Math.min(1, dt * 8); g.charge = Math.min(p.power, g.charge + dt * 1.4);
   if (p.t > skill.tries / 60 + 0.8) { const a = p.angle + (rnd() - 0.5) * 2 * skill.err; g.charge = 0; g.plan = null; g.shoot(a, p.power); }
 }
-root.Sim = { Game, LEVELS, SKILL, pilot, R, CX, CY, YARD, PULL };
+root.Sim = { Game, LEVELS, SKILL, pilot, RONDE, R, CX, CY, YARD, PULL };
 })(globalThis);

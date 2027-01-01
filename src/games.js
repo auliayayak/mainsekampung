@@ -30,7 +30,7 @@ export default {
         limits: { hit: 200, bonus: 0, max_hits: 60, seconds_per_hit: 2 },
     },
     'kelereng': {
-        name: 'Kelereng',
+        name: 'Kelereng', duo: true,
         kind: 'bidik dan sentil',
         tagline: 'Keluarkan kelereng dari lingkaran.',
         description: 'Sentil kelerengmu dan keluarkan kelereng lain dari lingkaran kapur. Tujuh hari, tujuh halaman, gratis di browser.',
@@ -51,7 +51,7 @@ export default {
         limits: { hit: 200, bonus: 100, max_hits: 160, seconds_per_hit: 0.6 },
     },
     'congklak': {
-        name: 'Congklak',
+        name: 'Congklak', duo: true,
         kind: 'adu strategi',
         tagline: 'Tujuh lubang, tujuh lawan, satu lumbung.',
         description: 'Congklak melawan warga kampung, dari Ucil sampai Mbah. Aturan Indonesia: jalan terus, tembak, dan giliran tambahan. Gratis di browser.',

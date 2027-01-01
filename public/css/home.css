@@ -28,6 +28,20 @@ html:is(:lang(jv),:lang(su)) .ajak h1{max-width:11em;font-size:clamp(32px,9.5vw,
 .isi{width:min(1240px,100% - 40px);margin:auto}
 .lapak h2,.skor h2{font-size:clamp(32px,4.2vw,58px)}
 .judul-rak{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 40px}.judul-rak .sore{font-size:19px;line-height:1.35}
+.bareng{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin-top:24px}
+.bareng strong{font-size:clamp(19px,2vw,24px);margin-right:6px}
+.bareng a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:6px 18px 6px 12px;background:var(--kapur);border:2px solid var(--malam);border-bottom-width:5px;border-radius:16px;color:var(--malam);font-size:20px;font-weight:700;text-decoration:none}
+.bareng svg{width:42px;height:32px;flex:none;transition:transform .2s var(--luncur)}
+.bareng a:hover{background:var(--kunyit)}
+.bareng a:hover svg{transform:rotate(-8deg)}
+.bareng a:active{transform:translateY(3px);border-bottom-width:2px;margin-bottom:3px}
+.bareng a:focus-visible{outline:3px solid var(--malam);outline-offset:3px}
+@media(max-width:700px){
+  .bareng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:18px}
+  .bareng strong{grid-column:1/-1}
+  .bareng a{font-size:clamp(16px,4.6vw,20px);padding-inline:4px;gap:6px}
+  .bareng svg{width:clamp(30px,9vw,42px)}
+}
 #pasang{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:clamp(30px,4vw,48px);font-size:21px;font-weight:700}
 .rak{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(18px,2.2vw,30px);margin-top:clamp(26px,3vw,40px)}
 #lanjut-main:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(14px,3vw,28px);margin-top:22px;background:var(--kunyit);color:var(--malam);border-radius:20px;text-decoration:none;border-bottom:5px solid #c47d00;line-height:1.2}
@@ -83,7 +97,8 @@ html:is(:lang(jv),:lang(su)) .ajak h1{max-width:11em;font-size:clamp(32px,9.5vw,
 /* game hari ini: papan nama yang digantung di sudut gambar */
 .label{position:absolute;z-index:1;top:16px;left:16px;padding:8px 16px 9px;border-radius:12px;background:var(--kunyit);border-bottom:4px solid #c47d00;color:var(--malam);font-weight:800;font-size:20px;line-height:1.2}
 .rak p{margin:8px 24px 6px;font-size:19px;line-height:1.35;font-weight:600}
-.info{display:block;margin:auto 24px 0;padding:6px 0 18px;font-size:17px;line-height:1.4;color:var(--kabut-redup)}.info span{display:block}.info .jenis::first-letter{text-transform:uppercase}.info .rekor{color:var(--kunyit)}
+.info{display:block;margin:auto 24px 0;padding:6px 0 18px;font-size:17px;line-height:1.4;color:var(--kabut-redup)}.info span{display:block}.info .berdua{display:flex;align-items:center;gap:5px;color:var(--kunyit);font-weight:700}.label~.info .berdua{display:none}
+.info .jenis::first-letter{text-transform:uppercase}.info .rekor{color:var(--kunyit)}
 /* bagian bawah halaman baru ditata saat hampir terlihat */
 .skor,.dukung{content-visibility:auto;contain-intrinsic-size:auto 1100px}.dukung{contain-intrinsic-height:auto 480px}
 .skor{background:linear-gradient(var(--malam),var(--malam-tua));color:#eef0ff;padding:clamp(70px,8vw,120px) 0 clamp(64px,7vw,100px)}

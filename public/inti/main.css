@@ -126,7 +126,7 @@ html:not(:lang(id)) #pilih button{font-size:14px}
 #nyawa[hidden]+#tegang,#nyawa[hidden]+#tegang[hidden]+#target{margin-top:0}
 #poin{grid-column:-2/-1}
 @media (max-width:360px){#target,#tegang{font-size:16px;padding-inline:9px}}
-@media (max-width:499px) and (max-height:600px){#game[data-slug="congklak"] #menu .ket{margin-block:3px 5px;line-height:1.2}#menu{padding-bottom:env(safe-area-inset-bottom)}#menu .tombol,#menu .utama{min-height:46px;padding-block:5px;gap:0;margin-bottom:6px}#menu .tombol small{font-size:16px}#menu #mulai small{display:none}#menu h2{margin:3px 0 6px}#syarat{margin-top:6px}}
+@media (max-width:499px) and (max-height:600px){#game[data-berdua] #menu .ket{margin-block:3px 5px;line-height:1.2}#menu{padding-bottom:env(safe-area-inset-bottom)}#menu .tombol,#menu .utama{min-height:46px;padding-block:5px;gap:0;margin-bottom:6px}#menu .tombol small{font-size:16px}#menu #mulai small{display:none}#menu h2{margin:3px 0 6px}#syarat{margin-top:6px}}
 @media (min-width:500px) and (max-height:520px){#menu{padding-bottom:env(safe-area-inset-bottom)}.asal{margin-top:0}}
 @media (min-width:500px) and (max-height:520px){
   #mode-hari[aria-expanded=true]{margin-bottom:10px}

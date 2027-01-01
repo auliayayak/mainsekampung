@@ -103,7 +103,7 @@ function Main(spec) {
   const kenal = () => { catat(); intro({ title: Alat.t("Hari {0}: {1}", day + 1, DAYS[day].title), text: DAYS[day].hint || '' }); };
   function berdua() {
     run = lalu = null;
-    start({ duo: true, day: 0 });
+    start({ duo: true, day: 0, seed: Math.floor(Math.random() * 1e9) });
     intro({ title: Alat.t("Main berdua"), text: spec.duo.intro });
   }
   const ingat = i => who.set('lanjut', { slug: el.dataset.slug, day: i });
@@ -198,13 +198,17 @@ function Main(spec) {
     show('#aturan', aturan);
     if (aturan) {
       const harian = mode === 'play' ? sim.daily : dariPapan;
-      const petunjuk = harian ? [spec.tujuanHarian || spec.cara[0], ...spec.cara.slice(1)] : spec.cara;
+      const petunjuk = mode === 'play' && sim.duo && spec.duo.cara ? spec.duo.cara : harian ? [spec.tujuanHarian || spec.cara[0], ...spec.cara.slice(1)] : spec.cara;
       $('#aturan').replaceChildren(...petunjuk.map(t => Object.assign(document.createElement('li'), { textContent: t })));
     }
     show('#kedua', !!kedua); if (kedua) { $('#kedua').textContent = kedua.text; $('#kedua').onclick = kedua.act; }
-    const hariIni = lain && root.Alat.gameHariIni([el.dataset.slug, ...LAIN.map(g => g.slug)]);
-    const pusat = lain && LAIN.find(g => g.slug === hariIni && box(g.slug + ':').get('terakhir', '') !== root.Alat.tanggal()), saran = pusat || (lain && (LAIN.find(g => !box(g.slug + ':').get('bintang', null)) || LAIN[0])); show('#lain', !!saran); // game hari ini didahulukan selama belum dimainkan
-    if (saran) { $('#lain span').textContent = pusat ? Alat.t("Game hari ini") : Alat.t("Coba juga"); Object.assign($('#lain a'), { textContent: saran.name, href: saran.url + (pusat ? '?harian' : '') }); } show('#bintang', n !== null); if (n !== null) { $('#bintang').innerHTML = stars(n); $('#bintang').setAttribute('aria-label', Alat.t("{0} dari 3 bintang", n)); }
+    const saran = lain && gameLain();
+    show('#lain', !!saran);
+    if (saran) {
+      $('#lain span').textContent = saran.label;
+      Object.assign($('#lain a'), { textContent: saran.nama, href: saran.url });
+    }
+    show('#bintang', n !== null); if (n !== null) { $('#bintang').innerHTML = stars(n); $('#bintang').setAttribute('aria-label', Alat.t("{0} dari 3 bintang", n)); }
     $('#lanjut').textContent = go; $('#lanjut').onclick = act; $('#lanjut').className = form ? 'tombol kapur' : 'tombol'; // selama skor belum dikirim, tombol Kirim yang paling menonjol
     show('#bagikan', !!share); $('#bagikan').textContent = share === true ? Alat.t("Bagikan") : share || ''; kartu = null; if (share) siapkanKartu(); show('#kirim', form); show('#hasil', false); $('#salah').textContent = ''; $('#nama').removeAttribute('aria-invalid'); $('#nama').value = who.get('nama', '');
     $('#panel').scrollTop = 0; $('#judul').focus({ preventScroll: true });
@@ -216,12 +220,24 @@ function Main(spec) {
     $('#duel p').textContent = beda > 0 ? Alat.t("Kamu mengalahkan {0}, lebih {1} poin!", nama, ribu(beda)) : beda ? Alat.t("Kurang {0} poin dari {1}.", ribu(-beda), nama) : Alat.t("Sama persis dengan {0}. Satu poin lagi!", nama);
     show('#duel ol', true); $('#duel ol').replaceChildren(...(beda >= 0 ? [aku, dia] : [dia, aku]).map(barisPapan));
   }
+  function gameLain() {
+    if (sim.duo) {
+      const g = LAIN.find(g => g.duo);
+      return g && { label: '', nama: Alat.t("Main {0} berdua", g.name), url: g.url + '?berdua' };
+    }
+    // Dahulukan game hari ini selama belum dimainkan.
+    const hariIni = root.Alat.gameHariIni([el.dataset.slug, ...LAIN.map(g => g.slug)]);
+    const pusat = LAIN.find(g => g.slug === hariIni && box(g.slug + ':').get('terakhir', '') !== root.Alat.tanggal());
+    if (pusat) return { label: Alat.t("Game hari ini"), nama: pusat.name, url: pusat.url + '?harian' };
+    const g = LAIN.find(g => !box(g.slug + ':').get('bintang', null)) || LAIN[0];
+    return g && { label: Alat.t("Coba juga"), nama: g.name, url: g.url };
+  }
   function finish() {
     if (sim.duo) {
       ended = true;
       for (const id of ['#jeda', '#ajar', '#kenalan']) show(id, false);
       const [title, hasil] = spec.duo.hasil(sim);
-      return panel(title, hasil, { go: Alat.t("Main lagi"), act: berdua });
+      return panel(title, hasil, { go: Alat.t("Main lagi"), act: berdua, lain: true });
     }
     if ((step >= 0 && sim.state === 'win') || lalu) lulusLatihan();
     if (lalu) { step = -1; return siap(); }
@@ -362,7 +378,10 @@ function Main(spec) {
   new ResizeObserver(size).observe(el); rebah.addEventListener('change', putar); size(); menu();
   // Saran beranda membawa nomor hari. Periksa lagi di perangkat yang membuka tautan.
   const solo = /^\?solo=([1-7])$/.exec(location.search);
-  if (!dariPapan && !LAWAN && (solo || location.search === '?lanjut')) {
+  if (spec.duo && location.search === '?berdua') {
+    history.replaceState(history.state, '', location.pathname);
+    berdua();
+  } else if (!dariPapan && !LAWAN && (solo || location.search === '?lanjut')) {
     const data = who.get('lanjut', null);
     const i = solo ? Number(solo[1]) - 1 : data?.slug === el.dataset.slug ? data.day : null;
     history.replaceState(history.state, '', location.pathname);

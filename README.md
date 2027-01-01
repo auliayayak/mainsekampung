@@ -10,7 +10,7 @@ Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. Dua b
 
 Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Main Sekampung.
 
-*Twelve free browser games about growing up in an Indonesian kampung. Fly a kite, run a bakso cart, or play Congklak with a friend on one screen. Play in Indonesian, English, Malay, Javanese, or Sundanese. Each game starts with a short tutorial.*
+*Twelve free browser games about growing up in an Indonesian kampung. Fly a kite, run a bakso cart, or play Congklak and Kelereng with a friend on one screen. Play in Indonesian, English, Malay, Javanese, or Sundanese. Each game starts with a short tutorial.*
 
 ## Coba yang ini dulu
 
@@ -58,7 +58,9 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 - **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang. Kumpulkan sampai 252 bintang di 12 game.
 - **Lanjut main** di beranda membuka kembali hari solo terakhir. Setelah menang, pintasan menuju hari berikutnya yang terbuka. Posisi di tengah ronde tidak disimpan.
 - **Ringkasan bintang** muncul setelah bintang pertama. Buka untuk melihat progres semua game di perangkat ini. Tiap game menyarankan hari pertama yang belum dimenangi, termasuk yang pernah dilewati. Kalau tujuh hari sudah selesai, ulangi hari dengan bintang paling sedikit.
-- **Main berdua** di Congklak memakai satu layar. P1 dan P2 bergantian memilih lubang berlingkar putih. Mode ini tidak mengirim skor atau mengubah progres solo.
+- **Main berdua di satu layar** langsung dari beranda. Setelah selesai, kalian bisa main lagi atau pindah game. Skor tidak dikirim dan progres solo tetap sama.
+  - **Kelereng** berlangsung lima ronde. Tiap ronde, kalian mendapat susunan yang sama dan satu sentilan masing-masing. Setiap kelereng yang keluar bernilai satu poin. Poin terbanyak menang.
+  - **Congklak** dimainkan bergantian. Pilih lubang berlingkar putih saat giliranmu.
 - **Tantangan harian** yang sama untuk semua orang. Kirim tautan tantangan, dan temanmu langsung melihat skor yang harus dikejar.
 - **Bisa dengan sentuhan, tetikus, atau papan tombol.**
 - **Bisa tanpa internet** setelah dibuka sekali, dan bisa dipasang di layar HP.

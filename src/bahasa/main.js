@@ -1,5 +1,9 @@
 // Indonesia, English, Melayu, Jawa, Sunda. Angka dalam kurung kurawal menandai nilai permainan.
 export default [
+  ["Main {0} berdua","Play {0} together","Main {0} berdua","Dolanan {0} wong loro","Maén {0} duaan"],
+  ["Main berdua","Two players","Main berdua","Dolanan loro","Maén duaan"],
+  ["Pemain {0} menang!","Player {0} wins!","Pemain {0} menang!","Pemain {0} menang!","Pamaén {0} meunang!"],
+  ["Seri!","Draw!","Seri!","Seri!","Seri!"],
   ["Senin","Mon","Isnin","Senèn","Senén"],
   ["Selasa","Tue","Selasa","Selasa","Salasa"],
   ["Rabu","Wed","Rabu","Rebo","Rebo"],

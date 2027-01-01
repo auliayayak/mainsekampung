@@ -12,6 +12,7 @@ export default [
   ["Tahan langitnya untuk mencoba","Hold the sky to try","Tekan langit untuk cuba","Pencet langité kanggo nyoba","Pencét langit keur nyobaan"],
   ["Terbangkan layangan. Tahan Spasi atau Enter untuk menarik, lepas untuk mengulur.","Fly a kite. Hold Space or Enter to pull, release to let out the line.","Terbangkan layang-layang. Tahan Space atau Enter untuk tarik, lepas untuk mengulur.","Maburaké layangan. Tahan Spasi utawa Enter kanggo narik, culna kanggo ngulur.","Hiberkeun langlayangan. Tahan Spasi atawa Enter keur narik, leupaskeun keur ngulur."],
   ["Pilih game","Pick a game","Pilih game","Dolanan","Kaulinan"],
+  ["Main berdua di satu layar","Two players, one screen","Main berdua pada satu skrin","Dolanan loro ing layar siji","Maén duaan dina hiji layar"],
   ["Sore ini main apa?","What shall we play?","Petang ini main apa?","Soré iki dolan apa?","Soré ieu ulin naon?"],
   ["Mau main tanpa internet?","Want to play offline?","Nak main tanpa internet?","Péngin main tanpa internet?","Hoyong maén tanpa internét?"],
   ["Pasang di perangkat ini","Install on this device","Pasang pada peranti ini","Pasang ing piranti iki","Pasang dina alat ieu"],

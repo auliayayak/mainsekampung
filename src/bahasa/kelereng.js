@@ -1,5 +1,11 @@
 // Indonesia, English, Melayu, Jawa, Sunda. Angka dalam kurung kurawal menandai nilai permainan.
 export default [
+  ["Tarik lalu lepas. Bergantian {0} ronde. Satu poin tiap kelereng keluar.","Pull back and release. Take turns for {0} rounds. One point per marble out.","Tarik dan lepaskan. Bergilir selama {0} pusingan. Satu mata bagi setiap guli yang keluar.","Tarik banjur culna. Gantènan {0} babak. Saben nèker sing metu éntuk siji poin.","Tarik tuluy leupaskeun. Bagilir {0} babak. Unggal kaléci nu kaluar meunang hiji poin."],
+  ["Tarik ke belakang seperti ketapel, lalu lepas. Atau bidik dengan panah dan tahan Spasi.","Pull back like a slingshot and release. Or aim with the arrow keys and hold Space.","Tarik ke belakang seperti lastik, kemudian lepaskan. Atau bidik dengan kekunci anak panah dan tahan bar ruang.","Tariken mundur kaya plintheng, banjur culna. Utawa bidik nganggo panah lan tahan Spasi.","Tarik ka tukang kawas ketépél, tuluy leupaskeun. Atawa arahkeun ku panah terus tahan Spasi."],
+  ["Tiap ronde, kalian dapat susunan yang sama dan satu sentilan masing-masing.","Each round, you both get the same layout and one flick each.","Setiap pusingan, kedua-dua pemain mendapat susunan yang sama dan satu jentikan seorang.","Saben babak, kowé sakloron éntuk susunan sing padha lan isa nylentik sepisan.","Unggal babak, hidep duaan meunang susunan nu sarua jeung kasempetan nyintreuk sakali séwang."],
+  ["Poin terbanyak setelah {0} ronde menang.","Most points after {0} rounds wins.","Mata terbanyak selepas {0} pusingan menang.","Sing poiné paling akèh sawisé {0} babak menang.","Nu panglobana poin sanggeus {0} babak meunang."],
+  ["Pemain 1 dapat {0} poin, pemain 2 dapat {1}.","Player 1 scored {0}, player 2 scored {1}.","Pemain 1 dapat {0} mata, pemain 2 dapat {1}.","Pemain 1 éntuk {0} poin, pemain 2 éntuk {1}.","Pamaén 1 meunang {0} poin, pamaén 2 meunang {1}."],
+  ["Pemain {0} · {1}/{2}","Player {0} · {1}/{2}","Pemain {0} · {1}/{2}","Pemain {0} · {1}/{2}","Pamaén {0} · {1}/{2}"],
   ["Kelereng","Kelereng","Guli","Nèker","Kaléci"],
   ["{0} keluar, sisa {1}","{0} out, {1} left","{0} keluar, baki {1}","{0} metu, kari {1}","{0} kaluar, sésa {1}"],
   ["{0}/{1} keluar, sisa {2}","{0}/{1} out, {2} left","{0}/{1} keluar, baki {2}","{0}/{1} metu, kari {2}","{0}/{1} kaluar, sésa {2}"],

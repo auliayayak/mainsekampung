@@ -1,10 +1,8 @@
 // Indonesia, English, Melayu, Jawa, Sunda. Angka dalam kurung kurawal menandai nilai permainan.
 export default [
-  ["Main berdua","Two players","Main berdua","Dolanan loro","Maén duaan"],
   ["Pemain {0} main lagi","Player {0} goes again","Pemain {0} main lagi","Pemain {0} main manèh","Pamaén {0} maén deui"],
   ["Pilih yang putih","Pick a white ring","Pilih bulatan putih","Pilih sing putih","Pilih nu bodas"],
   ["Bergantian di satu layar. Pilih lubang berlingkar putih.","Take turns on one screen. Pick a pit with a white ring.","Bergilir pada satu skrin. Pilih lubang bergelang putih.","Gantènan ing layar siji. Pilih luwangan sing dibunderi putih.","Bagilir dina hiji layar. Pilih liang nu dikurilingan bodas."],
-  ["Pemain {0} menang!","Player {0} wins!","Pemain {0} menang!","Pemain {0} menang!","Pamaén {0} meunang!"],
   ["Pemain 1 dapat {0} biji, pemain 2 dapat {1}.","Player 1 collected {0} seeds, player 2 collected {1}.","Pemain 1 dapat {0} biji, pemain 2 dapat {1}.","Pemain 1 éntuk {0} wiji, pemain 2 éntuk {1}.","Pamaén 1 meunang {0} siki, pamaén 2 meunang {1}."],
   ["Giliran pemain {0}","Player {0}’s turn","Giliran pemain {0}","Giliran pemain {0}","Giliran pamaén {0}"],
   ["Congklak","Congklak","Congkak","Dakon","Congklak"],
@@ -18,7 +16,6 @@ export default [
   ["Permainan selesai","Game over","Permainan tamat","Rampung","Réngsé"],
   ["Lumbung Mbah kalah!","You beat Mbah!","Mbah kalah!","Mbah kalah!","Mbah éléh!"],
   ["Lumbungmu penuh","Full store","Rumah penuh","Lumbungmu kebak","Leuit pinuh"],
-  ["Seri!","Draw!","Seri!","Seri!","Seri!"],
   ["Sama-sama 49 biji. Satu lagi untuk menentukan pemenang.","49 each. Play a tie-breaker.","49 biji seorang. Main lagi untuk tentukan pemenang.","Padha 49 wiji. Main manèh kanggo nemtokaké sing menang.","Sarua 49 siki. Maén deui keur nangtukeun nu meunang."],
   ["{0} menang","{0} wins","{0} menang","{0} menang","{0} meunang"],
   ["{0} lawan {1}. Cari lubang yang biji terakhirnya jatuh di lumbungmu, supaya main lagi.","{0} to {1}. End in your store for another turn.","{0} lawan {1}. Tamat di rumah sendiri untuk main lagi.","{0} lawan {1}. Mandhega ing lumbungmu supaya main manèh.","{0} lawan {1}. Eureun di leuit sorangan sangkan maén deui."],

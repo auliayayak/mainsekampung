@@ -4,6 +4,25 @@
 const { random, clamp } = root.Alat, { TAU, Panggung, bulat, lonjong, kotak, tulis, mix2 } = root.Kampung, { R, CX, CY, YARD } = root.Sim;
 const GLASS = [['#2fb7d6', '#fff'], ['#e6266e', '#ffd23f'], ['#5bbf4a', '#fff'], ['#ff8a1f', '#1d2359'], ['#7a5fd0', '#ffd23f'], ['#1f7ae0', '#ff6b5e'], ['#ffd23f', '#d8443a']];
 
+const GACO = [['#fbfdf8', '#e6266e'], ['#fbfdf8', '#1759bb']];
+
+// Dua deret gaco menunjukkan jatah sentilan. Label tetap terbaca tanpa membedakan warna.
+function jatah(c, g) {
+  for (const side of [0, 1]) {
+    const x = side ? 750 : 250, y = 904;
+    const aktif = g.side === side && g.state === 'play';
+    const sisa = side ? Math.ceil(g.shots / 2) : Math.floor(g.shots / 2);
+    kotak(c, x - 158, y - 39, 316, 78, 28, '#1d2359');
+    if (aktif) kotak(c, x - 151, y - 32, 302, 64, 22, '#ffd23f');
+    tulis(c, 'P' + (side + 1), x - 108, y, 37, aktif ? '#1d2359' : '#fff', null);
+    for (let i = 0; i < Sim.RONDE; i++) {
+      const u = x - 48 + i * 42;
+      if (i < sisa) gundu(c, u, y, 17, GACO[side], 0.5);
+      else bulat(c, u, y, 12, aktif ? '#b97a11' : '#505994');
+    }
+  }
+}
+
 function gundu(c, x, y, r, [a, b], spin = 0, shade = true) {
   if (shade) lonjong(c, x - r * 0.34, y + r * 0.42, r * 1.12, r * 0.92, 'rgba(70,24,40,.34)', -0.5);
   bulat(c, x, y, r, mix2(a)); bulat(c, x + r * 0.06, y - r * 0.07, r * 0.9, a);
@@ -35,6 +54,7 @@ class Halaman extends Panggung {
   }
   pot(c, x, y, rnd) { if (x < this.L - 60 || x > this.R + 60) return; lonjong(c, x - 22, y + 26, 62, 46, 'rgba(20,50,40,.3)'); bulat(c, x, y, 46, '#b9502e'); bulat(c, x, y, 36, '#5a3022'); const leaf = ['#1f8a4c', '#2fa55a', '#e6266e'][Math.floor(rnd() * 3)]; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + rnd(); lonjong(c, x + Math.cos(a) * 34, y + Math.sin(a) * 34, 34, 13, i % 2 ? leaf : '#3dbb67', a); } bulat(c, x, y, 9, '#ffd23f'); }
   handle(e, g) {
+    if (e.type === 'giliran') { this.gone = []; this.guide = 0; }
     if (e.type === 'keluar') { this.gone.push({ ...e.ball, t: 0 }); this.percik(e.x, e.y, 12, ['#fff', GLASS[e.ball.color][0], '#ffd23f'], 280); this.kata(e.x, e.y - 40, '+' + e.n, e.combo > 1 ? '#ffd23f' : '#fff', 44 + Math.min(4, e.combo) * 8); }
     if (e.type === 'tuk' && e.v > 300) this.percik(e.x, e.y, 4, ['#fff'], 160); if (e.type === 'batu') this.percik(e.x, e.y, 5, ['#d9d2c4', '#fff'], 180);
     if (e.type === 'sentil') { this.percik(g.me.x, g.me.y, 8, ['#d99a58', '#f3c88c'], 170, 'asap', 0); this.guide = 0; } if (e.type === 'diam' && e.n >= 3) { this.kata(CX, CY, e.n >= 5 ? Alat.t("Borongan!") : Alat.t("{0} sekaligus!", e.n), '#ffd23f', 92); this.getar(9); }
@@ -49,10 +69,11 @@ class Halaman extends Panggung {
   draw(g, dt) {
     const c = this.mulai(dt); for (const p of g.puddles) { lonjong(c, p.x, p.y, p.r * 1.08, p.r * 0.98, '#b0713f', p.s); lonjong(c, p.x, p.y, p.r, p.r * 0.9, '#58a9c9', p.s); lonjong(c, p.x + p.r * 0.1, p.y - p.r * 0.12, p.r * 0.78, p.r * 0.62, '#83cbe0', p.s); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.arc(p.x, p.y, p.r * 0.62, 4.1, 5); c.stroke(); }
     for (const o of g.stones) { lonjong(c, o.x - 13, o.y + 15, o.r * 1.1, o.r * 0.95, 'rgba(70,24,40,.36)'); c.save(); c.translate(o.x, o.y); c.rotate(o.s * 6); c.fillStyle = '#7d7f92'; c.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, q = o.r * (0.94 + (i * 7 % 4) * 0.03); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fill(); c.restore(); lonjong(c, o.x + o.r * 0.12, o.y - o.r * 0.16, o.r * 0.72, o.r * 0.62, '#a4a7b8'); lonjong(c, o.x + o.r * 0.25, o.y - o.r * 0.36, o.r * 0.3, o.r * 0.17, '#d5d8e2', 0.4); }
+    if (g.duo) jatah(c, g);
     for (const b of g.balls) { const v = Math.hypot(b.vx, b.vy); b.spin = (b.spin || 0) + v * dt * 0.018; if (!b.me) gundu(c, b.x, b.y, b.r, GLASS[b.color], b.spin); }
     for (const b of this.gone || []) { b.t += dt; b.x += b.vx * dt * 0.6; b.y += b.vy * dt * 0.6; b.vx *= 1 - dt * 3; b.vy *= 1 - dt * 3; const f = clamp(1 - (b.t - 0.35) * 2.4, 0, 1); if (f > 0) { c.globalAlpha = f; gundu(c, b.x, b.y, b.r * (0.7 + f * 0.3), GLASS[b.color], b.t * 9); c.globalAlpha = 1; } } if (this.gone) this.gone = this.gone.filter(b => b.t < 0.8);
-    const me = g.me; if (g.ready() || g.charge > 0) this.bidik(c, g); if (g.ready()) { c.strokeStyle = `rgba(255,255,255,${0.55 + 0.35 * Math.sin(this.t * 5)})`; c.lineWidth = 6; c.beginPath(); c.arc(me.x, me.y, me.r + 11, 0, TAU); c.stroke(); } gundu(c, me.x, me.y, me.r, ['#fbfdf8', '#e6266e'], me.spin);
-    for (let i = 0; i < g.shots; i++) gundu(c, 905 - (i % 6) * 48, 1098 - Math.floor(i / 6) * 48, 17, ['#fbfdf8', '#e6266e'], 0.4); this.selesai(dt);
+    const me = g.me; if (g.ready() || g.charge > 0) this.bidik(c, g); if (g.ready()) { c.strokeStyle = `rgba(255,255,255,${0.55 + 0.35 * Math.sin(this.t * 5)})`; c.lineWidth = 6; c.beginPath(); c.arc(me.x, me.y, me.r + 11, 0, TAU); c.stroke(); } gundu(c, me.x, me.y, me.r, GACO[g.side || 0], me.spin);
+    if (!g.duo) for (let i = 0; i < g.shots; i++) gundu(c, 905 - (i % 6) * 48, 1098 - Math.floor(i / 6) * 48, 17, ['#fbfdf8', '#e6266e'], 0.4); this.selesai(dt);
   }
 }
 root.Scene = Halaman;

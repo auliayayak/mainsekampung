@@ -38,6 +38,73 @@ test('congklak berdua: langkah tambahan, kedua sisi manusia, 98 biji tanpa binta
   assert.equal(g.stars(), 0);
 });
 
+function tungguDiam(g) {
+  for (let i = 0; g.rolling && i < 600; i++) g.step(1 / 60);
+  assert.ok(!g.rolling);
+}
+
+test('kelereng berdua: susunan sama tiap pasangan, berganti setelah dua sentilan', () => {
+  const g = make('kelereng', { duo: true });
+  const susunan = () => g.balls.map(b => [b.x, b.y, b.r, b.color]);
+  let dulu;
+  for (let ronde = 1; ronde <= 5; ronde++) {
+    const awal = susunan();
+    assert.notDeepEqual(awal, dulu);
+    assert.deepEqual([g.round, g.side], [ronde, 0]);
+    g.shoot(-Math.PI / 2, 1);
+    g.shoot(0, 1); // sentilan saat masih bergerak diabaikan
+    assert.equal(g.shots, 11 - 2 * ronde);
+    tungguDiam(g);
+    assert.deepEqual(susunan(), awal);
+    assert.equal(g.side, 1);
+    assert.equal(g.round, ronde);
+    const sebelum = g.points[0];
+    tick(g, 100);
+    assert.ok(g.ready());
+    g.shoot(-Math.PI / 2, 1);
+    tungguDiam(g);
+    assert.deepEqual([...g.points], [sebelum, sebelum]);
+    dulu = awal;
+  }
+  assert.equal(g.state, 'win');
+  assert.equal(g.why, 'seri');
+  assert.ok(g.hits > 0);
+  assert.equal(g.score, g.hits);
+  assert.equal(g.shots, 0);
+  assert.equal(g.stars(), 0);
+  assert.equal(g.ready(), false);
+});
+
+test('kelereng berdua: batal menyentil dan jeda tidak memakan giliran', () => {
+  const g = make('kelereng', { duo: true });
+  g.point('down', { x: 500, y: 700 });
+  g.point('cancel');
+  g.point('up', { x: 500, y: 1000 });
+  g.key('Space', true); tick(g); g.key('', false); g.key('Space', false);
+  assert.deepEqual([g.side, g.shots, g.score], [0, 10, 0]);
+  g.point('down', { x: 500, y: 700 }); g.point('up', { x: 500, y: 1000 });
+  assert.equal(g.side, 0);
+  tungguDiam(g);
+  assert.deepEqual([g.side, g.shots, g.points[0], g.points[1]], [1, 9, 2, 0]);
+  g.key('Space', true); tick(g, 72); g.key('Space', false);
+  tungguDiam(g);
+  assert.deepEqual([g.round, g.side, g.shots], [2, 0, 8]);
+});
+
+test('kelereng berdua: giliran terakhir tetap dihitung, aturan harian tetap terpisah', () => {
+  const g = make('kelereng', { duo: true });
+  for (let i = 0; i < 9; i++) { g.shoot(0, 0.2); tungguDiam(g); }
+  assert.deepEqual([...g.points], [0, 0]);
+  g.shoot(-Math.PI / 2, 1);
+  assert.equal(g.state, 'play');
+  tungguDiam(g);
+  assert.ok(g.points[1] > g.points[0]);
+  assert.equal(g.why, 'selesai');
+  const harian = make('kelereng', { daily: true, duo: true });
+  assert.equal(harian.duo, false);
+  assert.equal(harian.shots, 12);
+});
+
 test('gobak-sodor: geser, batal sentuh, latihan aman dan waktu berhenti', () => {
   const g = make('gobak-sodor');
   g.calm = true;

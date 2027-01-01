@@ -356,6 +356,10 @@ const checks = {
   async 'tanpa internet: halaman depan dan semua game tetap terbuka'(shot) {
     const lain = await nyalakan(), p = await open(lain.base + '/', { width: 390, height: 844, mobile: true, simpan: true }); await until(p, `(await navigator.serviceWorker.getRegistration())?.active?.state==='activated'`, 30000); lain.matikan(); await sleep(400);
     for (const a of ['/main/kelereng?harian', '/main/ronda-malam', '/main/panjat-pinang/', '/main/gobak-sodor']) { await p.send('Page.navigate', { url: lain.base + a }); await until(p, `!!window.__game&&location.pathname.startsWith('${a.split('?')[0]}')`); await p.run(`localStorage.setItem(document.querySelector('#game').dataset.slug+':latihan','true');__game.begin(0)`); await until(p, `__game.g.t>0.3&&document.fonts.check('40px Chango')`); }
+    await p.send('Page.navigate', { url: lain.base + '/main/kelereng?berdua' });
+    await until(p, "location.pathname==='/main/kelereng' && window.__game?.g.duo");
+    await p.run("__game.g.shoot(-Math.PI/2,1)");
+    await until(p, "__game.g.duo && __game.g.side===1 && __game.g.ready()");
     await p.send('Page.navigate', { url: lain.base + '/main/congklak' });
     await until(p, "!!window.__game && document.querySelector('#berdua')?.hidden===false");
     await p.run("document.querySelector('#berdua').click();__game.g.play(0)");
@@ -415,7 +419,8 @@ for (const slug of GAMES) checks[`${slug}: tata letak dan papan skor`] = async s
 const latihan = async (slug, mobile) => { const p = await open(`${base}/main/${slug}`, mobile ? { width: 390, height: 844, mobile: true } : { width: 1200, height: 700 }); await p.run(`__game.begin(0)`); await sleep(250); return p; }, teks = p => p.run(`return document.querySelector('#ajar').hidden?'':document.querySelector('#ajar span').textContent`);
 Object.assign(checks, {
   async 'kelereng: ketapel dengan jari, lalu papan tombol'() {
-    const p = await latihan('kelereng', true); await sentuh(p, 'touchStart', await titik(p, 500, 900)); for (const y of [950, 1050, 1200]) { await sentuh(p, 'touchMove', await titik(p, 500, y)); await sleep(40); } await sentuh(p, 'touchEnd', [0, 0]); await until(p, '__game.g.rolling'); await until(p, `/^Dorong/.test(document.querySelector('#ajar span').textContent)`, 2000); await until(p, '__game.g.ready()'); await until(p, `/^Dua/.test(document.querySelector('#ajar span').textContent)||/^Dorong/.test(document.querySelector('#ajar span').textContent)`);
+    // Tarikan pendek agar susunan acak tidak langsung menang sebelum uji papan tombol.
+    const p = await latihan('kelereng', true); await sentuh(p, 'touchStart', await titik(p, 500, 900)); for (const y of [920, 940, 960]) { await sentuh(p, 'touchMove', await titik(p, 500, y)); await sleep(40); } await sentuh(p, 'touchEnd', [0, 0]); await until(p, '__game.g.rolling'); await until(p, `/^Dorong/.test(document.querySelector('#ajar span').textContent)`, 2000); await until(p, '__game.g.ready()'); await until(p, `/^Dua/.test(document.querySelector('#ajar span').textContent)||/^Dorong/.test(document.querySelector('#ajar span').textContent)`);
     const a = await p.run('return __game.g.angle'); await p.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'ArrowLeft', key: 'ArrowLeft', windowsVirtualKeyCode: 37 }); await sleep(250); await p.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'ArrowLeft', key: 'ArrowLeft', windowsVirtualKeyCode: 37 }); assert.ok(await p.run('return __game.g.angle') < a - 0.1);
     await p.run(`document.querySelector('#lewati').click()`); await p.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'Space', key: ' ', windowsVirtualKeyCode: 32 }); await sleep(700); await p.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'Space', key: ' ', windowsVirtualKeyCode: 32 }); await until(p, '__game.g.rolling', 2000); return p;
   },
@@ -516,6 +521,62 @@ Object.assign(checks, {
     assert.equal(await p.run("return document.querySelector('#menu').hidden"), true);
     return p;
   },
+  async 'berdua: dari beranda ke hasil dan pindah game dalam bahasa Melayu'() {
+    const p = await open(base + '/ms', { width: 320, height: 568, mobile: true });
+    assert.deepEqual(await p.run(`return [...document.querySelectorAll('.bareng a')].map(a=>
+      [a.getAttribute('href'),a.getAttribute('aria-label'),a.offsetHeight>=44 && a.getBoundingClientRect().right<=innerWidth])`),
+      [['/ms/main/kelereng?berdua','Main Guli berdua',true],['/ms/main/congklak?berdua','Main Congkak berdua',true]]);
+    await p.run("document.querySelector('.bareng a').click()");
+    await until(p, "location.pathname==='/ms/main/kelereng' && window.__game?.g.duo && !location.search");
+    assert.ok(await p.run("return !__game.g.daily && document.querySelector('#menu').hidden"));
+    await p.run("__game.g.finish('win','seri')");
+    await until(p, "!document.querySelector('#panel').hidden");
+    assert.equal(await p.run("return document.querySelector('#lain a').textContent"), 'Main Congkak berdua');
+    await p.run("document.querySelector('#lain a').click()");
+    await until(p, "location.pathname==='/ms/main/congklak' && window.__game?.g.duo && !location.search");
+    assert.ok(await p.run("return !__game.g.daily && !localStorage.getItem('mainsekampung:lanjut')"));
+    await p.run("document.querySelector('#jeda').click()");
+    assert.ok(await p.run("return document.querySelector('#lain').hidden"));
+    await p.send('Page.navigate', { url: base + '/ms/main/congklak?harian&berdua' });
+    await until(p, "location.search==='?harian&berdua' && !!window.__game");
+    assert.ok(await p.run("return !__game.g.duo && !document.querySelector('#menu').hidden && document.querySelector('#berdua').hidden"));
+    await p.send('Page.navigate', { url: base + '/ms/main/engklek?berdua' });
+    await until(p, "location.pathname==='/ms/main/engklek' && !!window.__game");
+    assert.ok(await p.run("return !__game.g.duo && !document.querySelector('#menu').hidden"));
+    return p;
+  },
+  async 'kelereng: main berdua di satu HP tanpa mengubah progres solo'() {
+    const p = await open(base + '/ms/main/kelereng', { width: 390, height: 844, mobile: true });
+    await p.run(`
+      localStorage.setItem('mainsekampung:lanjut','{"slug":"congklak","day":1}');
+      localStorage.setItem('kelereng:bintang','{"0":3}');
+      document.querySelector('#berdua').click();
+    `);
+    assert.ok(await p.run("return __game.g.duo && __game.g.side===0 && document.querySelector('#ajar').hidden"));
+    const awal = await p.run("return __game.g.balls.map(b=>[b.x,b.y,b.color])");
+    await sentuh(p,'touchStart',await titik(p,500,660));
+    await sentuh(p,'touchMove',await titik(p,500,990));
+    await sentuh(p,'touchEnd');
+    await until(p,"__game.g.side===1 && __game.g.ready()");
+    assert.deepEqual(await p.run("return __game.g.balls.map(b=>[b.x,b.y,b.color])"), awal);
+    await p.run("document.querySelector('#jeda').click()");
+    assert.ok(await p.run("return document.querySelector('#aturan').textContent.includes('5 pusingan')"));
+    await p.run(`document.querySelector('#lanjut').click();
+      const g=__game.g;
+      for(let i=0;i<9;i++){
+        g.shoot(-Math.PI/2,1);
+        for(let j=0;j<600 && g.rolling;j++)g.step(1/60);
+      }`);
+    await until(p,"!document.querySelector('#panel').hidden");
+    assert.deepEqual(await p.run(`return [document.querySelector('#judul').textContent,
+      document.querySelector('#kirim').hidden,document.querySelector('#bintang').hidden,
+      localStorage.getItem('mainsekampung:lanjut'),localStorage.getItem('kelereng:bintang'),
+      localStorage.getItem('mainsekampung:beruntun'),localStorage.getItem('kelereng:rekor')]`),
+      ['Seri!',true,true,'{"slug":"congklak","day":1}','{"0":3}',null,null]);
+    await p.run("document.querySelector('#lanjut').click()");
+    assert.ok(await p.run("return __game.g.duo && __game.g.shots===10 && __game.g.points.every(x=>x===0)"));
+    return p;
+  },
   async 'congklak: dua pemain berbagi layar tanpa mengubah progres solo'() {
     const p = await open(base + '/main/congklak', { width: 390, height: 844, mobile: true });
     await p.run("document.querySelector('#berdua').click()");
@@ -529,6 +590,7 @@ Object.assign(checks, {
     await until(p, "!document.querySelector('#panel').hidden");
     assert.deepEqual(await p.run("return ['congklak:bintang','congklak:kalah','mainsekampung:lanjut','mainsekampung:beruntun'].map(k=>localStorage.getItem(k))"), [null,null,null,null]);
     assert.ok(await p.run("return document.querySelector('#kirim').hidden && document.querySelector('#bintang').hidden"));
+    assert.equal(await p.run("return document.querySelector('#lain a').getAttribute('href')"), '/main/kelereng?berdua');
     await p.run("document.querySelector('#lanjut').click()");
     assert.ok(await p.run("return __game.g.duo && __game.g.turns===0"));
     return p;

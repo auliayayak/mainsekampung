@@ -194,4 +194,10 @@ export default {
         description: 'Tarik selendang mengelilingi kunang-kunang di sawah, kumpulkan di toples, lalu lepaskan lagi. Awas tawon dan kelelawar. Main malam hari, gratis di browser.',
         limits: { hit: 60, bonus: 150, max_hits: 400, max_bonus: 40, seconds_per_hit: 0.25 },
     },
+    'giring-bebek': {
+        name: 'Giring Bebek', kind: 'giring kawanan',
+        tagline: 'Dorong dari belakang, jangan sampai tercerai.',
+        description: 'Berdiri di belakang bebek, lalu giring semuanya ke kandang sebelum magrib. Awas padi tetangga, sepeda, dan biawak. Gembala bebek di sawah, gratis di browser.',
+        limits: { hit: 100, bonus: 150, max_hits: 200, max_bonus: 40, seconds_per_hit: 0.6 },
+    },
 };

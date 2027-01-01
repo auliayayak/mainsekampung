@@ -57,6 +57,7 @@ class Sound {
     if (name === 'tabrak') { this.click(t, 0.25, 0.7, 350); this.tone(150, t, 0.3, 0.45, 'square', 55); }
     if (name === 'belok') this.click(t, 0.09, 0.12, 1600);
     if (name === 'kriuk') for (let i = 0; i < 4 + Math.round(n * 5); i++) this.click(t + i * 0.034 + Math.random() * 0.014, 0.03, 0.22 + n * 0.24, 1500 + Math.random() * 2600);
+    if (name === 'kwek') for (const i of [0, 1]) { this.tone(540 + n * 150, t + i * 0.13, 0.1, 0.13, 'sawtooth', 330 + n * 90); this.click(t + i * 0.13, 0.05, 0.1, 1900); }
     if (name === 'press') this.tone(520, t, 0.06, 0.1, 'triangle', 700);
   }
 

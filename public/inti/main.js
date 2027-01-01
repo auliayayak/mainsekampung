@@ -53,8 +53,10 @@ function Main(spec) {
   /** Skor tantangan hari ini yang sudah dikirim ke papan dari browser ini, atau null. */
   const terkirim = () => { const p = store.get('papan', null); return p?.hari === root.Alat.tanggal() ? p : null; };
   const bukaan = () => Alat.progres(store.get('bintang', {}), store.get('lewati', []));
+  let sesi;
   function menu() {
     batalkanPersiapan();
+    sesi = { menang: [0, 0], seri: 0 };
     mode = 'menu'; paused = false; hitung = 0; lalu = null; view.menu = true; view.bawah = 0; size(); for (const id of ['#panel', '#berbagi', '#hud', '#jeda', '#ajar', '#kenalan', '#hitung']) show(id, false); show('#menu', true); show('#tanya', true);
     const { won, next } = bukaan();
     const pilihHari = buka => {
@@ -103,7 +105,9 @@ function Main(spec) {
   const kenal = () => { catat(); intro({ title: Alat.t("Hari {0}: {1}", day + 1, DAYS[day].title), text: DAYS[day].hint || '' }); };
   function berdua() {
     run = lalu = null;
-    start({ duo: true, day: 0, seed: Math.floor(Math.random() * 1e9) });
+    // Hanya pertandingan yang selesai yang mengganti pembuka. Mengulang dari jeda tidak dihitung.
+    const selesai = sesi.menang[0] + sesi.menang[1] + sesi.seri;
+    start({ duo: true, first: selesai % 2, day: 0, seed: Math.floor(Math.random() * 1e9) });
     intro({ title: Alat.t("Main berdua"), text: spec.duo.intro });
   }
   const ingat = i => who.set('lanjut', { slug: el.dataset.slug, day: i });
@@ -190,8 +194,9 @@ function Main(spec) {
     k.hidden = true; void k.offsetWidth; k.hidden = false; introT = lama;
   }
 
-  function panel(title, text, { n = null, go, act, share = false, form = false, aturan = false, kedua = null, lain = false, masuk = '', tutup = Alat.t("Menu"), duel = false, dukung = false }) {
+  function panel(title, text, { n = null, go, act, share = false, form = false, aturan = false, kedua = null, lain = false, masuk = '', tutup = Alat.t("Menu"), duel = false, dukung = false, rekap = false }) {
     show('#panel', true); $('#judul').textContent = title; $('#kata').textContent = text; show('#kata', !!text); $('#kembali').textContent = tutup;
+    if (spec.duo) show('#rekap', rekap);
     show('#sore', sore > 1); if (sore > 1) { $('#sore span').innerHTML = root.Alat.matahari(sore); $('#sore strong').textContent = Alat.t("{0} sore berturut-turut", sore); } sore = 0;
     show('#duel', duel); if (duel) isiDuel(); const ajak = dukung && !['sudah', root.Alat.tanggal()].includes(who.get('github', '')); show('#dukung', ajak); if (ajak) who.set('github', root.Alat.tanggal()); // ajakan bintang: paling banyak sekali sehari, dan berhenti setelah tautannya dibuka
     show('#masuk', !!masuk); $('#masuk p').textContent = masuk;
@@ -236,8 +241,15 @@ function Main(spec) {
     if (sim.duo) {
       ended = true;
       for (const id of ['#jeda', '#ajar', '#kenalan']) show(id, false);
-      const [title, hasil] = spec.duo.hasil(sim);
-      return panel(title, hasil, { go: Alat.t("Main lagi"), act: berdua, lain: true });
+      const [a, b] = spec.duo.skor(sim);
+      const menang = a === b ? null : a > b ? 0 : 1;
+      if (menang === null) sesi.seri++;
+      else sesi.menang[menang]++;
+      $('#rekap-p1').textContent = sesi.menang[0];
+      $('#rekap-p2').textContent = sesi.menang[1];
+      $('#rekap-seri').textContent = sesi.seri;
+      const judul = menang === null ? Alat.t("Seri!") : Alat.t("Pemain {0} menang!", menang + 1);
+      return panel(judul, spec.duo.rincian(a, b), { go: Alat.t("Main lagi"), act: berdua, lain: true, rekap: true });
     }
     if ((step >= 0 && sim.state === 'win') || lalu) lulusLatihan();
     if (lalu) { step = -1; return siap(); }

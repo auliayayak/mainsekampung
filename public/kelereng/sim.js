@@ -45,7 +45,7 @@ class Game extends Dasar {
     this.duo = !!opts.duo && !this.daily;
     if (this.duo) {
       this.level = { marbles: 8, stones: 0, puddles: 0, shots: RONDE * 2 };
-      this.side = 0; this.round = 1; this.points = [0, 0];
+      this.first = opts.first === 1 ? 1 : 0; this.side = this.first; this.round = 1; this.points = [0, 0];
     }
     this.shots = this.level.shots; this.balls = [{ x: CX, y: 1010, vx: 0, vy: 0, r: BIG, m: 1.6, me: true }]; this.stones = []; this.puddles = [];
     this.aim = null; this.angle = -Math.PI / 2; this.charge = 0; this.turning = 0; this.charging = false; this.rolling = false; this.inShot = 0; this.rest = 0; this.rack = 0; this.fill();
@@ -70,11 +70,15 @@ class Game extends Dasar {
     this.emit('keluar', { x: b.x, y: b.y, vx: b.vx, vy: b.vy, ball: b, n, combo: this.inShot });
   }
 
-  // Pulihkan susunan sebelum sentilan P1. Baru undi susunan berikutnya setelah P2.
+  sisaSentilan(side) {
+    return side === this.first ? Math.floor(this.shots / 2) : Math.ceil(this.shots / 2);
+  }
+
+  // Pulihkan susunan bagi pemain kedua di ronde ini, siapa pun yang membuka.
   gantiPemain() {
     if (!this.shots) return this.finish('win', this.points[0] === this.points[1] ? 'seri' : 'selesai');
     this.side = 1 - this.side;
-    if (this.side === 1) {
+    if (this.side !== this.first) {
       this.balls = this.awalRonde;
     } else {
       this.round++;

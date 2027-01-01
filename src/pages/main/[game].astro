@@ -69,6 +69,14 @@ const ikon = { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke
     <h2 id="judul" tabindex="-1"></h2>
     <div id="bintang" role="img" hidden></div>
     <p id="kata"></p>
+    {katalog[slug].duo && <div id="rekap" hidden>
+      <h3>{t("Hasil sesi ini")}</h3>
+      <dl>
+        <div><dt>{t("P{0} menang", 1)}</dt><dd id="rekap-p1"></dd></div>
+        <div><dt>{t("Seri")}</dt><dd id="rekap-seri"></dd></div>
+        <div><dt>{t("P{0} menang", 2)}</dt><dd id="rekap-p2"></dd></div>
+      </dl>
+    </div>}
     <div id="duel" hidden><p></p><ol class="papan"></ol></div>
     <div id="sore" class="sore" hidden><span aria-hidden="true"></span><strong></strong></div>
     <ul id="aturan" hidden></ul>

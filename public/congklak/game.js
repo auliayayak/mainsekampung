@@ -4,8 +4,8 @@ Main({
   song: { tempo: 84, shift: -5, swing: 0.16, lead: [4, -1, -1, 3, 2, -1, 0, -1, 1, -1, 2, -1, -1, -1, -1, -1, 5, -1, -1, 4, 3, -1, 2, -1, 1, -1, 0, -1, -1, -1, -1, -1] },
   duo: {
     intro: Alat.t("Bergantian di satu layar. Pilih lubang berlingkar putih."),
-    hasil: g => [g.show[7] === 49 ? Alat.t("Seri!") : Alat.t("Pemain {0} menang!", g.show[7] > 49 ? 1 : 2),
-      Alat.t("Pemain 1 dapat {0} biji, pemain 2 dapat {1}.", g.show[7], g.show[15])],
+    skor: g => [g.show[7], g.show[15]],
+    rincian: (a, b) => Alat.t("Pemain 1 dapat {0} biji, pemain 2 dapat {1}.", a, b),
   },
   hud: g => g.duo ? { goal: Alat.t("Giliran pemain {0}", g.side + 1), score: g.show[7] + ' – ' + g.show[15] } : ({ goal: g.state !== 'play' ? Alat.t("Kamu {0}, {1} {2}", g.show[7], g.level.foe, g.show[15]) : g.side ? Alat.t("Giliran {0}", g.level.foe) : Alat.t("Giliranmu") }),
   facts: g => Alat.t("{0} biji di lumbung", g.show[7]), bintang: () => [Alat.t("kumpulkan 56 biji"), Alat.t("kumpulkan 65 biji")], dailyText: Alat.t("Lawan Pak RT dengan susunan biji yang sama untuk semua orang."),

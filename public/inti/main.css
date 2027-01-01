@@ -74,6 +74,12 @@ html:not(:lang(id)) #pilih button{font-size:14px}
 #panel h2,#berbagi h2{font-size:clamp(28px,6vw,40px);outline:none;box-shadow:none}#panel>p{margin:12px 0 0;font-size:19px;color:var(--kabut)}
 #aturan{display:grid;gap:12px;margin-top:20px;padding-left:22px;list-style:disc;text-align:left;font-size:18px;line-height:1.4;color:#fff}#aturan li{padding-left:4px}#aturan ::marker{color:var(--kunyit)}
 #kartu{display:block;width:auto;max-width:100%;height:auto;max-height:min(56vh,560px);margin:18px auto 0;border-radius:16px}#berbagi .aksi{margin-top:18px}
+#rekap{margin-top:16px;padding:12px 4px;border-radius:18px;background:var(--nila)}
+#rekap h3{font:700 17px/1.2 var(--isi);color:var(--kunyit)}
+#rekap dl{display:grid;grid-template-columns:1fr .7fr 1fr;margin:9px 0 0}
+#rekap dl div+div{border-left:2px solid var(--nila-terang)}
+#rekap dt{font-weight:600;font-size:clamp(14px,4vw,17px);line-height:1.2;color:var(--kabut)}
+#rekap dd{margin:4px 0 0;font:400 24px/1.1 var(--judul)}
 #duel{margin-top:16px;padding:12px 16px 6px;border-radius:18px;background:var(--nila);text-align:left}#duel p{font-size:19px;line-height:1.35;font-weight:700;text-align:center}#duel .papan{margin-top:4px;font-size:20px}#duel .papan li{padding:7px 2px}#duel:has(ol[hidden]){padding-bottom:12px}
 #panel #dukung{margin-top:4px;font-size:18px}#dukung a{display:inline-flex;align-items:center;gap:6px;padding:9px 4px;color:var(--kunyit);font-weight:700;text-underline-offset:4px}
 #panel #lain{margin-top:14px}#lain a{display:inline-block;padding:9px 4px;color:var(--kunyit);font-weight:700;text-underline-offset:4px}

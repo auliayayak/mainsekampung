@@ -58,7 +58,7 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 - **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang. Kumpulkan sampai 252 bintang di 12 game.
 - **Lanjut main** di beranda membuka kembali hari solo terakhir. Setelah menang, pintasan menuju hari berikutnya yang terbuka. Posisi di tengah ronde tidak disimpan.
 - **Ringkasan bintang** muncul setelah bintang pertama. Buka untuk melihat progres semua game di perangkat ini. Tiap game menyarankan hari pertama yang belum dimenangi, termasuk yang pernah dilewati. Kalau tujuh hari sudah selesai, ulangi hari dengan bintang paling sedikit.
-- **Main berdua di satu layar** langsung dari beranda. Setelah selesai, kalian bisa main lagi atau pindah game. Skor tidak dikirim dan progres solo tetap sama.
+- **Main berdua di satu layar** langsung dari beranda. Pilih **Main lagi** untuk bergantian jadi pemain pertama. Kemenangan dan hasil seri dihitung sampai kalian kembali ke menu, pindah game, atau memuat ulang halaman. Skor tidak dikirim dan progres solo tetap sama.
   - **Kelereng** berlangsung lima ronde. Tiap ronde, kalian mendapat susunan yang sama dan satu sentilan masing-masing. Setiap kelereng yang keluar bernilai satu poin. Poin terbanyak menang.
   - **Congklak** dimainkan bergantian. Pilih lubang berlingkar putih saat giliranmu.
 - **Tantangan harian** yang sama untuk semua orang. Kirim tautan tantangan, dan temanmu langsung melihat skor yang harus dikejar.

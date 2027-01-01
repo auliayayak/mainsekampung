@@ -545,6 +545,37 @@ Object.assign(checks, {
     assert.ok(await p.run("return !__game.g.duo && !document.querySelector('#menu').hidden"));
     return p;
   },
+  async 'berdua: pembuka bergantian, rekap hanya menghitung pertandingan selesai'() {
+    const p = await open(base + '/main/kelereng?berdua', { width: 320, height: 568, mobile: true });
+    const klik = id => p.run(`document.querySelector('#${id}').click()`);
+    const hasil = async (a, b, jumlah) => {
+      await p.run(`const g=__game.g;g.points=[${a},${b}];g.finish('win','selesai')`);
+      await until(p, "!document.querySelector('#panel').hidden");
+      assert.deepEqual(await p.run(`return [...document.querySelectorAll('#rekap:not([hidden]) dd')].map(x=>Number(x.textContent))`), jumlah);
+      assert.equal(await p.run("return document.querySelector('#judul').textContent"),
+        a === b ? 'Seri!' : 'Pemain '+(a>b?1:2)+' menang!');
+    };
+    await hasil(3, 1, [1, 0, 0]);
+    await klik('lanjut');
+    assert.equal(await p.run('return __game.g.side'), 1);
+    await klik('jeda');
+    assert.ok(await p.run("return document.querySelector('#rekap').hidden"));
+    await klik('kedua');
+    assert.equal(await p.run('return __game.g.side'), 1);
+    await hasil(4, 4, [1, 1, 0]);
+    await klik('lanjut');
+    assert.equal(await p.run('return __game.g.side'), 0);
+    await hasil(1, 3, [1, 1, 1]);
+    await klik('kembali');
+    await klik('berdua');
+    assert.equal(await p.run('return __game.g.side'), 0);
+    await hasil(1, 2, [0, 0, 1]);
+    await klik('kembali');
+    await klik('mulai');
+    await klik('jeda');
+    assert.ok(await p.run("return !__game.g.duo && document.querySelector('#rekap').hidden"));
+    return p;
+  },
   async 'kelereng: main berdua di satu HP tanpa mengubah progres solo'() {
     const p = await open(base + '/ms/main/kelereng', { width: 390, height: 844, mobile: true });
     await p.run(`
@@ -574,7 +605,7 @@ Object.assign(checks, {
       localStorage.getItem('mainsekampung:beruntun'),localStorage.getItem('kelereng:rekor')]`),
       ['Seri!',true,true,'{"slug":"congklak","day":1}','{"0":3}',null,null]);
     await p.run("document.querySelector('#lanjut').click()");
-    assert.ok(await p.run("return __game.g.duo && __game.g.shots===10 && __game.g.points.every(x=>x===0)"));
+    assert.ok(await p.run("return __game.g.duo && __game.g.side===1 && __game.g.shots===10 && __game.g.points.every(x=>x===0)"));
     return p;
   },
   async 'congklak: dua pemain berbagi layar tanpa mengubah progres solo'() {
@@ -592,7 +623,7 @@ Object.assign(checks, {
     assert.ok(await p.run("return document.querySelector('#kirim').hidden && document.querySelector('#bintang').hidden"));
     assert.equal(await p.run("return document.querySelector('#lain a').getAttribute('href')"), '/main/kelereng?berdua');
     await p.run("document.querySelector('#lanjut').click()");
-    assert.ok(await p.run("return __game.g.duo && __game.g.turns===0"));
+    assert.ok(await p.run("return __game.g.duo && __game.g.side===1 && __game.g.cursor===11 && __game.g.turns===0"));
     return p;
   },
   async 'panjat-pinang: lepas dengan ketukan dan Spasi'() {

@@ -11,7 +11,7 @@ function jatah(c, g) {
   for (const side of [0, 1]) {
     const x = side ? 750 : 250, y = 904;
     const aktif = g.side === side && g.state === 'play';
-    const sisa = side ? Math.ceil(g.shots / 2) : Math.floor(g.shots / 2);
+    const sisa = g.sisaSentilan(side);
     kotak(c, x - 158, y - 39, 316, 78, 28, '#1d2359');
     if (aktif) kotak(c, x - 151, y - 32, 302, 64, 22, '#ffd23f');
     tulis(c, 'P' + (side + 1), x - 108, y, 37, aktif ? '#1d2359' : '#fff', null);

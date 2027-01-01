@@ -22,6 +22,17 @@ test('congklak berdua: giliran kedua menunggu sentuhan, arah tombol mengikuti pa
   assert.equal(make('congklak', { duo: true, daily: true }).duo, false);
 });
 
+test('congklak berdua: P2 membuka dari lubangnya dengan papan tombol', () => {
+  const g = make('congklak', { duo: true, first: 1 });
+  assert.deepEqual([g.side, g.cursor], [1, 11]);
+  assert.equal(g.play(3), false);
+  g.key('Space', true);
+  assert.equal(g.turns, 1);
+  assert.equal(g.board[11], 0);
+  assert.equal(make('congklak', { first: 1 }).side, 0);
+  assert.equal(make('congklak', { daily: true, duo: true, first: 1 }).side, 0);
+});
+
 test('congklak berdua: langkah tambahan, kedua sisi manusia, 98 biji tanpa bintang', () => {
   const g = make('congklak', { duo: true });
   g.play(0);
@@ -73,6 +84,28 @@ test('kelereng berdua: susunan sama tiap pasangan, berganti setelah dua sentilan
   assert.equal(g.shots, 0);
   assert.equal(g.stars(), 0);
   assert.equal(g.ready(), false);
+});
+
+test('kelereng berdua: P2 membuka tiap ronde, jatah dan skor tetap milik masing-masing', () => {
+  const g = make('kelereng', { duo: true, first: 1 });
+  const jatah = () => [g.sisaSentilan(0), g.sisaSentilan(1)];
+  for (let ronde = 1; ronde <= 5; ronde++) {
+    const awal = JSON.stringify(g.balls);
+    assert.deepEqual([g.round, g.side], [ronde, 1]);
+    assert.deepEqual(jatah(), [6 - ronde, 6 - ronde]);
+    g.shoot(-Math.PI / 2, 1);
+    assert.deepEqual(jatah(), [6 - ronde, 5 - ronde]);
+    tungguDiam(g);
+    assert.deepEqual([g.round, g.side], [ronde, 0]);
+    assert.equal(JSON.stringify(g.balls), awal);
+    g.shoot(0, 0.2);
+    tungguDiam(g);
+  }
+  assert.deepEqual(jatah(), [0, 0]);
+  assert.equal(g.state, 'win');
+  assert.ok(g.hits > 0);
+  assert.deepEqual([...g.points], [0, g.hits]);
+  assert.equal(g.stars(), 0);
 });
 
 test('kelereng berdua: batal menyentil dan jeda tidak memakan giliran', () => {

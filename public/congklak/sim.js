@@ -40,7 +40,7 @@ class Game extends Dasar {
   constructor(opts) {
     super(opts, LEVELS, HARIAN); this.lives = null; this.duo = !!opts.duo && !this.daily; this.board = Array.from({ length: 16 }, (_, i) => i === 7 || i === 15 ? 0 : 7);
     if (this.daily) for (let n = 0; n < 16; n++) { const a = Math.floor(this.rnd() * 7), b = Math.floor(this.rnd() * 7); if (a !== b && this.board[a] > 2 && this.board[b] < 12) { this.board[a]--; this.board[b]++; } } if (this.daily) for (let i = 0; i < 7; i++) this.board[8 + i] = this.board[i];
-    this.show = this.board.slice(); this.side = 0; this.steps = []; this.stepT = 0; this.hand = 0; this.at = -1; this.cursor = 3; this.keys = false; this.foeT = 0; this.mood = 0.6; this.turns = 0;
+    this.show = this.board.slice(); this.side = this.duo && opts.first === 1 ? 1 : 0; this.steps = []; this.stepT = 0; this.hand = 0; this.at = -1; this.cursor = own(this.side) + 3; this.keys = false; this.foeT = 0; this.mood = 0.6; this.turns = 0;
   }
   ready() { return this.state === 'play' && (this.duo || this.side === 0) && !this.steps.length && !this.after; }
   play(hole) {

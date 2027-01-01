@@ -9,10 +9,8 @@ Main({
       Alat.t("Tiap ronde, kalian dapat susunan yang sama dan satu sentilan masing-masing."),
       Alat.t("Poin terbanyak setelah {0} ronde menang.", Sim.RONDE),
     ],
-    hasil: g => [
-      g.points[0] === g.points[1] ? Alat.t("Seri!") : Alat.t("Pemain {0} menang!", g.points[0] > g.points[1] ? 1 : 2),
-      Alat.t("Pemain 1 dapat {0} poin, pemain 2 dapat {1}.", ...g.points),
-    ],
+    skor: g => g.points,
+    rincian: (a, b) => Alat.t("Pemain 1 dapat {0} poin, pemain 2 dapat {1}.", a, b),
   },
   hud: g => g.duo ? {
     goal: Alat.t("Pemain {0} · {1}/{2}", g.side + 1, g.round, Sim.RONDE),

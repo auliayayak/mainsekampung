@@ -176,4 +176,10 @@ export default {
         description: 'Ketuk air selokan, lalu riaknya mendorong perahu kertasmu lewat gerbang bambu. Hindari batu, sandal hanyut, dan pusaran. Main habis hujan, gratis di browser.',
         limits: { hit: 200, bonus: 0, max_hits: 120, seconds_per_hit: 1 },
     },
+    'ular-naga': {
+        name: 'Ular Naga', kind: 'barisan panjang',
+        tagline: 'Jemput teman, lewati gerbang, jangan kusut.',
+        description: 'Jemput teman satu per satu sampai naganya panjang, lalu bawa lewat di bawah gerbang tangan. Jangan menabrak buntut sendiri. Main ular naga gratis di browser.',
+        limits: { hit: 200, bonus: 0, max_hits: 150, seconds_per_hit: 0.6 },
+    },
 };

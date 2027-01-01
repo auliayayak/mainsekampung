@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 const { Dasar, clamp } = root.Alat;
-const TIANG = { x: 500, y: 590, r: 60 }, LAPANG = { l: 60, r: 940, t: 170, b: 1130 }, LARI = 215, HITUNG = 4.6, JENIS = ['semak', 'drum', 'gerobak', 'tikar', 'semak', 'guci'];
+const TIANG = { x: 500, y: 590, r: 60 }, LAPANG = { l: 60, r: 940, t: 170, b: 1130 }, LARI = 215, HITUNG = 4.6, JENIS = ['semak', 'drum', 'gerobak', 'tikar', 'peti', 'guci', 'pisang', 'ban'];
 const LEVELS = [
   { title: 'Togar yang jaga', goal: 3, time: 80, v: 80, range: 370, half: 0.50, turn: 1.7, roam: 110, covers: 8, seekers: 1, hint: 'Sentuh tiang 3 kali tanpa ketahuan.' },
   { title: 'Mata mulai awas', goal: 4, time: 80, v: 95, range: 405, half: 0.52, turn: 1.9, roam: 140, covers: 8, seekers: 1, hint: 'Tunggu ia menoleh, baru lari.' },

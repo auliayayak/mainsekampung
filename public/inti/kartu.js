@@ -28,7 +28,7 @@ async function buat(d) {
   if (d.bintang != null) for (let i = 0; i < 3; i++) { c.save(); c.translate(TEPI + i * 92, y + 26); c.scale(3.4, 3.4); c.lineWidth = 1.4; c.lineJoin = 'round'; if (i < d.bintang) { c.fillStyle = KUNYIT; c.fill(BINTANG); } else { c.strokeStyle = '#8a92e0'; c.stroke(BINTANG); } c.restore(); }
 
   // Warga menonton dari pinggir jalan; yang datang tetap sama untuk game yang sama.
-  const acak = random([...d.nama].reduce((n, h) => n * 31 + h.charCodeAt(0) | 0, 7)), awal = Math.floor(acak() * 10);
+  const acak = random([...d.nama].reduce((n, h) => n * 31 + h.charCodeAt(0) | 0, 7)), awal = Math.floor(acak() * root.Kampung.WARGA.length);
   c.fillStyle = '#e3e9e0'; c.fillRect(0, JALAN, W, H - JALAN); c.fillStyle = '#c3cdc4'; c.fillRect(0, JALAN, W, 12);
   for (const [i, x, s] of [[0, 752, 1.12], [1, 874, 1.3], [2, 996, 1.08]]) orang(c, x, JALAN + 16, s, awal + i * 3, { mood: 0.95, t: i * 1.7 + 0.4, arms: i === 1 ? 1 : 0 });
   if (ikon) c.drawImage(ikon, TEPI, JALAN + 34, 84, 84);

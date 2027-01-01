@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 const { random, clamp } = root.Alat, { TAU, Panggung, bulat, lonjong, kotak, tulis, mix2 } = root.Kampung, { R, CX, CY, YARD } = root.Sim;
-const GLASS = [['#2fb7d6', '#fff'], ['#e6266e', '#ffd23f'], ['#5bbf4a', '#fff'], ['#ff8a1f', '#1d2359'], ['#7a5fd0', '#ffd23f'], ['#1f7ae0', '#ff6b5e'], ['#ffd23f', '#d8443a']];
+const GLASS = [['#2fb7d6', '#fff', 1], ['#e6266e', '#ffd23f'], ['#5bbf4a', '#fff', 2], ['#ff8a1f', '#1d2359'], ['#7a5fd0', '#ffd23f', 2], ['#1f7ae0', '#ff6b5e'], ['#ffd23f', '#d8443a', 1]];
 
 const GACO = [['#fbfdf8', '#e6266e'], ['#fbfdf8', '#1759bb']];
 
@@ -23,11 +23,32 @@ function jatah(c, g) {
   }
 }
 
-function gundu(c, x, y, r, [a, b], spin = 0, shade = true) {
-  if (shade) lonjong(c, x - r * 0.34, y + r * 0.42, r * 1.12, r * 0.92, 'rgba(70,24,40,.34)', -0.5);
-  bulat(c, x, y, r, mix2(a)); bulat(c, x + r * 0.06, y - r * 0.07, r * 0.9, a);
-  c.save(); c.beginPath(); c.arc(x, y, r * 0.9, 0, TAU); c.clip(); c.translate(x, y); c.rotate(spin); c.fillStyle = b; c.beginPath(); c.moveTo(-r, -r * 0.15); c.bezierCurveTo(-r * 0.3, -r * 0.9, r * 0.3, r * 0.6, r, -r * 0.1); c.bezierCurveTo(r * 0.3, r * 0.95, -r * 0.35, -r * 0.35, -r, -r * 0.15); c.fill(); c.restore();
-  c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = r * 0.1; c.beginPath(); c.arc(x, y, r * 0.78, 0.5, 1.9); c.stroke(); lonjong(c, x + r * 0.34, y - r * 0.42, r * 0.26, r * 0.17, 'rgba(255,255,255,.92)', 0.7);
+// Inti kaca ikut berputar, pantulan langit tetap di kanan atas.
+const PITA = [
+  new Path2D('M-1 -.18 C-.3 -.94 .25 .64 1 -.1 C.32 1 -.35 -.32 -1 -.18Z'),
+  new Path2D('M-1 0 Q0 -.64 1 0 Q0 .64 -1 0 M-.43 0 Q0 .23 .43 0 Q0 -.23 -.43 0'),
+  new Path2D('M-.94 -.31 Q-.43 .1 0 -.2 Q.47 -.55 .94 -.31 Q.34 -.31 0 0 Q-.52 .35 -.94 -.31 M-.94 .31 Q-.47 .55 0 .2 Q.43 -.1 .94 .31 Q.52 -.35 0 0 Q-.34 .31 -.94 .31'),
+];
+function gundu(c, x, y, r, [a, b, motif = 0], spin = 0, shade = true) {
+  c.save(); c.translate(x, y); c.scale(r, r);
+  if (shade) {
+    lonjong(c, -0.34, 0.42, 1.12, 0.92, 'rgba(70,24,40,.34)', -0.5);
+    lonjong(c, -0.68, 0.87, 0.29, 0.1, 'rgba(255,235,147,.55)', 0.5);
+  }
+  bulat(c, 0, 0, 1, mix2(a));
+  bulat(c, 0, 0, 0.93, a);
+  c.save(); c.rotate(spin); c.fillStyle = b; c.fill(PITA[motif], 'evenodd'); c.restore();
+  const bias = c.createRadialGradient(0.28, -0.36, 0, 0, 0, 1);
+  bias.addColorStop(0, 'rgba(255,255,255,.62)');
+  bias.addColorStop(0.63, 'rgba(255,255,255,0)');
+  bias.addColorStop(0.88, 'rgba(37,14,61,.28)');
+  bias.addColorStop(1, 'rgba(37,14,61,.06)');
+  bulat(c, 0, 0, 1, bias);
+  c.strokeStyle = 'rgba(255,255,255,.57)'; c.lineWidth = 0.09; c.lineCap = 'round';
+  c.beginPath(); c.arc(0, 0, 0.78, 0.72, 2.1); c.stroke();
+  lonjong(c, 0.34, -0.49, 0.24, 0.14, '#fff', 0.62);
+  bulat(c, 0.61, -0.19, 0.075, '#fff');
+  c.restore();
 }
 function daun(c, x, y, a, s, color) { c.save(); c.translate(x, y); c.rotate(a); lonjong(c, -4, 5, 26 * s, 11 * s, 'rgba(70,24,40,.2)'); c.fillStyle = color; c.beginPath(); c.moveTo(-28 * s, 0); c.quadraticCurveTo(0, -19 * s, 28 * s, 0); c.quadraticCurveTo(0, 19 * s, -28 * s, 0); c.fill(); c.strokeStyle = 'rgba(60,30,20,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-28 * s, 0); c.lineTo(26 * s, 0); c.stroke(); c.restore(); }
 function sandal(c, x, y, a, color) { c.save(); c.translate(x, y); c.rotate(a); for (const o of [-1, 1]) { c.save(); c.translate(o * 34, o * 9); lonjong(c, -7, 9, 25, 56, 'rgba(70,24,40,.3)'); lonjong(c, 0, 0, 25, 56, mix2(color)); lonjong(c, 0, -3, 22, 52, '#fbfdf8'); c.strokeStyle = color; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(-17, 8); c.quadraticCurveTo(-8, -20, 0, -28); c.quadraticCurveTo(8, -20, 17, 8); c.stroke(); c.restore(); } c.restore(); }

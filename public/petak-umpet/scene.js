@@ -2,14 +2,88 @@
 (function (root) {
 'use strict';
 const { random, clamp } = root.Alat, { TAU, Panggung, bulat, lonjong, kotak, tulis, orang, mix2 } = root.Kampung, { TIANG, LAPANG } = root.Sim;
-const ME = { shirt: '#e6266e', skin: '#b9794a', hair: '#241a1c', style: 'cepak', pants: '#ffd23f' }, JAGA = [{ shirt: '#ff8a1f', skin: '#8f5a34', hair: '#1b1416', style: 'cepak', wide: 1.2, pants: '#1b1b2b' }, { shirt: '#ffd23f', skin: '#c08150', hair: '#241a1c', style: 'kuncir', pants: '#0c6b55' }], BAY = 'rgba(28,18,74,.34)';
+const { WARGA } = root.Kampung;
+const ME = { ...WARGA[0], pants: '#ffd23f' };
+const JAGA = [{ ...WARGA[2], shirt: '#ff8a1f', pants: '#1b1b2b' }, WARGA[1]];
+const BAY = 'rgba(28,18,74,.34)', KAYU = '#622f32';
+
+function peti(c, s) {
+  for (const y of [-4, -58]) {
+    const x = y === -4 ? -62 : s > 0.5 ? -51 : -67;
+    kotak(c, x, y, 124, 56, 6, KAYU);
+    for (const q of [4, 29]) kotak(c, x + 4, y + q, 116, 22, 2, '#bd6639');
+    for (const q of [6, 103]) {
+      kotak(c, x + q, y + 2, 15, 51, 2, '#f4aa54');
+      for (const v of [10, 45]) bulat(c, x + q + 7, y + v, 2.5, KAYU);
+    }
+    kotak(c, x + 45, y + 8, 34, 9, 4, KAYU);
+    kotak(c, x + 24, y + 36, 52, 4, 2, '#d48047');
+  }
+}
+
+function pisang(c) {
+  // Daun besar dengan lipatan terang di tulang daun.
+  for (const o of [-1, 1]) for (const a of [0.4, 1.15, 1.78]) {
+    c.save(); c.translate(0, -2); c.scale(o, 1); c.rotate(a);
+    c.beginPath(); c.moveTo(0, 6); c.bezierCurveTo(-24, -16, -22, -58, 0, -77);
+    c.bezierCurveTo(23, -57, 26, -21, 0, 6);
+    c.fillStyle = '#176553'; c.fill();
+    c.beginPath(); c.moveTo(0, 1); c.bezierCurveTo(-20, -22, -18, -56, 0, -72);
+    c.fillStyle = a > 1.2 ? '#2c9e76' : '#66bf64'; c.fill();
+    c.restore();
+  }
+  kotak(c, -40, 4, 80, 48, 10, '#893735');
+  kotak(c, -37, 6, 57, 42, 8, '#d8653b');
+  kotak(c, -48, -4, 96, 18, 5, '#ff9750');
+  kotak(c, -38, 22, 76, 6, 2, '#ffc465');
+}
+
+function ban(c) {
+  for (let i = 0; i < 3; i++) {
+    const x = i === 1 ? 7 : -4, y = 13 - i * 35;
+    kotak(c, x - 60, y, 120, 37, 14, '#231a3c');
+    for (let j = -2; j <= 2; j++) kotak(c, x + 21 * j - 8, y + 9, 16, 19, 4, '#3b345f');
+    lonjong(c, x, y, 60, 20, '#554e79');
+    lonjong(c, x, y, 37, 12, '#201834');
+  }
+  kotak(c, -40, -62, 24, 4, 2, '#8982a1');
+}
 
 /** Benda sembunyi; (x, y) tengahnya. Digambar sedikit dari depan. */
 function benda(c, o, lit) {
   const { x, y, kind, s } = o; c.save(); c.translate(x, y); lonjong(c, 26, 34, 84, 34, BAY);
   if (kind === 'semak') { for (const [a, b, r, k] of [[-40, 6, 34, '#1d6f63'], [40, 8, 34, '#1d6f63'], [0, 14, 42, '#1d6f63'], [-24, -18, 36, '#2a9478'], [26, -16, 37, '#2a9478'], [0, -38, 32, '#3fb58a'], [-36, -8, 24, '#3fb58a'], [18, -30, 22, '#62cf9b']]) bulat(c, a, b, r, k); for (let i = 0; i < 7; i++) bulat(c, Math.cos(i * 2.1 + s * 6) * 44, -10 + Math.sin(i * 2.1 + s * 6) * 34, 6, s > 0.5 ? '#ff9ec4' : '#ffe45c'); }
-  if (kind === 'drum') { kotak(c, -48, -58, 96, 104, 16, '#c25a08'); kotak(c, -48, -58, 60, 104, 16, '#ff8a1f'); c.fillStyle = '#c25a08'; for (const q of [-26, 4]) c.fillRect(-48, q, 96, 7); lonjong(c, 0, -58, 48, 20, '#ffb066'); lonjong(c, 0, -57, 38, 14, '#6a3208'); }
-  if (kind === 'gerobak') { for (const q of [-46, 46]) { bulat(c, q, 38, 22, '#1b1b2b'); bulat(c, q, 38, 9, '#d9c7a8'); } kotak(c, -66, -22, 132, 58, 10, '#8a4a2a'); kotak(c, -66, -22, 132, 24, 10, '#b9693c'); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#fbfdf8' : '#12a59b'; c.beginPath(); c.moveTo(-72 + i * 24, -74); c.lineTo(-48 + i * 24, -74); c.lineTo(-48 + i * 24, -44); c.quadraticCurveTo(-60 + i * 24, -30, -72 + i * 24, -44); c.fill(); } c.fillStyle = '#5a2f1c'; c.fillRect(-62, -46, 7, 26); c.fillRect(55, -46, 7, 26); }
+  if (kind === 'peti') peti(c, s);
+  if (kind === 'pisang') pisang(c);
+  if (kind === 'ban') ban(c);
+  if (kind === 'drum') {
+    kotak(c, -50, -58, 100, 108, 16, '#a84220');
+    kotak(c, -47, -58, 67, 104, 16, '#ff8a1f');
+    kotak(c, -35, -42, 11, 77, 5, '#ffbb55');
+    for (const q of [-26, 8]) {
+      kotak(c, -53, q, 106, 10, 5, '#a84220');
+      kotak(c, -50, q, 77, 5, 2, '#ffc477');
+    }
+    lonjong(c, 0, -58, 51, 20, '#ffb066'); lonjong(c, 0, -57, 40, 14, '#6a3208');
+    lonjong(c, 0, -52, 31, 8, '#58b9cb'); lonjong(c, -9, -52, 12, 2, '#caf6f6');
+  }
+  if (kind === 'gerobak') {
+    for (const q of [-46, 46]) {
+      bulat(c, q, 38, 22, '#1b1b2b'); bulat(c, q, 38, 13, '#d9c7a8'); bulat(c, q, 38, 6, KAYU);
+      kotak(c, q * 1.25 - 4, -48, 8, 42, 2, KAYU);
+    }
+    for (let i = 0; i < 6; i++) {
+      const q = -72 + i * 24;
+      kotak(c, q, -74, 24, 36, 7, i % 2 ? '#fbfdf8' : '#12a59b');
+      kotak(c, q, -64, 24, 8, 0, 'rgba(49,13,51,.19)');
+      bulat(c, -43 + i * 17, -20, 10, i % 2 ? '#ffb82e' : '#db5030');
+      lonjong(c, -41 + i * 17, -30, 6, 3, '#68ba59', -0.6);
+    }
+    kotak(c, -66, -15, 132, 53, 8, KAYU);
+    kotak(c, -62, -10, 124, 42, 6, '#b9693c');
+    kotak(c, -70, -18, 140, 9, 4, '#efa360');
+    for (const q of [-42, -14, 14, 42]) kotak(c, q - 2, -8, 4, 40, 2, KAYU);
+  }
   if (kind === 'tikar') { c.strokeStyle = '#5a3a2a'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(-68, 44); c.lineTo(-68, -66); c.moveTo(68, 44); c.lineTo(68, -66); c.moveTo(-72, -58); c.lineTo(72, -58); c.stroke(); kotak(c, -58, -60, 116, 98, 5, '#a3124a'); kotak(c, -50, -60, 100, 90, 3, '#ffb52e'); c.fillStyle = '#e6266e'; for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) if ((i + k) % 2) c.fillRect(-50 + i * 25, -60 + k * 22.5, 25, 22.5); }
   if (kind === 'guci') { c.fillStyle = '#7c2f22'; c.beginPath(); c.moveTo(-30, -62); c.bezierCurveTo(-78, -30, -62, 46, -26, 48); c.lineTo(26, 48); c.bezierCurveTo(62, 46, 78, -30, 30, -62); c.fill(); c.fillStyle = '#c2532f'; c.beginPath(); c.moveTo(-28, -60); c.bezierCurveTo(-72, -28, -56, 42, -24, 46); c.lineTo(4, 46); c.bezierCurveTo(30, 40, 40, -28, 12, -60); c.fill(); lonjong(c, 0, -62, 34, 12, '#e27a3c'); lonjong(c, 0, -61, 25, 8, '#3a1a20'); c.strokeStyle = '#ffd23f'; c.lineWidth = 5; c.beginPath(); c.moveTo(-56, -8); for (let i = 0; i < 8; i++) c.lineTo(-48 + i * 14, i % 2 ? -8 : 4); c.stroke(); }
   c.restore();

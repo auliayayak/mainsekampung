@@ -86,7 +86,7 @@ function Main(spec) {
   /** Menu untuk yang datang dari tautan teman: penantangnya menggantikan kalimat pembuka. */
   function tantang() {
     show('#menu .ket', false); show('#tantang', true); $('#harian strong').textContent = Alat.t("Terima tantangan"); $('#tantang strong').textContent = siapa; $('#tantang span').textContent = Alat.t(" menantangmu: {0} poin{1}. Bisa lebih?", ribu(LAWAN.skor), usang() ? Alat.t(" pada {0}", panjang(LAWAN.hari)) : '');
-    const c = $('#tantang canvas').getContext('2d'); c.setTransform(1.5, 0, 0, 1.5, 0, 0); c.clearRect(0, 0, 96, 96); root.Kampung.orang(c, 48, 200, 1, root.Kampung.wajah(siapa), { mood: 0.95, t: 0.4 });
+    const c = $('#tantang canvas').getContext('2d'); c.setTransform(1.5, 0, 0, 1.5, 0, 0); c.clearRect(0, 0, 96, 96); root.Kampung.orang(c, 48, 176, 0.82, root.Kampung.wajah(siapa), { mood: 0.95, t: 0.4 });
   }
   /** Sekali tiap permainan, tepat saat skor penantang terlewati. */
   function salip() { if (!LAWAN || !run || terlewati || !sim.daily || sim.state !== 'play' || sim.score <= LAWAN.skor) return; terlewati = true; intro({ title: Alat.t("{0} terlewati!", siapa), text: Alat.t("Teruskan, perlebar jaraknya."), lama: 2.4 }); }

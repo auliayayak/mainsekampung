@@ -70,45 +70,52 @@ function kite(c, k, size, night) {
 }
 
 /* ---------- pemain di atas atap ---------- */
+const { WARGA, baju, kepala, bulat, kotak, lonjong } = root.Kampung;
 const KID = {
-  aku:    { shirt: '#e6266e', pants: '#22306b', skin: '#b9794a', hair: '#241a1c', size: 1 },
-  ucil:   { shirt: '#ffffff', pants: '#d8443a', skin: '#c98a58', hair: '#241a1c', size: 0.8, cap: '#d8443a' },
-  rini:   { shirt: '#ffd23f', pants: '#0b5f6e', skin: '#c08150', hair: '#241a1c', size: 0.94, tail: true },
-  togar:  { shirt: '#2f6fc4', pants: '#1b1b2b', skin: '#8f5a34', hair: '#1b1416', size: 1.22, wide: 1.3 },
-  kembar: { shirt: '#ff8a1f', pants: '#35523a', skin: '#c98a58', hair: '#241a1c', size: 0.9, tuft: true },
-  kembar2:{ shirt: '#7ac043', pants: '#35523a', skin: '#c98a58', hair: '#241a1c', size: 0.9, tuft: true },
-  mbah:   { shirt: '#fbfbf3', pants: '#7a3b2e', skin: '#a86c42', hair: '#eef0ee', size: 1.05, peci: true, sarong: true },
+  aku:    { ...WARGA[0], size: 1 },
+  ucil:   { ...WARGA[6], shirt: '#ffffff', pants: '#d8443a', skin: '#c98a58', size: 0.8 },
+  rini:   { ...WARGA[1], size: 0.94 },
+  togar:  { ...WARGA[2], pants: '#1b1b2b', size: 1.22 },
+  kembar: { ...WARGA[12], shirt: '#ff8a1f', pants: '#35523a', size: 0.9 },
+  kembar2:{ ...WARGA[12], shirt: '#7ac043', pants: '#35523a', size: 0.9 },
+  mbah:   { ...WARGA[4], size: 1.05 },
 };
 function kid(c, k, t) {
-  const d = KID[k.type === 'kembar' && k.twin ? 'kembar2' : k.type], s = d.size, w = d.wide || 1, dir = k.x < k.hx ? -1 : 1, pull = k.hold ? 1 : 0;
+  const d = KID[k.type === 'kembar' && k.twin ? 'kembar2' : k.type], s = d.size, w = d.wide || 1;
+  const dir = k.x < k.hx ? -1 : 1, pull = k.hold ? 1 : 0;
   const foot = HAND + 74, bob = Math.sin(t * 3 + k.hx) * 1.2, lean = -dir * (3 + pull * 7);
-  c.save(); c.translate(k.hx - dir * 11, foot); c.lineCap = 'round'; c.lineJoin = 'round';
-  c.fillStyle = 'rgba(30,16,60,.28)'; c.beginPath(); c.ellipse(0, 2, 24 * s, 5, 0, 0, TAU); c.fill();
-  // kaki
-  if (d.sarong) { c.fillStyle = d.pants; c.beginPath(); c.moveTo(-13 * s, -30 * s); c.lineTo(13 * s, -30 * s); c.lineTo(15 * s, -2); c.lineTo(-15 * s, -2); c.fill(); c.strokeStyle = 'rgba(255,220,150,.6)'; c.lineWidth = 2; for (const x of [-6, 2, 9]) { c.beginPath(); c.moveTo(x * s, -29 * s); c.lineTo(x * 1.15 * s, -3); c.stroke(); } }
-  else { for (const x of [-8, 8]) { c.strokeStyle = d.skin; c.lineWidth = 7 * s * w; c.beginPath(); c.moveTo(x * s * w * 0.7, -20 * s); c.lineTo(x * s * w * (1 + pull * 0.35), -2); c.stroke(); c.strokeStyle = d.pants; c.lineWidth = 11 * s * w; c.beginPath(); c.moveTo(x * s * w * 0.6, -28 * s); c.lineTo(x * s * w * 0.85, -16 * s); c.stroke(); } }
-  // badan
-  c.save(); c.translate(lean * 0.5, bob); c.rotate(lean * 0.012);
-  c.fillStyle = d.shirt; c.beginPath(); c.roundRect(-14 * s * w, -56 * s, 28 * s * w, 31 * s, 9 * s); c.fill();
-  c.fillStyle = 'rgba(30,16,60,.13)'; c.beginPath(); c.roundRect(2 * s * w, -56 * s, 12 * s * w, 31 * s, 8 * s); c.fill();
-  // tangan bawah memegang gulungan
-  c.strokeStyle = d.skin; c.lineWidth = 6.5 * s; c.beginPath(); c.moveTo(-dir * 12 * s * w, -50 * s); c.lineTo(-dir * 19 * s * w, -38 * s); c.lineTo(-dir * 8 * s, -32 * s); c.stroke();
-  c.fillStyle = '#d9a35c'; c.beginPath(); c.roundRect(-dir * 8 * s - 7, -36 * s, 14, 9, 3); c.fill(); c.fillStyle = '#fff'; c.fillRect(-dir * 8 * s - 4, -36 * s, 8, 9);
-  // kepala
-  const hy = -70 * s;
-  if (d.tail) { c.strokeStyle = d.hair; c.lineWidth = 7 * s; c.beginPath(); c.moveTo(-dir * 12 * s, hy - 4); c.quadraticCurveTo(-dir * 26 * s, hy, -dir * 24 * s, hy + 15 * s); c.stroke(); }
-  c.fillStyle = d.skin; c.beginPath(); c.arc(0, hy, 15 * s, 0, TAU); c.fill(); c.beginPath(); c.arc(-dir * 13 * s, hy + 2, 4 * s, 0, TAU); c.fill();
-  c.fillStyle = d.hair; c.beginPath(); c.arc(0, hy - 2, 15.6 * s, Math.PI * 1.02, Math.PI * 1.98); c.quadraticCurveTo(0, hy - 11 * s, -15 * s, hy - 3); c.fill();
-  if (d.tuft) { c.beginPath(); c.moveTo(-5 * s, hy - 15 * s); c.lineTo(2 * s, hy - 26 * s); c.lineTo(7 * s, hy - 15 * s); c.fill(); }
-  if (d.cap) { c.fillStyle = d.cap; c.beginPath(); c.arc(0, hy - 3, 16 * s, Math.PI, TAU); c.fill(); c.beginPath(); c.roundRect(dir > 0 ? 4 * s : -26 * s, hy - 6 * s, 22 * s, 5 * s, 2); c.fill(); }
-  if (d.peci) { c.fillStyle = '#1b1b2b'; c.beginPath(); c.roundRect(-13 * s, hy - 22 * s, 26 * s, 14 * s, 3); c.fill(); c.fillStyle = '#f2f4f1'; c.beginPath(); c.moveTo(dir * 2 * s, hy + 8 * s); c.lineTo(dir * 15 * s, hy + 5 * s); c.lineTo(dir * 9 * s, hy + 24 * s); c.fill(); }
-  c.fillStyle = '#20151a'; for (const x of [3, 10]) { c.beginPath(); c.arc(dir * x * s, hy - 1 - pull, 2 * s, 0, TAU); c.fill(); }
-  c.strokeStyle = '#20151a'; c.lineWidth = 1.8; c.beginPath(); if (k.angry) { c.moveTo(dir * 1 * s, hy - 7 * s); c.lineTo(dir * 6 * s, hy - 4 * s); } c.moveTo(dir * 3 * s, hy + 7 * s); c.quadraticCurveTo(dir * 7 * s, hy + (pull ? 6 : 10) * s, dir * 11 * s, hy + 6 * s); c.stroke();
+  const tangan = dir * 21 * s;
+  c.save(); c.translate(k.hx - tangan, foot); c.lineCap = 'round'; c.lineJoin = 'round';
+  lonjong(c, 0, 2, 24 * s, 5, 'rgba(30,16,60,.28)');
+  for (const o of [-1, 1]) {
+    const x = o * 8 * s * w * (1 + pull * 0.35);
+    c.strokeStyle = d.skin; c.lineWidth = 7 * s;
+    c.beginPath(); c.moveTo(o * 6 * s * w, -20 * s); c.lineTo(x, -2); c.stroke();
+    kotak(c, o * 7 * s * w - 6 * s * w, -29 * s, 12 * s * w, 16 * s, 3, d.pants || '#22306b');
+    lonjong(c, x + o * 1.5, -1, 6 * s, 3 * s, '#291c36');
+  }
+  if (d.style === 'peci') {
+    kotak(c, -15 * s, -30 * s, 30 * s, 26 * s, 3, d.pants);
+    for (const x of [-9, 0, 9]) kotak(c, x * s, -28 * s, 2, 23 * s, 1, '#ba7358');
+    for (const y of [-15, -9]) kotak(c, -15 * s, y * s, 30 * s, 2, 1, '#ffc776');
+  }
+  c.save(); c.translate(lean * 0.35, bob); c.rotate(lean * 0.008);
+  c.save(); c.translate(0, -4 * s); c.scale(0.44 * s * w, 0.44 * s); baju(c, d); c.restore();
+  // Tangan belakang menggenggam gulungan bambu.
+  c.strokeStyle = d.skin; c.lineWidth = 7 * s; c.beginPath();
+  c.moveTo(-dir * 12 * s * w, -48 * s); c.lineTo(-dir * 19 * s * w, -37 * s); c.lineTo(-dir * 8 * s, -32 * s); c.stroke();
+  c.save(); c.translate(-dir * 8 * s, -33 * s); c.rotate(dir * 0.32);
+  kotak(c, -10, -3, 20, 6, 2, '#8b4926'); kotak(c, -6, -6, 12, 12, 2, '#eda74e');
+  kotak(c, -4, -5, 8, 10, 1, '#fffde2'); c.restore();
+  c.translate(0, -70 * s); c.scale(0.45 * s, 0.45 * s);
+  kepala(c, d, k.angry ? 0.1 : pull ? 0.52 : 0.9, dir * 1.3, false);
   c.restore();
-  // tangan atas menarik benang
-  c.strokeStyle = d.skin; c.lineWidth = 6.5 * s; c.beginPath(); c.moveTo(dir * 10 * s * w + lean * 0.5, -50 * s); c.lineTo(dir * 11, HAND - foot + 1); c.stroke();
-  c.fillStyle = d.skin; c.beginPath(); c.arc(dir * 11, HAND - foot, 4.6 * s, 0, TAU); c.fill();
-  c.restore();
+  // Ujung benang tetap di (k.hx, HAND).
+  c.beginPath(); c.moveTo(dir * 10 * s * w + lean, -50 * s);
+  c.lineTo(dir * (27 - pull * 4) * s, -55 * s); c.lineTo(tangan, HAND - foot);
+  c.strokeStyle = '#291c36'; c.lineWidth = 9 * s; c.stroke();
+  c.strokeStyle = d.skin; c.lineWidth = 6.5 * s; c.stroke();
+  bulat(c, tangan, HAND - foot, 5 * s, d.skin); c.restore();
 }
 
 function cables(c, W, night) { // batas aman: di bawah kabel ini layangan nyangkut

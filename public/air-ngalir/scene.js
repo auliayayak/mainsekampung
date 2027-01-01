@@ -22,8 +22,49 @@ class Denah extends Panggung {
     draw(0.31, '#1d2359'); if (arms.length !== 2) bulat(c, 0, 0, s * 0.205, '#1d2359'); draw(0.235, col[0]); if (arms.length !== 2) bulat(c, 0, 0, s * 0.17, col[0]); draw(0.17, col[1]); if (arms.length !== 2) bulat(c, 0, 0, s * 0.14, col[1]); draw(0.05, col[2]); for (const d of arms) { c.save(); c.rotate(d * Math.PI / 2); kotak(c, -s * 0.18, -R + 1, s * 0.36, s * 0.105, s * 0.025, '#1d2359'); kotak(c, -s * 0.155, -R + s * 0.02, s * 0.31, s * 0.066, s * 0.018, col[1]); c.restore(); }
   }
   rumah(c, k, s, f, t) {
-    const roof = ATAP[k.who], u = s / 200; c.save(); c.scale(u, u); lonjong(c, 8, 52, 78, 18, 'rgba(29,24,70,.3)'); kotak(c, -58, -18, 116, 72, 8, '#1d2359'); kotak(c, -52, -18, 104, 66, 5, mix('#b9b3c9', '#fff3d0', f)); c.fillStyle = '#1d2359'; c.beginPath(); c.moveTo(-80, -10); c.lineTo(-46, -74); c.lineTo(46, -74); c.lineTo(80, -10); c.closePath(); c.fill(); c.fillStyle = f > 0.5 ? roof : mix(roof, '#6b6a8c', 0.55); c.beginPath(); c.moveTo(-68, -17); c.lineTo(-41, -67); c.lineTo(41, -67); c.lineTo(68, -17); c.closePath(); c.fill(); c.strokeStyle = 'rgba(29,24,70,.22)'; c.lineWidth = 4; for (const y of [-52, -36]) { c.beginPath(); c.moveTo(-60, y); c.lineTo(60, y); c.stroke(); }
-    for (const o of [-1, 1]) bulat(c, o * 21, 9, 6.5, '#1d2359'); c.strokeStyle = '#1d2359'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-14, 28 - f * 3); c.quadraticCurveTo(0, 28 + (f - 0.45) * 22, 14, 28 - f * 3); c.stroke(); if (f > 0.5) { const q = this.calm ? 0 : Math.sin(t * 5 + k.who) * 5; for (const [x, y, r] of [[-60, -84, 9], [0, -102, 12], [60, -84, 9]]) { c.fillStyle = '#1d2359'; c.beginPath(); c.arc(x, y + q, r + 4, 0, TAU); c.fill(); bulat(c, x, y + q, r, '#a5e6ff'); } } c.restore();
+    const roof = ATAP[k.who], u = s / 200, tinta = '#1d2359', basah = f > 0.5;
+    c.save(); c.scale(u, u);
+    lonjong(c, 8, 52, 78, 18, 'rgba(29,24,70,.3)');
+    kotak(c, -58, -18, 116, 72, 8, tinta);
+    kotak(c, -52, -18, 104, 66, 5, mix('#b9b3c9', '#fff3d0', f));
+    kotak(c, -52, -13, 104, 11, 0, 'rgba(46,20,58,.16)');
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    c.fillStyle = basah ? roof : mix(roof, '#6b6a8c', 0.55);
+    c.strokeStyle = tinta; c.lineWidth = 7;
+    c.beginPath(); c.moveTo(-74, -14); c.lineTo(-43, -70); c.lineTo(43, -70); c.lineTo(74, -14); c.closePath();
+    c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(29,24,70,.28)'; c.lineWidth = 4;
+    for (const y of [-52, -35]) {
+      const w = y === -52 ? 50 : 59;
+      c.beginPath(); c.moveTo(-w, y); c.lineTo(w, y); c.stroke();
+    }
+    kotak(c, -49, -76, 98, 9, 4, tinta);
+    if (k.who % 3 === 1) {
+      c.fillStyle = basah ? '#ffdfa3' : '#c2bdc7'; c.strokeStyle = tinta; c.lineWidth = 5;
+      c.beginPath(); c.moveTo(-34, -14); c.lineTo(0, -49); c.lineTo(34, -14); c.closePath(); c.fill(); c.stroke();
+      bulat(c, 0, -28, 6, tinta);
+    } else if (k.who % 3 === 2) {
+      for (let i = -2; i <= 2; i++) {
+        c.beginPath(); c.moveTo(i * 14, -66); c.lineTo(i * 23, -19); c.stroke();
+      }
+    }
+    for (const o of [-1, 1]) {
+      lonjong(c, o * 21, 10, 6, 7.5, tinta);
+      bulat(c, o * 21 - 2, 8, 2, '#fff');
+      if (basah) lonjong(c, o * 33, 21, 9, 5, '#ff9a7b');
+    }
+    c.strokeStyle = tinta; c.lineWidth = 6; c.beginPath(); c.moveTo(-14, 28 - f * 3);
+    c.quadraticCurveTo(0, 28 + (f - 0.45) * 22, 14, 28 - f * 3); c.stroke();
+    if (basah) {
+      const q = this.calm ? 0 : Math.sin(t * 5 + k.who) * 5;
+      // Sisakan bagian tengah untuk sambungan pipa dari atas.
+      for (const [x, y, r] of [[-65, -72, 11], [65, -72, 11]]) {
+        c.fillStyle = '#80d8ff'; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(x, y + q - r * 1.6); c.arc(x, y + q, r, -0.54, Math.PI + 0.54); c.closePath();
+        c.fill(); c.stroke(); bulat(c, x - 2, y + q, r * 0.26, '#fff');
+      }
+    }
+    c.restore();
   }
   toren(c, x, y, s, g, t) { // di atas petak sumber
     const top = y - 118; c.strokeStyle = '#1d2359'; c.lineWidth = s * 0.31; c.beginPath(); c.moveTo(x, y + 2); c.lineTo(x, top); c.stroke(); c.strokeStyle = BASAH[0]; c.lineWidth = s * 0.235; c.stroke(); c.strokeStyle = BASAH[1]; c.lineWidth = s * 0.17; c.stroke(); lonjong(c, x + 18, top + 16, 100, 24, 'rgba(6,50,70,.35)'); kotak(c, x - 84, top - 142, 168, 156, 26, '#1d2359'); kotak(c, x - 77, top - 135, 154, 142, 21, '#d96a0c'); kotak(c, x - 77, top - 135, 104, 142, 21, '#ff8a1f'); c.fillStyle = '#d96a0c'; for (const q of [-96, -56, -16]) c.fillRect(x - 77, top + q, 154, 8); kotak(c, x - 36, top - 166, 72, 32, 11, '#1d2359'); kotak(c, x - 30, top - 160, 60, 22, 8, '#ff8a1f'); for (const o of [-1, 1]) bulat(c, x + o * 24, top - 74, 8, '#1d2359'); c.lineCap = 'round'; c.strokeStyle = '#1d2359'; c.lineWidth = 7; c.beginPath(); c.moveTo(x - 17, top - 48); c.quadraticCurveTo(x, top - 30, x + 17, top - 48); c.stroke(); c.lineCap = 'butt';

@@ -161,7 +161,7 @@ function podium(baris, kosong) {
   const dipakai = [];
   all('.podium li').forEach((li, i) => {
     const b = baris[i], cv = $('canvas', li), c = cv.getContext('2d'); let siapa = b ? Kampung.wajah(b.name) : [4, 3, 6][i]; while (dipakai.includes(siapa)) siapa = (siapa + 1) % Kampung.WARGA.length; dipakai.push(siapa);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cv.width, cv.height); c.scale(2, 2); Kampung.orang(c, 65, 209, 1, siapa, { mood: 0.95 - i * 0.12, t: 0.4, arms: b && !i ? 1 : 0, look: [0, 1, -1][i] });
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cv.width, cv.height); c.scale(2, 2); Kampung.orang(c, 65, 209, 0.97, siapa, { mood: 0.95 - i * 0.12, t: 0.4, arms: b && !i ? 1 : 0, look: [0, 1, -1][i] });
     if (!b) { c.globalCompositeOperation = 'source-in'; c.fillStyle = '#1d2359'; c.fillRect(0, 0, 130, 220); } // tempat yang belum terisi: bayangan orang
     li.className = b ? (b.me ? 'aku' : '') : 'lowong'; $('span', li).textContent = b ? b.name : i === baris.length ? kosong[0] : kosong[1]; $('strong', li).textContent = b ? ribu(b.score) : '';
   });

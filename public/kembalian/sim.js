@@ -18,12 +18,12 @@ const LEVELS = [
 const HARIAN = { goal: 0, time: 120, patience: 26, items: 1, from: [0, 7], pay: [5000, 10000], total: false };
 
 class Game extends Dasar {
-  constructor(opts) { super(opts, LEVELS, HARIAN); this.guest = Math.floor(this.rnd() * 10); this.line = Array.from({ length: 3 }, () => this.make()); this.now = null; this.nextT = 0.4; this.tray = []; }
+  constructor(opts) { super(opts, LEVELS, HARIAN); this.guest = Math.floor(this.rnd() * root.Alat.JUMLAH_WARGA); this.line = Array.from({ length: 3 }, () => this.make()); this.now = null; this.nextT = 0.4; this.tray = []; }
   get sum() { return this.tray.reduce((a, b) => a + b, 0); }
   make() {
     const L = this.level, wave = this.daily ? Math.floor(this.t / 24) : 0, k = this.daily ? Math.min(3, 1 + Math.floor((wave + 1) / 2)) : L.items, count = this.calm ? 1 : k === 1 ? 1 : k - (this.rnd() < 0.3 ? 1 : 0), items = []; for (let i = 0; i < count; i++) items.push(L.from[0] + Math.floor(this.rnd() * ((this.daily && wave > 2 ? 9 : L.from[1]) - L.from[0] + 1)));
     const total = items.reduce((a, i) => a + BARANG[i].p, 0), pays = (this.daily && wave > 1 ? [10000, 20000, 50000] : L.pay).filter(p => p > total); let pay = pays.length ? this.pick(pays) : [5000, 10000, 20000, 50000, 100000].find(p => p > total);
-    if ((L.odd || (this.daily && wave > 3)) && this.rnd() < 0.4 && total % 5000) { const extra = total % 5000; if (extra <= 3000) pay += extra; } return { who: this.guest++ % 10, items, total, pay, change: pay - total, left: L.patience, max: L.patience, age: 0 };
+    if ((L.odd || (this.daily && wave > 3)) && this.rnd() < 0.4 && total % 5000) { const extra = total % 5000; if (extra <= 3000) pay += extra; } return { who: this.guest++ % root.Alat.JUMLAH_WARGA, items, total, pay, change: pay - total, left: L.patience, max: L.patience, age: 0 };
   }
   add(n) { if (this.state !== 'play' || !this.now || this.now.gone) return false; if (this.tray.length >= 12) { this.emit('penuh', {}); return false; } this.tray.push(n); this.emit('uang', { n, i: this.tray.length }); return true; }
   undo() { if (!this.tray.length || this.state !== 'play') return false; const n = this.tray.pop(); this.emit('ambil', { n }); return true; }

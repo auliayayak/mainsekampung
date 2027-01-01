@@ -89,5 +89,5 @@ function jalurHarian(cari) {
   const lawan = penantang(cari);
   return lawan ? tautan(lawan) : new URLSearchParams(cari).has('harian') ? '?harian' : '';
 }
-root.Alat = { STEP, random, clamp, HARI, progres, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian, t, url, locale };
+root.Alat = { STEP, random, clamp, HARI, progres, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian, t, url, locale, JUMLAH_WARGA: 30 };
 })(globalThis);

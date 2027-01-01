@@ -14,7 +14,7 @@ const LEVELS = [
 const HARIAN = { goal: 0, time: 120, w: 1.9, w1: 3.5, wind: 24 };
 
 class Game extends Dasar {
-  constructor(opts) { super(opts, LEVELS, HARIAN); this.stack = [{ x: POLE, who: 2, t: 9 }]; this.guest = Math.floor(this.rnd() * 10); this.fallers = []; this.phase = this.rnd() * 6.283; this.air = null; this.ready = 0.3; this.wind = 0; this.blow(); this.hang = this.guest++ % 10; }
+  constructor(opts) { super(opts, LEVELS, HARIAN); this.stack = [{ x: POLE, who: 2, t: 9 }]; this.guest = Math.floor(this.rnd() * root.Alat.JUMLAH_WARGA); this.fallers = []; this.phase = this.rnd() * 6.283; this.air = null; this.ready = 0.3; this.wind = 0; this.blow(); this.hang = this.guest++ % root.Alat.JUMLAH_WARGA; }
   get n() { return this.stack.length - 1; } get top() { return this.stack[this.stack.length - 1]; } get lean() { return (this.top.x - POLE) / BATAS; }
   get tol() { return LEBAR * (this.level.tol || 1); }
   sway(i) { return Math.sin(this.t * 1.9) * Math.abs(this.lean) * 30 * (i / Math.max(4, this.stack.length)); }
@@ -30,7 +30,7 @@ class Game extends Dasar {
     const a = this.air; if (!a) return; a.t += dt; a.x = a.x0 + this.wind * (a.t / JATUH) ** 2; if (a.t >= JATUH) this.land();
   }
   land() {
-    const a = this.air, dx = a.x - this.topX; this.air = null; this.ready = 0.28; this.hang = this.guest++ % 10;
+    const a = this.air, dx = a.x - this.topX; this.air = null; this.ready = 0.28; this.hang = this.guest++ % root.Alat.JUMLAH_WARGA;
     if (Math.abs(dx) > this.tol) { this.fallers.push({ x: a.x, y: 0, n: this.n + 1, vx: Math.sign(dx) * 90, vy: 120, t: 0, who: a.who }); this.emit('luput', { x: a.x }); if (!this.calm) this.hurt('jatuh'); else this.combo = 0; this.blow(); return; }
     const pas = Math.abs(dx) < PAS; if (pas) this.combo++; else this.combo = 0; const x = pas ? this.top.x + (POLE - this.top.x) * 0.34 : this.top.x + dx; this.stack.push({ x, who: a.who, t: 0 }); this.hits++; const n = 50 + (pas ? 50 * Math.min(3, this.combo) : 0); this.score += n; this.emit('naik', { pas, n, combo: this.combo, x }); this.blow();
     if (this.n % TIAP === 0) { this.bonus++; this.score += 100; this.emit('hadiah', { n: this.n }); } if (Math.abs(this.lean) >= 1) return this.collapse(); if (!this.daily && this.n >= this.level.goal) this.finish('win', 'puncak');

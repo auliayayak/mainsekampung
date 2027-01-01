@@ -20,7 +20,7 @@ const HARIAN = { goal: 0, time: 120, patience: 26, gap: 1.6, items: BAHAN.map(b 
 const KEYS = { Digit1: 'mi', Digit2: 'bihun', Digit3: 'halus', Digit4: 'urat', Digit5: 'tahu', Digit6: 'pangsit', Digit7: 'sawi', Digit8: 'sambal' };
 
 class Game extends Dasar {
-  constructor(opts) { super(opts, LEVELS, HARIAN); this.queue = [null, null, null]; this.pots = [null, null]; this.bowl = {}; this.nextT = 0.3; this.guest = Math.floor(this.rnd() * 10); }
+  constructor(opts) { super(opts, LEVELS, HARIAN); this.queue = [null, null, null]; this.pots = [null, null]; this.bowl = {}; this.nextT = 0.3; this.guest = Math.floor(this.rnd() * root.Alat.JUMLAH_WARGA); }
   get count() { return Object.values(this.bowl).reduce((a, b) => a + b, 0); }
 
   order() {
@@ -60,7 +60,7 @@ class Game extends Dasar {
     for (const [i, p] of this.pots.entries()) if (p) { const was = p.t; p.t += dt; if (was < READY && p.t >= READY) this.emit('matang', { pot: i }); if (was < SOFT && p.t >= SOFT) this.emit('kelembekan', { pot: i }); }
     if ((this.nextT -= dt) <= 0) {
       const i = [1, 0, 2].find(i => !this.queue[i]); this.nextT = this.level.gap * (0.7 + this.rnd() * 0.6) * (this.daily ? Math.max(0.5, 1.2 - this.t / 130) : 1);
-      if (i != null && !(this.calm && this.queue.some(Boolean))) { const max = this.level.patience * (this.daily ? Math.max(0.62, 1 - this.t / 300) : 1); this.queue[i] = { who: this.guest++ % 10, order: this.calm ? { mi: 1, halus: 2 } : this.order(), left: max, max, age: 0 }; this.emit('datang', { slot: i }); }
+      if (i != null && !(this.calm && this.queue.some(Boolean))) { const max = this.level.patience * (this.daily ? Math.max(0.62, 1 - this.t / 300) : 1); this.queue[i] = { who: this.guest++ % root.Alat.JUMLAH_WARGA, order: this.calm ? { mi: 1, halus: 2 } : this.order(), left: max, max, age: 0 }; this.emit('datang', { slot: i }); }
     }
     if (!this.calm) for (const [i, c] of this.queue.entries()) if (c && !c.gone && (c.left -= dt) <= 0) { c.gone = 0.01; c.happy = false; this.emit('pergi', { slot: i }); this.hurt('pergi'); if (this.state !== 'play') return; }
   }

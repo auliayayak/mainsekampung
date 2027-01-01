@@ -17,6 +17,16 @@ import game9 from './bahasa/engklek.js';
 import game11 from './bahasa/gobak-sodor.js';
 import game10 from './bahasa/air-ngalir.js';
 
+import game12 from './bahasa/panen-mangga.js';
+import game13 from './bahasa/pancing-kali.js';
+import game14 from './bahasa/balap-karung.js';
+import game15 from './bahasa/kartu-jajan.js';
+import game16 from './bahasa/usir-hama.js';
+import game17 from './bahasa/racik-es.js';
+import game18 from './bahasa/antar-surat.js';
+import game19 from './bahasa/tendang-bola.js';
+import game20 from './bahasa/nyala-lampu.js';
+import game21 from './bahasa/sate-bakar.js';
 export const bahasa = { id: 'Bahasa Indonesia', en: 'English', ms: 'Bahasa Melayu', jv: 'Basa Jawa', su: 'Basa Sunda' };
 export const kode = Object.keys(bahasa);
 export const awalan = lang => lang === 'id' ? '' : '/' + lang;
@@ -35,6 +45,16 @@ export const kamusGame = {
   'engklek': game9,
   'air-ngalir': game10,
   'gobak-sodor': game11,
+  'panen-mangga': game12,
+  'pancing-kali': game13,
+  'balap-karung': game14,
+  'kartu-jajan': game15,
+  'usir-hama': game16,
+  'racik-es': game17,
+  'antar-surat': game18,
+  'tendang-bola': game19,
+  'nyala-lampu': game20,
+  'sate-bakar': game21,
 };
 export function lokal(lang = 'id', slug, layar = 'home') {
     const kolom = kode.indexOf(lang);

@@ -12,10 +12,10 @@ function terlaluSering(jenis, alamat) {
 }
 
 /** Membungkus satu alamat API: memeriksa nama game dan batas permintaan, lalu mengubah kesalahan jadi jawaban yang bisa dibaca pemain. */
-export const rute = (jenis, kerja) => async ({ params, request, clientAddress }) => {
+export const rute = (jenis, kerja) => async ({ params, request, clientAddress, cookies }) => {
     if (params.game !== undefined && !Object.hasOwn(games, params.game)) return jawab({ message: 'Game ini tidak ada.' }, 404);
     if (terlaluSering(jenis, clientAddress)) return jawab({ message: 'Terlalu sering mencoba. Tunggu satu menit.' }, 429);
-    try { return await kerja(params.game, request); } catch (e) {
+    try { return await kerja(params.game, request, cookies); } catch (e) {
         if (e instanceof Tolak) return jawab(e.isi, e.status);
         console.error(e); // misalnya jatah harian Firestore habis
         return jawab({ message: 'Papan skor sedang tidak bisa dipakai. Coba lagi sebentar lagi.' }, 503);

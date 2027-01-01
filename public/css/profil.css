@@ -1,0 +1,29 @@
+#buka-profil,#tutup-profil,#potret button,#keluar{border:0;cursor:pointer;font-family:inherit}
+#buka-profil{display:flex;align-items:center;gap:6px;pointer-events:auto;min-height:44px}
+#profil{padding:0;color:var(--malam);background:var(--kapur);width:min(470px,94vw);border:0;border-radius:28px;max-height:90svh;margin:auto;overscroll-behavior:contain}
+#profil::backdrop{background:#1e103ec9}
+#profil .dalam{padding:24px clamp(16px,5vw,32px) 30px;text-align:center;font-size:17px;line-height:1.35}
+#profil h2{font-size:32px}
+#profil h3{margin:26px 0 12px;text-align:left;font-size:21px}
+#banyak{float:right;font-family:Gabarito,sans-serif}
+#potret{display:flex;align-items:center;justify-content:center;gap:18px;margin:16px auto}
+#potret canvas{background:var(--kunyit);border-radius:50%;width:128px;height:128px}
+#tutup-profil,#potret button{width:44px;height:44px;border-radius:50%;color:var(--malam);background:#efdcb9}
+#profil button svg{vertical-align:middle}
+#tutup-profil{position:absolute;right:14px;top:14px}
+#sunting label{display:block;font-weight:700}
+#panggilan{display:block;margin:6px auto 0;width:100%;padding:12px 16px;border:2px solid var(--malam);border-radius:14px;font:inherit;color:inherit;background:white}
+#profil .tombol{font-size:18px;margin:16px auto;padding:14px 18px;max-width:100%}
+#keluar{background:transparent;display:block;margin:auto;font-weight:700;color:inherit;text-decoration:underline;padding:8px}
+#profil ul{list-style:none;padding:0;margin:0}
+#profil li{display:flex;align-items:center;text-align:left;gap:12px;padding:10px 0;border-top:1px solid #2a1a5226;font-size:16px}
+#profil li svg{flex:none}
+#profil li:not(.dapat) svg{filter:grayscale(1);opacity:.65}
+#profil li small{margin-left:auto;text-align:right;max-width:77px;font-weight:700}
+#profil .dapat small{color:#116344}
+#rekor-akun li{justify-content:space-between}
+#status-akun[data-ok]{color:#116344}
+#status-akun:not([data-ok]):not(:empty),#profil .kendala{margin:10px 0;color:#8c2248;font-weight:700}
+#profil [hidden]{display:none}
+@media(max-width:680px){#buka-profil span{display:none}#buka-profil{padding:10px;width:44px;justify-content:center}}
+@media(max-width:390px){.atas .merek img{display:none}.atas .ke-papan{font-size:14px}}

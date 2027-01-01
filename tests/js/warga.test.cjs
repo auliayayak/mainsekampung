@@ -24,6 +24,22 @@ test('semua indeks warga di simulasi punya gambar dan bisa muncul sebagai avatar
   assert.equal(muncul.size, WARGA.length);
 });
 
+test('avatar lama tetap pada tiga kelompok dan kelompok keempat masuk daftar baru', () => {
+  const hasil = new Map();
+  for (const a of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') for (const b of 'abcdefghijklmnopqrstuvwxyz') {
+    const nama = a + b;
+    const kode = (7 * 37 + a.charCodeAt(0)) * 37 + b.charCodeAt(0);
+    const slot = kode % 120;
+    if (hasil.has(slot)) continue;
+    const id = wajah(nama);
+    if (slot < 90) assert.equal(id, kode % 30);
+    else assert.ok(id >= 30 && id < WARGA.length);
+    hasil.set(slot, id);
+  }
+  assert.equal(hasil.size, 120);
+  for (let i = 0; i < WARGA.length; i++) assert.equal([...hasil.values()].filter(id => id === i).length, 3);
+});
+
 test('antrean Kembalian bergilir satu kampung sebelum mengulang', () => {
   const { Sim } = load('kembalian');
   const g = new Sim.Game({ day: 0, seed: 8 });

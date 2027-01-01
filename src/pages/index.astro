@@ -4,6 +4,7 @@ import katalog from '../games.js';
 import { kelompok } from '../kelompok.js';
 import Sampul from '../komponen/Sampul.astro';
 
+import Profil from '../komponen/Profil.astro';
 import Bahasa from '../komponen/Bahasa.astro';
 import { lokal } from '../bahasa.js';
 const lang = Astro.params.bahasa || 'id';
@@ -14,13 +15,17 @@ const selebar = '(max-width: 359px) calc(131vw - 52px), (max-width: 600px) calc(
 const daftar = Object.entries(games), jumlah = daftar.length;
 const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas', 'Dua belas'][jumlah - 1] ?? jumlah;
 ---
-<Page kamus={kamus} title={t('Main Sekampung: game kampung, langsung main di browser')} description={lang === 'id' ? `Layangan, petak umpet, ronda malam, panjat pinang, congklak, dan lainnya. ${jumlah} game kampung gratis, tanpa akun, langsung di browser HP atau laptop.` : t('{0} game kampung, gratis, langsung di browser.', jumlah)}
-  data={{ '@type': 'WebSite', name: 'Main Sekampung', url: new URL(url('/'), Astro.site), inLanguage: lang }} gaya={['css/home.css']} awal={['inti/alat.js']} skrip={['ulur-tarik/sim.js', 'inti/kampung.js', 'ulur-tarik/scene.js', 'js/home.js']}>
+<Page kamus={kamus} title={t('Main Sekampung: game kampung, langsung main di browser')} description={lang === 'id' ? `Layangan, petak umpet, ronda malam, panjat pinang, congklak, dan lainnya. ${jumlah} game kampung gratis, bisa tanpa akun, langsung di browser HP atau laptop.` : t('{0} game kampung, gratis, langsung di browser.', jumlah)}
+  data={{ '@type': 'WebSite', name: 'Main Sekampung', url: new URL(url('/'), Astro.site), inLanguage: lang }} gaya={['css/home.css', 'css/profil.css']} awal={['inti/alat.js']} skrip={['ulur-tarik/sim.js', 'inti/kampung.js', 'ulur-tarik/scene.js', 'js/home.js', 'js/profil.js']}>
 <section class="langit" id="langit">
   <canvas tabindex="0" role="button" aria-label={t("Terbangkan layangan. Tahan Spasi atau Enter untuk menarik, lepas untuk mengulur.")}></canvas>
   <header class="atas">
     <a class="merek" href={url('/')}><img src="/img/ikon.svg" alt="" width="46" height="46">Main Sekampung</a>
     <Bahasa label={t('Pilih bahasa')} tutup={t('Tutup')} />
+    <button id="buka-profil" class="ke-papan" aria-haspopup="dialog" aria-label={t('Profil')}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 6 0 0 1 16 0v2Z"/></svg>
+      <span>{t('Masuk')}</span>
+    </button>
     <a class="ke-papan" href="#papan">{t("Papan skor")}</a>
   </header>
   <div class="ajak">
@@ -147,9 +152,11 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
   </div>
 </section>
 </main>
+<Profil {lang} {games} {t} />
 <footer class="kaki">
   <div class="isi">
-    <p>{t("Main Sekampung gratis, tanpa akun dan tanpa iklan. Bintang, rekor, dan kemajuanmu hanya ada di browser ini.")}</p>
+    <p>{t("Main gratis tanpa iklan. Bintang dan progres tujuh hari tersimpan di browser ini.")}</p>
+    <p>{t("Jika masuk, kami menyimpan kode akun Google yang disamarkan, sesi, profil, jumlah kiriman, dan rekor untuk lencana. Kami tidak menyimpan emailmu.")}</p>
     <p>{t("Di papan skor kami menyimpan nama panggilan dan skor yang kamu kirim, ditambah kode acak browser-mu dalam bentuk tersamar supaya namamu tidak muncul dua kali. Nomor tiap tantangan yang dikirim juga dicatat sementara, supaya skornya tidak masuk dua kali. Semua itu disimpan di Firebase, layanan milik Google.")}</p>
     <p>{t("Kami juga menghitung berapa kali tiap game dimainkan, tanpa mencatat siapa yang memainkannya.")}</p>
   </div>
@@ -181,7 +188,7 @@ const sebut = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan
         for (const a of daftar) rak.append(a.parentElement);
       }
       rak.prepend(kartu.parentElement);
-      [...rak.children].forEach((li, i) => lebar(li, i === 11 ? '(max-width: 860px) calc(131vw - 52px), 420px' : i === 0 ? '(max-width: 860px) calc(131vw - 52px), min(92vw, 1086px)' : i === 6 ? kecil + '571px' : i === 7 ? kecil + '711px' : biasa));
+      [...rak.children].forEach((li, i) => lebar(li, i === daftar.length - 1 ? '(max-width: 860px) calc(131vw - 52px), 420px' : i === 0 ? '(max-width: 860px) calc(131vw - 52px), min(92vw, 1086px)' : i === 6 ? kecil + '571px' : i === 7 ? kecil + '711px' : biasa));
       kartu.href = Alat.url(`/main/${kunci}?harian`);
       kartu.prepend(buat('label', Alat.t('Game hari ini')));
       kartu.querySelector('.info').append(buat('ganti', ''));

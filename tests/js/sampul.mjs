@@ -1,18 +1,29 @@
 // npm run sampul : membuat ulang gambar sampul tiap game dari gambar game itu sendiri dan pratinjau situsnya (sampul.jpg).
 // Semua ukuran dibuat langsung dari gambar tanpa kompresi: AVIF untuk halaman, WebP untuk browser lama, JPG untuk pratinjau tautan dan kartu skor.
 import { join } from 'node:path';
+import { writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { open } from './chrome.mjs';
 import { nyalakan } from './server.mjs';
-const root = join(import.meta.dirname, '../..'), { base, matikan } = await nyalakan({ papan: false }), only = process.argv.slice(2);
+const root = join(import.meta.dirname, '../..'), { base, matikan } = await nyalakan({ papan: false }), kecil = process.argv.includes('--kecil'), only = process.argv.slice(2).filter(k => k !== '--kecil');
 const maju = 'const go=(s)=>{for(let i=0;i<s*60;i++){g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g)}};', kamera = (x, y, w) => `V.menu=false;V.bare=true;V.fokus={x:${x},y:${y},w:${w}};V.resize(1200,630);`;
 const STAGE = {
+  'panen-mangga': kamera(500, 826, 1220) + `g=new Sim.Game({day:4,seed:42});g.buah=[{lane:0,y:710,mangga:true},{lane:2,y:630,mangga:false},{lane:1,y:652,mangga:true}];V.draw(g,1/60);`,
+  'pancing-kali': kamera(452, 461, 1640) + `g=new Sim.Game({day:4,seed:42});g.fase=.48;g.tali=.3;g.kena=true;V.draw(g,1/60);`,
+  'balap-karung': kamera(500, 539, 1120) + `g=new Sim.Game({day:4,seed:42});g.hits=9;g.wait=.1;g.time=13;V.draw(g,1/60);`,
+  'kartu-jajan': kamera(500, 655, 1170) + `g=new Sim.Game({day:4,seed:42});g.open=[0,2,3,5,6,7,9,11];V.draw(g,1/60);`,
+  'usir-hama': kamera(500, 683, 1050) + `g=new Sim.Game({day:4,seed:42});g.hama=4;g.kupu=5;V.draw(g,1/60);`,
+  'racik-es': kamera(500, 552, 1200) + `g=new Sim.Game({day:4,seed:42});g.lapis=3;g.resep=[1,0,2,0];V.draw(g,1/60);`,
+  'antar-surat': kamera(500, 729, 1080) + `g=new Sim.Game({day:4,seed:42});g.pos=11;g.tujuan=13;g.pagar=new Set([7,16,19,14,5,3]);V.draw(g,1/60);`,
+  'tendang-bola': kamera(500, 570, 1180) + `g=new Sim.Game({day:4,seed:42});g.target=0;g.fase=.8;g.bola=0;g.wait=.34;V.draw(g,1/60);`,
+  'nyala-lampu': kamera(500, 592, 1250) + `g=new Sim.Game({day:4,seed:42});g.lampu=[true,false,true,false,true,true,true,true,false];V.draw(g,1/60);`,
+  'sate-bakar': kamera(500, 458, 1540) + `g=new Sim.Game({day:4,seed:42});g.sate.forEach((s,i)=>s.panas=.42+i*.32);V.draw(g,1/60);`,
   'ulur-tarik': `g.foes=[];g.spawnT=0;g.spawn('mbah');const f=g.foes[0],m=g.me;Object.assign(f,{hx:V.W*.9,x:V.W*.24,y:250,a:-2.5,hold:true,safe:0,hp:200});Object.assign(m,{hx:V.W*.12,x:V.W*.72,y:300,a:-.5,hold:true,safe:0});for(let i=0;i<30;i++)V.draw(g,1/60,.42);const k=Sim.cross(m,f);g.contacts=k?[{...k,win:1,force:1}]:[];V.words=[];for(let i=0;i<8;i++)V.draw(g,1/60,.42);`,
   // Gambar pratinjau situs: judul di kiri, adu layangan di kanan.
   sampul: `g.foes=[];g.spawnT=0;g.spawn('mbah');const f=g.foes[0],m=g.me;Object.assign(f,{hx:V.W*.97,x:V.W*.66,y:570,a:-2.5,hold:true,safe:0,hp:200});Object.assign(m,{hx:V.W*.5,x:V.W*.91,y:170,a:-.5,hold:true,safe:0});for(let i=0;i<30;i++)V.draw(g,1/60,.42);const k=Sim.cross(m,f);g.contacts=k?[{...k,win:1,force:1}]:[];V.words=[];for(let i=0;i<8;i++)V.draw(g,1/60,.42);
     await document.fonts.load('40px Chango');await document.fonts.load('800 40px Gabarito');const c=V.cv.getContext('2d');c.setTransform(V.cv.width/1200,0,0,V.cv.height/630,0,0);c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';c.strokeStyle='#1d2359';c.fillStyle='#fff';for(const [t,font,y,w] of [['Main','104px Chango',150,20],['Sekampung','104px Chango',256,20],['12 game kampung, langsung di browser','800 34px Gabarito',318,10]]){c.font=font;c.lineWidth=w;c.strokeText(t,56,y);c.fillText(t,56,y)}`,
   kelereng: kamera(500, 560, 940) + `g=new Sim.Game({day:1,seed:12});V.mulaiGame(g);${maju}g.shoot(-1.56,1);go(.62);V.words=[];V.draw(g,1/60);`,
-  'bakso-malam': kamera(500, 505, 1260) + `g=new Sim.Game({day:5,seed:4});V.mulaiGame(g);g.queue=[{who:1,order:{mi:1,halus:2,sawi:1},left:20,max:24,age:2},{who:4,order:{bihun:1,urat:3,sambal:1},left:15,max:24,age:2},{who:3,order:{mi:1,urat:1,tahu:1,pangsit:1},left:22,max:24,age:2}];g.pots=[{id:'mi',t:3},{id:'bihun',t:1}];g.bowl={mi:1,halus:2,sawi:1};for(let i=0;i<40;i++)V.draw(g,1/60);`,
+  'bakso-malam': kamera(500, 505, 1260) + `g=new Sim.Game({day:5,seed:4});V.mulaiGame(g);g.queue=[{who:1,order:{mi:1,halus:2,sawi:1},left:20,max:24,age:2},{who:37,order:{bihun:1,urat:3,sambal:1},left:15,max:24,age:2},{who:3,order:{mi:1,urat:1,tahu:1,pangsit:1},left:22,max:24,age:2}];g.pots=[{id:'mi',t:3},{id:'bihun',t:1}];g.bowl={mi:1,halus:2,sawi:1};for(let i=0;i<40;i++)V.draw(g,1/60);`,
   'kejar-setoran': kamera(500, 740, 1120) + `g=new Sim.Game({day:2,seed:9});V.mulaiGame(g);${maju}go(1);g.dist=2000;g.v=480;g.lane=0;g.x=372;g.vx=-420;g.safe=0;g.aboard=[{to:'pasar',who:1},{to:'kebun',who:2},{to:'sekolah',who:3}];g.stops=[{d:2170,kind:'pasar',done:false,wait:[{to:'sekolah',who:3},{to:'kebun',who:1}]}];g.things=[{kind:'motor',lane:1,d:2110,len:90,v:190,s:.2,who:5},{kind:'lubang',lane:2,d:2220,len:60,v:0,s:.7},{kind:'mobil',lane:2,d:1960,len:170,v:150,s:.05},{kind:'lubang',lane:1,d:2330,len:60,v:0,s:.3}];V.draw(g,1/60);`,
   engklek: kamera(500, 760, 1080) + `g=new Sim.Game({day:4,seed:21});V.mulaiGame(g);for(let i=0;i<9;i++){g.jump(g.rows[g.n+1].lane);for(let k=0;k<7;k++)g.step(1/60)}g.events.length=0;V.cam=g.n;g.rain=g.n-1.15;g.hop=.5;g.jump=()=>{};for(let i=0;i<2;i++)V.draw(g,1/60);`,
   'gobak-sodor': kamera(500, 260, 1170) + `g=new Sim.Game({day:2,seed:4});g.row=3;g.guards[3].phase=.67;g.dash();g.step(.13);V.draw(g,1/60);`,
@@ -24,10 +35,33 @@ const STAGE = {
   'panjat-pinang': kamera(500, 640, 1330) + `g=new Sim.Game({day:0,seed:4});V.mulaiGame(g);for(;g.n<5;){Sim.pilot(g,1/60,Sim.SKILL.jago);g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g);V.draw(g,1/60)};for(;!(g.phase%6.283>.5&&g.phase%6.283<.8);){Sim.pilot(g,1/60,Sim.SKILL.jago);g.step(1/60);for(const e of g.events.splice(0))V.handle(e,g);V.draw(g,1/60)};V.words=[];V.fx=[];V.draw(g,1/60);`,
 };
 const simpan = async (nama, png) => {
+  if (nama !== 'sampul') await sharp(png).resize(448).avif({ quality: 56, effort: 7, chromaSubsampling: '4:4:4' }).toFile(join(root, 'public/img', nama + '-448.avif'));
+  if (kecil) return;
   const ke = (lebar, akhir) => [sharp(png).resize(lebar), join(root, 'public/img', nama + akhir)], [jpg, alamat] = ke(1200, '.jpg'); await jpg.jpeg({ quality: 88, mozjpeg: true }).toFile(alamat); if (nama === 'sampul') return;
   for (const [lebar, mutu] of [[640, 60], [960, 60], [1400, 58], [2100, 50]]) { const [g, f] = ke(lebar, `-${lebar}.avif`); await g.avif({ quality: mutu, effort: 7, chromaSubsampling: '4:4:4' }).toFile(f); }
   for (const lebar of [640, 1200]) { const [g, f] = ke(lebar, `-${lebar}.webp`); await g.webp({ quality: 80, effort: 6 }).toFile(f); }
 };
 const list = Object.entries(STAGE).filter(([k]) => !only.length || only.includes(k)), next = async () => { for (let j; (j = list.shift());) { const p = await open(`${base}/main/${j[0] === 'sampul' ? 'ulur-tarik' : j[0]}`, { width: 1200, height: 630, dpr: 2 }); try {
   const url = await p.run(`const s=document.createElement('style');s.textContent='#game>:not(#langit),body>:not(main){display:none!important}';document.head.append(s);const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;await new Promise(r=>setTimeout(r,200));await new Promise(r=>raf(()=>raf(r)));const V=__game.view;let g=__game.g;${j[1]};return V.cv.toDataURL('image/png')`); /* diambil dalam panggilan yang sama, supaya tidak tertimpa bingkai menu */ await simpan(j[0], Buffer.from(url.split(',')[1], 'base64')); console.log('ok', j[0], p.errors.join()); } catch (e) { console.log('GAGAL', j[0], e.message); process.exitCode = 1; } await p.close(); } };
-await Promise.all([next(), next(), next()]); matikan();
+// Lembar karakter memakai gambar yang sama dengan game, sepuluh per baris.
+async function warga() {
+  const p = await open(base + '/main/bakso-malam');
+  try {
+    const gambar = await p.run(`
+      const cv = document.createElement('canvas'), c = cv.getContext('2d');
+      cv.width = 1500; cv.height = Math.ceil(Kampung.WARGA.length / 10) * 268 + 8;
+      c.fillStyle = '#fff1cf'; c.fillRect(0, 0, cv.width, cv.height);
+      Kampung.WARGA.forEach((d, i) => Kampung.orang(c, 84 + 148 * (i % 10), 247 + Math.floor(i / 10) * 268, 1.03, d, {
+        arms: [0,6,8,13,16,19,22,25,28,32,35,37,39].includes(i),
+        mood: [.97,.8,.73,.92,.82][i % 5], look: i % 3 - 1,
+      }));
+      return cv.toDataURL();
+    `);
+    await writeFile(join(root, 'docs/gambar/warga.png'), Buffer.from(gambar.split(',')[1], 'base64'));
+    console.log('ok warga');
+  } finally { await p.close(); }
+}
+try {
+  await Promise.all([next(), next(), next()]);
+  if (!kecil && (!only.length || only.includes('warga'))) await warga();
+} finally { matikan(); }

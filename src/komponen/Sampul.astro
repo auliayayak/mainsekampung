@@ -1,6 +1,6 @@
 ---
-// Sampul game: AVIF dalam empat ukuran, dengan WebP untuk browser lama. `sizes` = lebar gambar yang tampil sebelum dipotong object-fit, bukan lebar kotaknya.
+// Sampul game: AVIF dalam lima ukuran, dengan WebP untuk browser lama. `sizes` = lebar gambar yang tampil sebelum dipotong object-fit, bukan lebar kotaknya.
 import { berkas } from '../versi.js';
 const { slug, sizes, malas = true } = Astro.props, deret = (jenis, lebar) => lebar.map(n => `${berkas(`img/${slug}-${n}.${jenis}`)} ${n}w`).join(', ');
 ---
-<picture><source type="image/avif" srcset={deret('avif', [640, 960, 1400, 2100])} sizes={sizes}><img src={berkas(`img/${slug}-640.webp`)} srcset={deret('webp', [640, 1200])} sizes={sizes} alt="" width="1200" height="630" loading={malas ? 'lazy' : undefined}></picture>
+<picture><source type="image/avif" srcset={deret('avif', [448, 640, 960, 1400, 2100])} sizes={sizes}><img src={berkas(`img/${slug}-640.webp`)} srcset={deret('webp', [640, 1200])} sizes={sizes} alt="" width="1200" height="630" loading={malas ? 'lazy' : undefined}></picture>

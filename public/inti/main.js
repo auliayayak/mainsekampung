@@ -15,6 +15,25 @@ const stars = n => [1, 2, 3].map(i => `<svg viewBox="0 0 24 24" class="${i <= n 
 const HEART = '<path d="M12 20.500C5 15.500 2.500 12 2.500 8.300 2.500 5.500 4.600 3.500 7.200 3.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 2.600 0 4.700 2 4.700 4.800 0 3.700-2.500 7.200-9.500 12.200z" fill="#e6266e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
 
 function Main(spec) {
+  if (spec.satuan) {
+    const { t } = Alat;
+    Object.assign(spec, {
+      make: o => new Sim.Game(o), view: (cv, o) => new Scene(cv, o), pilot: Sim.pilot,
+      hud: g => ({
+        lives: g.santai ? null : g.lives, max: 3, sun: 1 - g.time / g.level.time, hurry: g.time < 10,
+        goal: t(spec.satuan, g.daily ? g.hits : g.hits + '/' + g.level.target),
+      }),
+      facts: g => t(spec.satuan, g.hits),
+
+      words: g => g.state === 'win' ? [t("Selesai!")] : [t("Coba lagi, yuk!"), spec.teach[1][0]],
+      sfx(e, s, g, { buzz }) {
+        if (e.type === 'pas') s.hit('tetes', g.hits % 6);
+        else if (e.type === 'luput') { s.hit('tabrak'); buzz(40); }
+        else if (e.type === 'jalan') s.hit('langkah', 1);
+        else if (e.type !== 'win' && e.type !== 'lose') s.hit('press');
+      },
+    });
+  }
   const el = $('#game'), API = el.dataset.api, cv = $('#langit'), DAYS = spec.levels.map(d => ({ ...d, title: Alat.t(d.title), hint: Alat.t(d.hint || "") })), NAMES = root.Alat.HARI.map(s => Alat.t(s));
   const store = box(el.dataset.slug + ':'), who = box('mainsekampung:'), sound = new root.Sound(store, spec.song), view = spec.view(cv, { calm });
   // Sesi ini tetap bisa lanjut ke tantangan meski penyimpanan browser ditolak.
@@ -216,6 +235,12 @@ function Main(spec) {
     show('#bintang', n !== null); if (n !== null) { $('#bintang').innerHTML = stars(n); $('#bintang').setAttribute('aria-label', Alat.t("{0} dari 3 bintang", n)); }
     $('#lanjut').textContent = go; $('#lanjut').onclick = act; $('#lanjut').className = form ? 'tombol kapur' : 'tombol'; // selama skor belum dikirim, tombol Kirim yang paling menonjol
     show('#bagikan', !!share); $('#bagikan').textContent = share === true ? Alat.t("Bagikan") : share || ''; kartu = null; if (share) siapkanKartu(); show('#kirim', form); show('#hasil', false); $('#salah').textContent = ''; $('#nama').removeAttribute('aria-invalid'); $('#nama').value = who.get('nama', '');
+    if (form) {
+      const input = $('#nama'), awal = input.value;
+      fetch('/api/akun').then(r => r.ok && r.json()).then(data => {
+        if (data?.profil && input.value === awal && document.activeElement !== input) input.value = data.profil.nama;
+      }).catch(() => {}); // Papan tetap bisa memakai nama tamu saat profil tidak tersedia.
+    }
     $('#panel').scrollTop = 0; $('#judul').focus({ preventScroll: true });
   }
   const barisPapan = o => { const li = document.createElement('li'); li.append(...[['b', o.rank], ['span', o.name], ['strong', ribu(o.score)]].map(([t, v]) => Object.assign(document.createElement(t), { textContent: v }))); if (o.me) li.className = 'aku'; return li; };

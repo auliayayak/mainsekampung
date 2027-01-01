@@ -1,0 +1,38 @@
+(function (root) {
+'use strict';
+const { Lapangan, bentuk, garis, kotak, lonjong, orang } = Kampung;
+const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
+root.Scene = class extends Lapangan {
+  latar(c) {
+    this.kampung(c, 380, '#f3835e', '#ffbc63');
+    for (let i = 0; i < 14; i++) orang(c, 70 * i + 40, 411, .68, i + 9, { arms: i % 2 });
+    for (const x of [100, 500, 900]) garis(c, 500 + (x - 500) * .8, 422, x, 1110, 13, '#fff5ce');
+    for (let j = 0; j < 20; j++) for (let i = 0; i < 2; i++) kotak(c, 100 + j * 40, 410 + i * 40, 40, 40, 0, (i + j) % 2 ? '#fff' : tinta);
+  }
+  main(c, g, t) {
+    const maju = g.daily ? g.hits % 20 / 20 : g.hits / g.level.target;
+    for (let i = 0; i < 2; i++) {
+      const x = i ? 694 : 301, p = i ? (g.daily ? g.t % 15 / 15 : 1 - g.time / g.level.time) : maju;
+      const hop = i ? Math.abs(Math.sin(t * 4)) : Math.sin(Math.min(g.wait, .26) * Math.PI / .26);
+      const y = 922 - p * 343 - hop * 60;
+      lonjong(c, x, y + hop * 60, 114, 25, '#7234334a');
+      orang(c, x, y, 1.54, i ? 17 : 0, { shadow: false, t, look: i ? -1 : 1 });
+      c.save(); c.translate(x, y);
+      bentuk(c, 'M-104 -143 Q0 -118 104 -143 L88 -80 Q124 9 62 0 H-72 Q-117 -5 -84 -87Z', '#cc8747', tinta, 9);
+      for (let a = -54; a < 60; a += 29) garis(c, a, -110, a + 13, -22, 13, '#fac475');
+      kotak(c, -111, -152, 222, 40, 18, i ? '#2365c0' : jambu);
+      c.restore();
+    }
+    const panah = (x, y, d, s, warna) => {
+      c.save(); c.translate(x, y); c.scale(d ? s : -s, s);
+      bentuk(c, 'M-65 -26 H0 V-64 L76 0 L0 64 V26 H-65Z', warna, tinta, 9); c.restore();
+    };
+    g.queue.forEach((d, i) => panah(240 + i * 180, 123, d, i ? .72 : 1.27, i ? '#fff' : kuning));
+    for (let i = 0; i < 2; i++) {
+      kotak(c, 35 + i * 483, 970, 448, 200, 51, tinta);
+      kotak(c, 44 + i * 483, 979, 430, 168, 43, g.queue[0] === i ? kuning : '#fff3d0');
+      panah(259 + i * 483, 1060, i, 1, jambu);
+    }
+  }
+};
+})(globalThis);

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import games from '../../src/games.js';
-import { kode } from '../../src/bahasa.js';
+import { kode, halaman } from '../../src/bahasa.js';
+import { gunzipSync } from 'node:zlib';
 import { nyalakan } from '../js/server.mjs';
 
 let situs; before(async () => { situs = await nyalakan(); }); after(() => situs.matikan());
@@ -13,7 +14,7 @@ test('tiap game punya halaman, sampul, dan batas skor', async () => {
     const papan = await (await ambil('/api/papan')).json(); assert.deepEqual(Object.keys(papan), Object.keys(games));
     for (const [slug, game] of Object.entries(games)) {
         const r = await ambil(`/main/${slug}`); assert.equal(r.status, 200); const isi = await r.text(); assert.ok(isi.includes(`<h1`) && isi.includes(game.name) && isi.includes(`img/${slug}.jpg`), slug);
-        for (const f of ['.jpg', '-640.webp', '-1200.webp', '-640.avif', '-960.avif', '-1400.avif', '-2100.avif']) assert.ok(existsSync(`public/img/${slug}${f}`), slug + f); for (const k of ['hit', 'bonus', 'max_hits', 'seconds_per_hit']) assert.equal(typeof game.limits[k], 'number', `${slug}: ${k}`);
+        for (const f of ['.jpg', '-640.webp', '-1200.webp', '-448.avif', '-640.avif', '-960.avif', '-1400.avif', '-2100.avif']) assert.ok(existsSync(`public/img/${slug}${f}`), slug + f); for (const k of ['hit', 'bonus', 'max_hits', 'seconds_per_hit']) assert.equal(typeof game.limits[k], 'number', `${slug}: ${k}`);
     }
 });
 
@@ -46,6 +47,9 @@ test('kode bahasa, tautan alternatif dan pemasangan sesuai dengan alamat pilihan
 });
 
 test('daftar simpanan tanpa internet hanya memuat berkas yang ada', async () => {
+    const isi = JSON.parse(gunzipSync(await (await ambil('/halaman.bin')).arrayBuffer()));
+    assert.deepEqual(isi.map(([path]) => path), halaman);
+    for (const [path, html] of isi) assert.equal(html, await (await ambil(path)).text(), path);
     const kode = await (await ambil('/sw.js')).text(), daftar = JSON.parse(kode.match(/ISI = (\[.*?\]);/)[1]); let berat = 0; assert.ok(daftar.length > 60);
     for (const a of daftar) { const r = await ambil(a); assert.equal(r.status, 200, a); assert.ok(!r.redirected, a); berat += (await r.arrayBuffer()).byteLength; } assert.ok(berat < 1.2e6, `${Math.round(berat / 1024)} KB`);
     const manifes = await (await ambil('/manifest.webmanifest')).json(); for (const i of manifes.icons) assert.equal((await ambil(i.src)).status, 200, i.src);

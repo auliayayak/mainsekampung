@@ -14,6 +14,27 @@ const until = async (p, code, ms = 15000) => { for (let t = 0; t < ms; t += 150)
 const overflow = `const w=innerWidth,h=innerHeight;return [...document.querySelectorAll('#game button,#game a,#game h1,#game h2,#game p,#game input,#poin,#tegang,#target,.hari')].filter(e=>e.offsetParent&&!e.closest('.papan')).map(e=>[e.id||e.textContent.trim().slice(0,18),e.getBoundingClientRect()]).filter(([,r])=>r.width&&(r.left<-1||r.right>w+1||r.top<-1)).map(([n])=>n)`;
 const game = '/main/ulur-tarik';
 const checks = {
+  async 'profil Google: edit wajah dan nama lalu keluar di HP'(shot) {
+    // Identitas pengujian hanya masuk ke emulator. Tidak ada rute login khusus untuk pengujian.
+    assert.ok(process.env.FIRESTORE_EMULATOR_HOST);
+    const { initializeApp } = await import('firebase-admin/app');
+    const { getFirestore } = await import('firebase-admin/firestore');
+    const { masuk } = await import('../../src/server/akun.js');
+    const db = getFirestore(initializeApp({ projectId: 'demo-uji-' + new URL(base).port }, 'profil-browser'));
+    const token = await masuk(db, 'profil-browser');
+    const p = await open(base + '/robots.txt', { width: 320, height: 640, mobile: true });
+    await p.send('Network.setCookie', { name: 'kampung', value: token, url: base, httpOnly: true, path: '/' });
+    await p.send('Page.navigate', { url: base + '/#profil' });
+    await until(p, "document.querySelector('#profil')?.open && !document.querySelector('#sunting').hidden");
+    await p.run("document.querySelector('[data-arah=\"-1\"]').click();document.querySelector('#panggilan').value='Tari';document.querySelector('#sunting').requestSubmit()");
+    await until(p, "document.querySelector('#status-akun').textContent==='Profil tersimpan.'");
+    assert.deepEqual(await p.run("const d=document.querySelector('#profil'),p=(await(await fetch('/api/akun')).json()).profil;return [p.nama,p.wajah,d.scrollWidth<=d.clientWidth,d.querySelectorAll('#lencana li').length]"), ['Tari',39,true,5]);
+    await shot(p, 'profil');
+    await p.run("document.querySelector('#keluar').click()");
+    await until(p, "!document.querySelector('#tamu').hidden");
+    assert.equal(await p.run("return (await(await fetch('/api/akun')).json()).profil"), null);
+    return p;
+  },
   async 'bahasa: panel dapat dibuka, ditutup dan dipilih dengan papan tombol'() {
     const p = await open(base + '/main/congklak?harian#menu', { width: 1280, height: 800 });
     const key = async (code, value) => {
@@ -207,7 +228,7 @@ const checks = {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `
       Date.now=()=>Date.parse('2027-01-01T23:55:00+07:00');
       window.jumlah=0;
-      window.fetch=async()=>{ jumlah++;const data=[1,2,3].map(rank=>({rank,name:'WWWWWWWWWWWWWW',score:12500-rank}));
+      window.fetch=async url=>{ if(url==='/api/akun')return new Response('{"profil":null,"google":false}');jumlah++;const data=[1,2,3].map(rank=>({rank,name:'WWWWWWWWWWWWWW',score:12500-rank}));
         return new Response(JSON.stringify(Object.fromEntries([...document.querySelectorAll('[data-game]')].map(a=>[a.dataset.game,{hari:data,semua:data}])))) };
     ` });
     await p.send('Page.navigate', {url:base+'/'});
@@ -396,7 +417,7 @@ const checks = {
     const r = await fetch(base + '/tidak-ada'); assert.equal(r.status, 404); assert.match(await r.text(), /lang="id"[\s\S]*Layangannya nyasar/); return p;
   },
 };
-const GAMES = ['ulur-tarik', 'bakso-malam', 'kelereng', 'kejar-setoran', 'engklek', 'congklak', 'petak-umpet', 'ronda-malam', 'kembalian', 'air-ngalir', 'panjat-pinang', 'gobak-sodor'], OTO = `window.__pilot=Sim.pilot?(g,dt)=>Sim.pilot(g,dt,Sim.SKILL.jago):(g,dt)=>g.think(g.me,g.foes[0],dt,{aim:.18,rest:[.1,.4],aggr:.95,smart:true});`;
+const GAMES = ['ulur-tarik', 'bakso-malam', 'kelereng', 'kejar-setoran', 'engklek', 'congklak', 'petak-umpet', 'ronda-malam', 'kembalian', 'air-ngalir', 'panjat-pinang', 'gobak-sodor', 'panen-mangga', 'pancing-kali', 'balap-karung', 'kartu-jajan', 'usir-hama', 'racik-es', 'antar-surat', 'tendang-bola', 'nyala-lampu', 'sate-bakar'], OTO = `window.__pilot=Sim.pilot?(g,dt)=>Sim.pilot(g,dt,Sim.SKILL.jago):(g,dt)=>g.think(g.me,g.foes[0],dt,{aim:.18,rest:[.1,.4],aggr:.95,smart:true});`;
 const tekan = async (p, code) => { const key = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Space: 32, Enter: 13, Backspace: 8, KeyF: 70, Digit2: 50, Digit1: 49, Digit3: 51, KeyQ: 81 }[code]; for (const type of ['keyDown', 'keyUp']) { await p.send('Input.dispatchKeyEvent', { type, code, key: code, windowsVirtualKeyCode: key }); await sleep(40); } };
 const titik = (p, x, y) => p.run(`const V=__game.view,r=V.cv.getBoundingClientRect();return [r.left+V.ox+${x}*V.k,r.top+V.oy+${y}*V.k]`), sentuh = (p, type, [x, y] = [0, 0]) => p.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }), ketuk = async (p, x, y) => { const q = await titik(p, x, y); await sentuh(p, 'touchStart', q); await sleep(50); await sentuh(p, 'touchEnd', q); await sleep(60); };
 
@@ -468,7 +489,7 @@ Object.assign(checks, {
       return [panel.open,panel.querySelector('summary strong').textContent,panel.querySelector('summary span').textContent,
         panel.querySelectorAll('a').length,panel.querySelector('a').getAttribute('href'),
         panel.querySelector('[data-progres=congklak]').getAttribute('href'),document.documentElement.scrollWidth<=innerWidth];
-    `), [true,'22/252 bintang','9/84 hari selesai',12,'/ms/main/gobak-sodor?solo=2','/ms/main/congklak?solo=3',true]);
+    `), [true,'22/462 bintang','9/154 hari selesai',22,'/ms/main/gobak-sodor?solo=2','/ms/main/congklak?solo=3',true]);
     await p.run("document.querySelector('[data-progres=gobak-sodor]').click()");
     await until(p, "window.__game?.g.index===1 && document.querySelector('#menu').hidden");
     assert.ok(await p.run("return !__game.g.daily && location.search==='' && document.documentElement.lang==='ms'"));
@@ -491,7 +512,7 @@ Object.assign(checks, {
       const d=document.querySelector('#progres');
       return [d.querySelector('summary strong').textContent, d.querySelector('summary span').textContent,
         d.querySelectorAll('.lengkap').length,d.querySelectorAll('a[href*="?solo"]').length,document.querySelectorAll('.rak .koleksi').length];
-    `), ['252/252 bintang','84/84 hari selesai',12,0,12]);
+    `), ['462/462 bintang','154/154 hari selesai',22,0,22]);
     assert.ok(await p.run("localStorage.clear();dispatchEvent(new StorageEvent('storage'));return document.querySelector('#progres').hidden && !document.querySelector('.rak .koleksi')"));
     return p;
   },

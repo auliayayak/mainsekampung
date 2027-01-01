@@ -48,19 +48,60 @@ class Gerobak extends Panggung {
     list.forEach((id, i) => { const r = Math.floor(i / cols), n = Math.min(cols, list.length - r * cols); bahan(c, id, ((i % cols) - (n - 1) / 2) * 60, y + 38 + r * 60, 0.92); }); kotak(c, -w / 2 + 14, 252 - 20, w - 28, 10, 5, '#d6ddd8'); kotak(c, -w / 2 + 14, 252 - 20, Math.max(10, (w - 28) * f), 10, 5, f > 0.5 ? '#2fa55a' : f > 0.25 ? '#ff9d1f' : '#e2322f'); c.restore();
   }
   panci(c, p, q, t) {
-    const hot = !!p; lonjong(c, q.x, q.y + 62, 124, 30, 'rgba(29,35,89,.25)'); kotak(c, q.x - 142, q.y - 18, 284, 24, 12, '#5d6780'); kotak(c, q.x - 108, q.y - 26, 216, 96, 34, '#6d7891'); kotak(c, q.x - 108, q.y - 26, 110, 96, 34, '#8b96ad'); lonjong(c, q.x, q.y - 26, 110, 46, '#aab4c6'); lonjong(c, q.x, q.y - 24, 97, 37, '#8a5b34'); lonjong(c, q.x, q.y - 21, 92, 32, '#c98c4c');
+    const hot = !!p, { x, y } = q;
+    lonjong(c, x, y + 62, 124, 30, 'rgba(29,35,89,.25)');
+    for (const o of [-1, 1]) {
+      kotak(c, x + o * 120 - 23, y - 18, 46, 23, 9, '#303652');
+      kotak(c, x + o * 120 - 17, y - 14, 34, 6, 3, '#737c9b');
+    }
+    kotak(c, x - 108, y - 26, 216, 96, 34, '#475476');
+    kotak(c, x - 105, y - 26, 197, 88, 28, '#8794ad');
+    kotak(c, x - 77, y - 24, 25, 80, 10, '#acbbcf');
+    kotak(c, x - 45, y - 24, 9, 80, 5, '#c4cfe0');
+    for (const o of [-1, 1]) bulat(c, x + o * 89, y + 16, 5, '#dee6f3');
+    lonjong(c, x, y - 26, 112, 47, '#d7e3eb');
+    lonjong(c, x, y - 26, 104, 42, '#536283');
+    lonjong(c, x, y - 24, 97, 37, '#8a5b34');
+    lonjong(c, x, y - 21, 92, 32, '#c98c4c');
     for (let i = 0; i < 6; i++) { const a = i * 1.1 + t * (hot ? 2 : 0.5), r = 5 + 5 * ((t * (hot ? 1.7 : 0.6) + i * 0.37) % 1); c.strokeStyle = 'rgba(255,240,210,.65)'; c.lineWidth = 3; c.beginPath(); c.arc(q.x + Math.cos(a * 2.3) * 66, q.y - 21 + Math.sin(a * 1.7) * 18, r, 0, TAU); c.stroke(); }
     if (p) { const ok = p.t >= READY, bad = p.t > SOFT, f = ok ? clamp(1 - (p.t - READY) / (SOFT - READY), 0, 1) : p.t / READY; c.globalAlpha = bad ? 0.75 : 1; bahan(c, p.id, q.x, q.y - 32 + Math.sin(t * 7) * 3, bad ? 2.1 : 1.6, t * 3); c.globalAlpha = 1; c.lineCap = 'round'; c.strokeStyle = '#141842'; c.lineWidth = 20; c.beginPath(); c.arc(q.x, q.y - 28, 122, 0, TAU); c.stroke(); c.strokeStyle = bad ? '#e2322f' : ok ? '#43c96f' : '#ffd23f'; c.lineWidth = 11; c.beginPath(); c.arc(q.x, q.y - 28, 122, -Math.PI / 2, -Math.PI / 2 + TAU * (bad ? 1 : f)); c.stroke(); if (ok && !this.menu) tulis(c, bad ? Alat.t("Lembek") : Alat.t("Angkat!"), q.x, q.y + 38, 38, bad ? '#ffb3aa' : '#fff'); }
     for (let i = 0; i < 3; i++) { const u = (t * 0.35 + i / 3) % 1; c.globalAlpha = 0.2 * (1 - u); bulat(c, q.x + Math.sin(u * 5 + i * 2) * 26 + (i - 1) * 36, q.y - 60 - u * 120, 18 + u * 26, '#fff'); } c.globalAlpha = 1;
   }
   mangkuk(c, g, x, y) {
     lonjong(c, x, y + 66, 122, 24, 'rgba(29,35,89,.28)'); c.fillStyle = '#c9d6df'; c.beginPath(); c.moveTo(x - 132, y - 24); c.quadraticCurveTo(x - 110, y + 70, x - 44, y + 70); c.lineTo(x + 44, y + 70); c.quadraticCurveTo(x + 110, y + 70, x + 132, y - 24); c.fill(); c.fillStyle = '#fbfdf8'; c.beginPath(); c.moveTo(x - 132, y - 24); c.quadraticCurveTo(x - 110, y + 62, x - 50, y + 62); c.lineTo(x + 20, y + 62); c.quadraticCurveTo(x + 84, y + 62, x + 112, y - 24); c.fill();
-    this.ayam(c, x - 8, y + 30); lonjong(c, x, y - 24, 132, 46, '#fbfdf8'); lonjong(c, x, y - 22, 118, 37, '#a5632a'); lonjong(c, x, y - 19, 113, 33, g.count ? '#d99442' : '#e8eef0');
+    lonjong(c, x, y - 24, 132, 46, '#fbfdf8');
+    lonjong(c, x, y - 24, 125, 40, '#318d86');
+    lonjong(c, x, y - 24, 121, 37, '#fbfdf8');
+    lonjong(c, x, y - 22, 116, 33, g.count ? '#a5632a' : '#becdda');
+    lonjong(c, x, y - 19, 111, 30, g.count ? '#de9746' : '#e8eef0');
+    if (g.count) {
+      for (const [a, b, r] of [[-85,-12,7], [-60,-34,5], [8,-25,5], [44,-8,8], [90,-23,6]]) {
+        lonjong(c, x + a, y + b, r, r * 0.55, '#ffc16b');
+        lonjong(c, x + a - 1, y + b - 1, r * 0.65, r * 0.26, '#ffde8b');
+      }
+    }
+    this.ayam(c, x, y + 40);
     const at = { mi: [-44, -26, 1.5], bihun: [38, -28, 1.5], sawi: [74, -36, 1.05], tahu: [-78, -30, 0.95], pangsit: [66, -8, 1], sambal: [-28, -6, 0.75] }; for (const id of ['mi', 'bihun', 'tahu', 'sawi', 'pangsit', 'sambal']) if (g.bowl[id]) bahan(c, id, x + at[id][0], y + at[id][1], at[id][2]); let n = 0; for (const id of ['halus', 'urat']) for (let i = 0; i < (g.bowl[id] || 0); i++, n++) bahan(c, id, x - 52 + n * 24 + (n % 2) * 6, y - 38 + (n % 2) * 24, 1.05);
   }
-  ayam(c, x, y) { c.save(); c.translate(x, y); c.fillStyle = '#e2322f'; c.beginPath(); c.moveTo(-24, 6); c.quadraticCurveTo(-30, -14, -16, -16); c.quadraticCurveTo(-4, 0, 10, -14); c.quadraticCurveTo(24, -18, 22, 0); c.quadraticCurveTo(12, 18, -8, 16); c.fill(); c.fillStyle = '#1d2359'; c.fillRect(-6, 14, 3, 9); c.fillRect(3, 14, 3, 9); bulat(c, 14, -8, 2, '#fff'); c.restore(); }
+  ayam(c, x, y) {
+    c.save(); c.translate(x, y);
+    for (const o of [-1, 1]) {
+      lonjong(c, o * 62, -2, 14, 5, '#278571', -o * 0.5);
+      lonjong(c, o * 48, 3, 9, 4, '#67ab63', o * 0.45);
+      bulat(c, o * 79, -12, 4, '#db413a');
+    }
+    for (const o of [-1, 1]) kotak(c, o * 6 - 1, 9, 3, 8, 1, '#683449');
+    for (const a of [0.1, 0.55, 1]) lonjong(c, -20, -4, 14, 5, '#195653', a);
+    lonjong(c, 0, 0, 19, 13, '#d63330');
+    lonjong(c, -3, 0, 10, 6, '#ff7c30', 0.23);
+    c.fillStyle = '#ee9929'; c.beginPath(); c.moveTo(19, -10); c.lineTo(31, -5); c.lineTo(18, -3); c.fill();
+    bulat(c, 15, -7, 9, '#d63330');
+    for (const a of [10, 16, 21]) bulat(c, a, -15, 3.5, '#d63330');
+    bulat(c, 17, -9, 3, '#fff'); bulat(c, 18, -9, 1.7, '#1d2359');
+    c.restore();
+  }
   draw(g, dt) {
-    const c = this.mulai(dt), t = this.t; g.queue.forEach((k, i) => { if (!k) return; const come = Math.min(1, k.age / 0.35), go = k.gone ? Math.max(0, (k.gone - 0.25) / 0.45) : 0, x = SLOTS[i] + (1 - come) * (1 - come) * (i - 1 || 1) * 300 + go * go * (i - 1 || 1) * 420, f = k.left / k.max; orang(c, x, 636, 1.5, k.who, { mood: k.gone ? (k.happy ? 1 : 0) : clamp(f * 1.3, 0, 0.85), t: this.calm ? 0 : t, arms: k.gone && k.happy ? 1 : 0, legs: false }); });
+    const c = this.mulai(dt), t = this.calm ? 0 : this.t; g.queue.forEach((k, i) => { if (!k) return; const come = Math.min(1, k.age / 0.35), go = k.gone ? Math.max(0, (k.gone - 0.25) / 0.45) : 0, x = SLOTS[i] + (1 - come) * (1 - come) * (i - 1 || 1) * 300 + go * go * (i - 1 || 1) * 420, f = k.left / k.max; orang(c, x, 636, 1.5, k.who, { mood: k.gone ? (k.happy ? 1 : 0) : clamp(f * 1.3, 0, 0.85), t, arms: k.gone && k.happy ? 1 : 0, legs: false }); });
     c.drawImage(this.back, 0, (this.oy + 536 * this.k) * this.s / this.k, this.back.width, this.back.height, this.L, 536, this.R - this.L, this.B - this.T); g.queue.forEach((k, i) => { if (k && !k.gone && k.age > 0.25) this.pesanan(c, k, SLOTS[i], t); });
     POT.forEach((q, i) => this.panci(c, g.pots[i], q, t)); this.mangkuk(c, g, BOWL.x, BOWL.y);
     BAHAN.forEach((b, i) => { const q = BOX(i), on = g.level.items.includes(b.id), p = this.press[b.id] || 0; this.press[b.id] = Math.abs(p) < dt ? 0 : p - Math.sign(p) * dt; const j = p < 0 ? Math.sin(p * 60) * 6 : 0, s = 1 - Math.max(0, p) * 0.6; c.globalAlpha = on ? 1 : 0.28; for (const [a, o, z] of [[-52, 2, 0.92], [50, 0, 0.92], [0, -8, 1.12]]) bahan(c, b.id, q.x + a + j, q.y - 14 + o, z * 1.15 * s); tulis(c, Alat.t(b.name), q.x, q.y + 57, 36, '#1d2359', null); c.globalAlpha = 1; });

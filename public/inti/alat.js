@@ -61,6 +61,87 @@ class Dasar {
   }
 }
 
+/** Permainan berputar dengan satu target per hari. Semua aksi lewat pilih(),
+ * termasuk pilot menu, agar jeda antarketukan dan batas poin selalu sama. */
+class Babak extends Dasar {
+  constructor(opts) {
+    super(opts, new.target.levels, { time: 120, target: Infinity });
+    this.rank = this.daily ? 4 : this.index;
+    this.wait = 0; this.cursor = 0; this.cols = this.rows = 1;
+    this.atur();
+  }
+  get diam() { return this.state !== 'play' || (this.calm && this.hits > 0); }
+  berhasil(x, y) {
+    this.hits++; this.score += 100; this.emit('pas', { x, y });
+    if (this.hits >= this.level.target) this.finish('win', 'cukup');
+  }
+  salah(x, y) {
+    this.emit('luput', { x, y });
+    if (!this.calm && !this.santai) this.hurt('luput');
+  }
+  stars() {
+    if (!this.santai) return super.stars();
+    if (this.daily || this.state !== 'win') return 0;
+    const f = this.time / this.level.time;
+    return f >= .4 ? 3 : f >= .2 ? 2 : 1;
+  }
+  step(dt) {
+    if (this.clock(dt) || this.diam) return;
+    this.wait = Math.max(0, this.wait - dt);
+    this.update?.(dt);
+  }
+  pilih(i) {
+    if (this.diam || this.wait > 0 || !Number.isInteger(i) || i < 0 || i >= this.rows * this.cols) return;
+    this.cursor = i;
+    this.aksi(i);
+  }
+  point(type, p) {
+    if (type !== 'down') return;
+    this.keyboard = false;
+    this.pilih(this.indeks ? this.indeks(p) : clamp(Math.floor(p.x * this.cols / 1000), 0, this.cols - 1));
+  }
+  // Kotak yang sama untuk gambar, sentuhan, dan navigasi papan tombol.
+  pusat(i) {
+    const { cols, rows, size, cy } = this;
+    return [500 + (i % cols - (cols - 1) / 2) * size, cy + (Math.floor(i / cols) - (rows - 1) / 2) * size];
+  }
+  petak(p) {
+    const [x, y] = this.pusat(0), a = Math.round((p.x - x) / this.size), b = Math.round((p.y - y) / this.size);
+    return a < 0 || a >= this.cols || b < 0 || b >= this.rows ? -1 : a + this.cols * b;
+  }
+  arah(i, d) {
+    const j = i + d;
+    return j < 0 || j >= this.cols * this.rows || (Math.abs(d) === 1 && Math.floor(j / this.cols) !== Math.floor(i / this.cols)) ? i : j;
+  }
+  key(code, down, repeat) {
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -this.cols, ArrowDown: this.cols, Space: 0, Enter: 0 }[code];
+    if (d == null) return false;
+    if (!down || repeat || this.diam) return true;
+    this.keyboard = true;
+    if (!d) this.pilih(this.cursor);
+    else if (this.langkah) this.langkah(d);
+    else this.cursor = this.arah(this.cursor, d);
+    return true;
+  }
+}
+const SKILL = { jago: .19, biasa: .41, ceroboh: .75 };
+function babak(Game, targets, time) {
+  const LEVELS = Game.levels = targets.map((target, i) => ({
+    target, time: Array.isArray(time) ? time[i] : time,
+    title: ['Pemanasan', 'Mulai ramai', 'Makin seru', 'Tengah pekan', 'Sore sibuk', 'Akhir pekan', 'Tantangan terakhir'][i],
+  }));
+  function pilot(g, dt, skill = SKILL.biasa) {
+    if (g.diam || g.wait || (g.rest = (g.rest ?? skill) - dt) > 0) return;
+    const i = g.saran();
+    if (i == null) return;
+    const acak = skill === SKILL.ceroboh ? .24 : skill === SKILL.biasa ? .025 : 0;
+    g.pilih(acak && g.rnd() < acak ? Math.floor(g.rnd() * g.cols * g.rows) : i);
+    g.rest = skill;
+  }
+  const bintang = g => g.santai ? [t("sisakan 20% waktu"), t("sisakan 40% waktu")] : [t("sisakan dua hati"), t("jaga semua hati")];
+  return { Game, LEVELS, SKILL, pilot, bintang };
+}
+
 /* ---------- game hari ini ---------- */
 const WIB = 7 * 36e5, SEHARI = 864e5;
 /** Tanggal WIB, misalnya 2027-01-31. Tantangan harian berganti bersamanya. */
@@ -89,5 +170,5 @@ function jalurHarian(cari) {
   const lawan = penantang(cari);
   return lawan ? tautan(lawan) : new URLSearchParams(cari).has('harian') ? '?harian' : '';
 }
-root.Alat = { STEP, random, clamp, HARI, progres, Dasar, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian, t, url, locale, JUMLAH_WARGA: 30 };
+root.Alat = { STEP, random, clamp, HARI, progres, Dasar, Babak, babak, tanggal, gameHariIni, sisaJam, beruntun, kemarin, matahari, tautan, penantang, jalurHarian, t, url, locale, JUMLAH_WARGA: 40 };
 })(globalThis);

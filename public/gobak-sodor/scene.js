@@ -79,12 +79,18 @@ class Lapangan extends Panggung {
     }
     pemain.push({ x, y, aku: true, who: 0 });
     for (const p of pemain.sort((a, b) => a.y - b.y)) {
-      const hop = this.calm ? 0 : p.aku ? 40 * Math.sin(u * Math.PI) : Math.abs(Math.sin(t * 8)) * 6;
+      const berlari = p.aku && m;
+      const langkah = berlari && !this.calm ? Math.sin(u * 2 * Math.PI) : 0;
+      const hop = Math.abs(langkah) * 18;
       lonjong(c, p.x - 32, p.y + 6, 68, 15, '#752d3a4d', -0.15);
       if (p.aku) {
         c.beginPath(); c.ellipse(x, y, 65, 29, 0, 0, TAU); c.strokeStyle = tinta; c.lineWidth = 18; c.stroke(); c.strokeStyle = kuning; c.lineWidth = 10; c.stroke();
       }
-      orang(c, p.x, p.y - hop, p.aku ? 0.62 : 0.55, p.who, { t, mood: p.aku && m?.blocked ? 0 : 0.85, arms: p.aku ? Number(!!m) : Number(p.aktif), look: p.aku ? 0 : Math.sign(x - p.x) });
+      orang(c, p.x, p.y - hop, p.aku ? 0.62 : 0.55, p.who, {
+        t, mood: p.aku && m?.blocked ? 0 : 0.85, shadow: false,
+        pose: p.aktif ? 'jaga' : berlari ? 'lari' : '', langkah,
+        look: p.aku ? (m ? Math.sign(m.lane - m.from) : 0) : Math.sign(x - p.x),
+      });
     }
     if (!m && g.state === 'play') {
       const y = Y(g, g.next + 0.5) + (g.dir > 0 ? -60 : 40);

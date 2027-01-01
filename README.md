@@ -2,7 +2,7 @@
 
 **Main dulu, sebelum magrib.**
 
-Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. Dua belas game kampung, gratis, langsung di browser HP atau laptop. Tanpa akun, tanpa iklan, tanpa pasang apa-apa.
+Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. 22 game kampung, gratis, langsung di browser HP atau laptop. Bisa main tanpa akun, tanpa iklan, tanpa pasang apa-apa.
 
 ### [▶ Main sekarang](https://mainsekampung.vercel.app)
 
@@ -10,7 +10,7 @@ Adu layangan, jaga gerobak bakso, ronda malam, sampai congklak lawan Mbah. Dua b
 
 Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Main Sekampung.
 
-*Twelve free browser games about growing up in an Indonesian kampung. Fly a kite, run a bakso cart, or play Congklak and Kelereng with a friend on one screen. Play in Indonesian, English, Malay, Javanese, or Sundanese. Each game starts with a short tutorial.*
+*Twenty-two free browser games about growing up in an Indonesian kampung. Fly a kite, run a bakso cart, or play Congklak and Kelereng with a friend on one screen. Play in Indonesian, English, Malay, Javanese, or Sundanese. Each game starts with a short tutorial.*
 
 ## Coba yang ini dulu
 
@@ -48,6 +48,24 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 <td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/air-ngalir"><img src="public/img/air-ngalir.jpg" alt="Air Ngalir"></a><br><b><a href="https://mainsekampung.vercel.app/main/air-ngalir">Air Ngalir</a></b><br>Putar pipa sampai semua rumah kebagian air.</td>
 <td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/gobak-sodor"><img src="public/img/gobak-sodor.jpg" alt="Gobak Sodor"></a><br><b><a href="https://mainsekampung.vercel.app/main/gobak-sodor">Gobak Sodor</a></b><br>Lewati penjaga, lalu pulang tanpa tersentuh.</td>
 </tr>
+<tr>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/panen-mangga"><img src="public/img/panen-mangga.jpg" alt="Panen Mangga"></a><br><b><a href="https://mainsekampung.vercel.app/main/panen-mangga">Panen Mangga</a></b><br>Tampung mangga, hindari durian!</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/pancing-kali"><img src="public/img/pancing-kali.jpg" alt="Pancing Kali"></a><br><b><a href="https://mainsekampung.vercel.app/main/pancing-kali">Pancing Kali</a></b><br>Tarik kail saat ikan masuk di antara dua pelampung.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/balap-karung"><img src="public/img/balap-karung.jpg" alt="Balap Karung"></a><br><b><a href="https://mainsekampung.vercel.app/main/balap-karung">Balap Karung</a></b><br>Ikuti panah pertama untuk melompat sampai finis.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/kartu-jajan"><img src="public/img/kartu-jajan.jpg" alt="Kartu Jajan"></a><br><b><a href="https://mainsekampung.vercel.app/main/kartu-jajan">Kartu Jajan</a></b><br>Buka dua kartu dengan jajanan yang sama.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/usir-hama"><img src="public/img/usir-hama.jpg" alt="Usir Hama"></a><br><b><a href="https://mainsekampung.vercel.app/main/usir-hama">Usir Hama</a></b><br>Usir ulat sebelum daun habis dimakan.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/racik-es"><img src="public/img/racik-es.jpg" alt="Racik Es"></a><br><b><a href="https://mainsekampung.vercel.app/main/racik-es">Racik Es</a></b><br>Hafalkan pesanan es dari kiri ke kanan.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/antar-surat"><img src="public/img/antar-surat.jpg" alt="Antar Surat"></a><br><b><a href="https://mainsekampung.vercel.app/main/antar-surat">Antar Surat</a></b><br>Antar surat ke rumah bertanda amplop.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/tendang-bola"><img src="public/img/tendang-bola.jpg" alt="Tendang Bola"></a><br><b><a href="https://mainsekampung.vercel.app/main/tendang-bola">Tendang Bola</a></b><br>Bidik bintang tanpa kena tangkapan kiper.</td>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/nyala-lampu"><img src="public/img/nyala-lampu.jpg" alt="Nyala Lampu"></a><br><b><a href="https://mainsekampung.vercel.app/main/nyala-lampu">Nyala Lampu</a></b><br>Nyalakan semua lampu di gang.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://mainsekampung.vercel.app/main/sate-bakar"><img src="public/img/sate-bakar.jpg" alt="Sate Bakar"></a><br><b><a href="https://mainsekampung.vercel.app/main/sate-bakar">Sate Bakar</a></b><br>Matangkan kedua sisi sate sebelum gosong.</td>
+</tr>
 </table>
 
 ## Enak dimainkan di HP
@@ -55,7 +73,7 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 <img src="docs/gambar/hp.webp" alt="Kejar Setoran, Engklek, dan Kembalian di layar HP" width="100%">
 
 - **Latihan singkat** di awal tiap game, jadi tidak perlu membaca aturan.
-- **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang. Kumpulkan sampai 252 bintang di 12 game.
+- **Tujuh hari** yang makin sulit, masing-masing dengan tiga bintang. Kumpulkan sampai 462 bintang di 22 game.
 - **Lanjut main** di beranda membuka kembali hari solo terakhir. Setelah menang, pintasan menuju hari berikutnya yang terbuka. Posisi di tengah ronde tidak disimpan.
 - **Ringkasan bintang** muncul setelah bintang pertama. Buka untuk melihat progres semua game di perangkat ini. Tiap game menyarankan hari pertama yang belum dimenangi, termasuk yang pernah dilewati. Kalau tujuh hari sudah selesai, ulangi hari dengan bintang paling sedikit.
 - **Main berdua di satu layar** langsung dari beranda. Pilih **Main lagi** untuk bergantian jadi pemain pertama. Kemenangan dan hasil seri dihitung sampai kalian kembali ke menu, pindah game, atau memuat ulang halaman. Skor tidak dikirim dan progres solo tetap sama.
@@ -66,7 +84,7 @@ Suka? Beri bintang ⭐ di kanan atas halaman ini. Itu cara termudah mendukung Ma
 - **Bisa tanpa internet** setelah dibuka sekali, dan bisa dipasang di layar HP.
 - **Papan skor bersama** untuk tantangan harian, tanpa mendaftar. Cukup tulis nama.
 
-Bintang dan rekor tersimpan di browser masing-masing.
+Bintang dan progres tujuh hari tersimpan di browser masing-masing. Masuk dengan Google untuk menyimpan profil, rekor tantangan harian, dan lencana lintas perangkat. Pemain tamu tetap bisa mengirim skor.
 
 ## Di balik layar
 
@@ -113,7 +131,7 @@ Buka `http://localhost:4321`. Skor di Firestore tiruan hilang setelah perintahny
    - `santai: true` untuk game tanpa waktu (tidak perlu hitungan 3-2-1 setelah jeda), dan `tegak: false` kalau gamenya nyaman di HP mendatar.
 3. Tambahkan kuncinya ke daftar di `tests/js/main.cjs`, `limits-semua.test.cjs`, dan `browser.mjs`, serta adegan sampulnya di `sampul.mjs`.
 4. Jalankan `npm run balance` untuk menyetel kesulitan, `npm run sampul`, lalu semua uji di bawah.
-5. Lihat rak di halaman depan. Pola kartunya (`.rak` di `public/css/home.css`) pas untuk dua belas game. Sesuaikan agar baris terakhir tetap penuh.
+5. Lihat rak di halaman depan. Pola kartunya (`.rak` di `public/css/home.css`) pas untuk 22 game. Sesuaikan agar baris terakhir tetap penuh.
 
 ## Bahasa
 
@@ -151,7 +169,7 @@ Ada di akhir halaman depan, dan satu baris di panel hasil saat pemain sedang sen
 
 ## Main tanpa internet
 
-- Beberapa detik setelah kunjungan pertama, browser menyimpan semua halaman dan game, sekitar 700 KB. Pemain yang menyalakan penghemat data dilewati. Papan skor tetap butuh internet.
+- Beberapa detik setelah kunjungan pertama, browser menyimpan semua game dan halaman Indonesia. Astro memadatkan halaman statis menjadi `halaman.bin`. Service worker membukanya dengan `DecompressionStream` atau mengambil halaman satu per satu bila perlu. Pemain yang menyalakan penghemat data dilewati. Papan skor tetap butuh internet.
 - Kalau tantangan harian gagal tersambung, waktu belum berjalan. Pilih “Coba lagi” untuk menyambung ke papan skor atau “Main tanpa papan skor” untuk bermain langsung. Skor ronde tanpa papan tidak bisa dikirim belakangan.
 - Halaman selalu diambil dari internet dulu. Berkas lain diambil dari simpanan, dan alamatnya berubah sendiri kalau isinya berubah. Jadi tidak ada nomor versi yang perlu dinaikkan.
 - `npm run dev` tidak memakai simpanan ini. Untuk mencobanya, jalankan `npm run build` lalu `npm start`.
@@ -179,6 +197,14 @@ npm run ikon                  # membuat ulang ikon PNG dan favicon dari img/ikon
 ```
 
 Uji browser bisa dibagi supaya lebih cepat: `--fungsi --bagian=1/2` dan `--fungsi --bagian=2/2` bersamaan, lalu `--fungsi --peka`, lalu `--kecepatan`, masing-masing sebagai argumen `node tests/js/browser.mjs`. Semuanya harus berjalan di dalam satu `node scripts/emulator.mjs <perintah>`, setelah `npm run build`.
+
+## Akun Google dan lencana
+
+Mode tamu tetap tersedia saat OAuth belum dikonfigurasi. Untuk mengaktifkan tombol Google di **Profil**, buat klien OAuth jenis **Web application** di Google Cloud. Tambahkan alamat pengalihan yang sama persis dengan `GOOGLE_REDIRECT_URI`, misalnya `http://localhost:4321/api/google` untuk pengembangan atau `https://mainsekampung.vercel.app/api/google` untuk produksi. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` di lingkungan server. Jangan memakai awalan `PUBLIC_`. Aktifkan ulang server setelah mengubahnya.
+
+Masuk pertama otomatis membuat profil dengan nama samaran dan pilihan 40 wajah. Google hanya diminta memberikan identitas OpenID. Server memeriksa state, PKCE, token ID dan nonce. Firestore menyimpan profil di `warga` dan sidik token sesi di `sesi`. Masa sesi 30 hari. Keluar mencabut sesi perangkat tersebut. Untuk membersihkan dokumen sesi kedaluwarsa, gunakan nilai `sampai` dalam milidetik Unix. Server menolak sesi yang lewat waktu meski dokumennya masih ada.
+
+Lencana dihitung dari kiriman tantangan harian yang diterima saat masuk. Syaratnya satu kiriman, tiga game berbeda, seribu poin sekali main, sepuluh kiriman, dan sepuluh game berbeda. Nama profil dipakai sebagai isian awal papan skor dan bisa diubah sebelum dikirim. Riwayat tamu dan progres lokal tidak disalin ke akun.
 
 ## Menayangkan
 

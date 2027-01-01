@@ -1,0 +1,39 @@
+(function (root) {
+'use strict';
+const { Lapangan, garis, kotak, bulat, lonjong, tulis, orang, mix } = Kampung;
+const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
+root.Scene = class extends Lapangan {
+  latar(c) {
+    this.kampung(c, 386, '#46347c', '#874334', true);
+    orang(c, 471, 486, 1.72, 39, { arms: true });
+    for (let x = -30; x < 33; x++) kotak(c, x * 120, this.T - 100, 121, 143 - this.T, 36, x % 2 ? '#ffc443' : '#ec4736');
+    kotak(c, 9, 414, 982, 542, 58, tinta); kotak(c, 23, 432, 954, 499, 44, '#682538');
+    const r = Alat.random(11);
+    for (let i = 0; i < 200; i++) bulat(c, 72 + r() * 850, 483 + r() * 395, 13 + r() * 34, ['#ca3928', '#ff822f', '#351f36'][i % 3]);
+    for (let y = 481; y < 941; y += 71) garis(c, 20, y, 975, y, 18, tinta);
+  }
+  main(c, g, t) {
+    g.sate.forEach((s, i) => {
+      const [x] = g.pusat(i);
+      c.save(); c.translate(x, 686);
+      garis(c, 0, -237, 0, 339, 40, tinta); garis(c, 0, -237, 0, 339, 26, '#ffcb76');
+      const d = Math.max(0, Math.min(1, s.panas)), siap = d === 1;
+      for (let j = -1; j <= 1; j++) {
+        c.save(); c.translate(0, j * 130); c.rotate(.13 * Math.sin(i + j * 5));
+        kotak(c, -79, -68, 158, 137, 41, tinta);
+        kotak(c, -71, -60, 142, 121, 34, mix('#ffada0', '#a94020', d));
+        kotak(c, -57, -45, 98, 18, 9, '#ffce78');
+        for (const a of [-1, 0, 1]) garis(c, a * 39 + 8, -7, a * 39 - 8, 33, 13, siap ? '#622136' : '#df684e');
+        c.restore();
+      }
+      if (siap) for (let j = 0; j < 3; j++) lonjong(c, Math.sin(t * 3 + j) * 25, -229 - 31 * j, 17, 25, '#fff8');
+      kotak(c, -103, 369, 206, 64, 18, tinta); kotak(c, -93, 379, 186, 44, 10, '#ff9b38');
+      kotak(c, 11, 379, 82, 44, 10, '#45ce72');
+      const px = -93 + Math.max(0, s.panas) * 104;
+      garis(c, px, 370, px, 428, 13, '#fff');
+      tulis(c, s.balik ? '2' : '1', 0, 281, 55, siap ? kuning : '#fff'); c.restore();
+      this.fokusPetak(c, g, i, x, 746, 205, 765);
+    });
+  }
+};
+})(globalThis);

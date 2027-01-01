@@ -1,0 +1,39 @@
+(function (root) {
+'use strict';
+const { Lapangan, bentuk, garis, kotak, bulat, lonjong, orang } = Kampung;
+const tinta = '#301c4f', kuning = '#ffcf35', jambu = '#ed3372';
+root.Scene = class extends Lapangan {
+  latar(c) {
+    this.kampung(c, 415, '#ff9173', '#219db5');
+    const grad = c.createLinearGradient(0, 420, 0, 1250);
+    grad.addColorStop(0, '#43dacc'); grad.addColorStop(1, '#135790');
+    c.fillStyle = grad; c.fillRect(this.L, 422, this.R - this.L, this.B - 422);
+    const r = Alat.random(7);
+    for (let i = 0; i < 150; i++) lonjong(c, this.L + r() * (this.R - this.L), 432 + r() * 1000, 14 + r() * 52, 4, '#d1ffff52');
+    for (let i = 0; i < 10; i++) {
+      kotak(c, i * 43 - 32, 390, 48, 76, 19, '#753842');
+      kotak(c, i * 43 - 29, 393, 39, 63, 16, '#efac4c');
+    }
+  }
+  main(c, g, t) {
+    const pull = g.tali ? Math.sin(Math.PI * g.tali / .8) : 0;
+    orang(c, 220, 395, 1.37, 35, { t, look: 1, arms: true });
+    garis(c, 281, 241, 500, 79, 21, tinta); garis(c, 281, 239, 500, 77, 12, '#ffb349');
+    const y = 735 - pull * 367;
+    garis(c, 500, 80, 500, y, 6, '#fff');
+    lonjong(c, 500, y, 20, 30, '#fa474f'); bulat(c, 500, y + 13, 16, '#fff');
+    for (const x of [500 - g.radius, 500 + g.radius]) {
+      garis(c, x, 590, x, 951, 5, '#fffabd95');
+      lonjong(c, x, 583, 41, 21, tinta); lonjong(c, x, 580, 35, 15, kuning);
+    }
+    c.save(); c.translate(g.x, 831 - (g.kena ? pull * 367 : 0)); c.scale(Math.cos(g.fase) > 0 ? 1 : -1, 1);
+    c.rotate(Math.sin(t * 6) * .07);
+    bentuk(c, 'M-55 0 Q-147 -89 -127 0 Q-147 89 -55 0Z', jambu, tinta, 7);
+    bentuk(c, 'M-48 -36 Q-18 -124 43 -40Z', kuning, tinta, 7);
+    lonjong(c, 0, 0, 99, 66, tinta); lonjong(c, 0, 0, 92, 59, ['#ff8a22', '#ff5983', '#ffe14f'][g.ikan % 3]);
+    lonjong(c, 6, 31, 67, 23, '#fff1bc'); lonjong(c, -25, 3, 33, 16, '#ee4639', -.45);
+    bulat(c, 49, -12, 26, '#fff'); bulat(c, 55, -11, 16, tinta); bulat(c, 59, -19, 6, '#fff');
+    c.restore();
+  }
+};
+})(globalThis);

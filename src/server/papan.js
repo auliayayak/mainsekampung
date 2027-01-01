@@ -62,16 +62,21 @@ function masukkan(baris, baru) {
 const tampil = (baris, pemain) => baris.map((b, i) => ({ rank: i + 1, name: b.name, score: b.score, ...(pemain ? { me: b.pemain === pemain } : {}) }));
 const barisHari = async kumpulan => (await kumpulan.orderBy('urut', 'desc').limit(UKURAN).get()).docs.map(d => ({ pemain: d.id, name: d.get('name'), score: d.get('score'), waktu: d.get('waktu') }));
 
-export async function kirim(db, kunci, game, kiriman, waktu) {
+export async function kirim(db, kunci, game, kiriman, waktu, akun = null) {
     const d = periksa(kiriman), tiket = bacaTiket(kunci, d.run, game, waktu);
     if (!tiket) throw new Tolak(409, 'Skor ini sudah dikirim atau sudah terlalu lama. Main lagi untuk mengirim skor baru.');
     if (!masukAkal(game, d, (waktu - tiket.mulai) / 1000)) throw new Tolak(422, 'Skor ini tidak cocok dengan lama permainannya.');
 
+    if (akun) d.pemain = akun.id;
     const kumpulan = db.collection(`skor/${game}_${tiket.hari}/pemain`), refSkor = kumpulan.doc(d.pemain), refPapan = db.doc(`papan/${game}`), refTiket = db.doc(`terpakai/${tiket.id}`);
     const { mine, hari } = await db.runTransaction(async tx => {
         // Hanya satu permintaan yang bisa memakai tiket ini, walau tombol ditekan dua kali.
         const [terpakai, skorLama, papanLama] = await tx.getAll(refTiket, refSkor, refPapan);
         if (terpakai.exists) throw new Tolak(409, 'Skor ini sudah dikirim.');
+        if (akun) {
+            const warga = (await tx.get(akun)).data();
+            tx.update(akun, { main: warga.main + 1, ['rekor.' + game]: Math.max(warga.rekor[game] ?? 0, d.score) });
+        }
         const lama = skorLama.data(), papan = papanLama.data() ?? { period: '', hari: [], semua: [] };
         const mine = lama && lama.score >= d.score ? { ...lama, name: d.name } : { name: d.name, score: d.score, hits: d.hits, bonus: d.bonus, waktu, urut: urutan(d.score, tiket.hari, waktu) };
         const baris = { pemain: d.pemain, name: mine.name, score: mine.score, waktu: mine.waktu };

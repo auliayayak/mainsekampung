@@ -2,9 +2,9 @@
 import games from './games.js';
 
 const tema = {
-    'Main di halaman': ['ulur-tarik', 'petak-umpet', 'kelereng', 'panjat-pinang', 'engklek', 'gobak-sodor'],
-    'Keliling kampung': ['bakso-malam', 'ronda-malam', 'kejar-setoran'],
-    'Adu akal': ['congklak', 'kembalian', 'air-ngalir'],
+    'Main di halaman': ['ulur-tarik', 'petak-umpet', 'kelereng', 'panjat-pinang', 'engklek', 'gobak-sodor', 'panen-mangga', 'balap-karung', 'tendang-bola', 'usir-hama'],
+    'Keliling kampung': ['bakso-malam', 'ronda-malam', 'kejar-setoran', 'pancing-kali', 'antar-surat', 'sate-bakar'],
+    'Adu akal': ['congklak', 'kembalian', 'air-ngalir', 'kartu-jajan', 'racik-es', 'nyala-lampu'],
 };
 
 export function kelompok(kecuali) {

@@ -128,11 +128,33 @@ class Magrib extends Panggung {
     c.strokeStyle = hot ? '#ff8a7c' : 'rgba(255,240,170,.85)'; c.lineWidth = 4; c.lineJoin = 'round'; c.stroke();
   }
   draw(g, dt) {
-    const c = this.mulai(dt), t = this.t, goal = g.target, me = g.me, hid = g.hidden, buka = g.counting <= 0; if (g.level.night) { c.fillStyle = 'rgba(14,14,62,.5)'; c.fillRect(this.L, this.T, this.R - this.L, this.B - this.T); }
+    const c = this.mulai(dt), t = this.calm ? 0 : this.t, goal = g.target, me = g.me, hid = g.hidden, buka = g.counting <= 0; if (g.level.night) { c.fillStyle = 'rgba(14,14,62,.5)'; c.fillRect(this.L, this.T, this.R - this.L, this.B - this.T); }
     bulat(c, TIANG.x, TIANG.y, TIANG.r + 12, 'rgba(255,255,255,.14)'); c.strokeStyle = '#fff'; c.lineWidth = 7; c.beginPath(); c.arc(TIANG.x, TIANG.y, TIANG.r + 6, 0, TAU); c.stroke(); const pul = this.calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 5), wait = g.phase === 'lari' && !buka;
     if (!wait) { c.strokeStyle = '#ffe45c'; c.lineWidth = 9; c.beginPath(); c.arc(goal.x, goal.y, (goal.r || 58) + 22 + pul * 12, 0, TAU); c.stroke(); bulat(c, goal.x, goal.y, (goal.r || 58) + 18, 'rgba(255,228,92,.25)'); }
     if (buka) for (const s of g.seekers) this.sorot(c, g, s); if (g.dest) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 5; c.beginPath(); c.arc(g.dest.x, g.dest.y, 13 + pul * 5, 0, TAU); c.stroke(); }
-    const list = [...g.covers.map(o => ({ y: o.y + 46, f: () => benda(c, o) })), { y: TIANG.y + 6, f: () => this.tiang(c, t) }, ...g.seekers.map((s, i) => ({ y: s.y + 30, f: () => { const flip = Math.cos(s.a); orang(c, s.x, s.y + 30, 0.68, JAGA[i % 2], { mood: g.state === 'lose' ? 1 : g.spotter === s && g.meter > 0.02 ? 0.05 : 0.5, t, look: clamp(flip * 1.6, -1.6, 1.6), arms: g.state === 'lose' ? 1 : 0 }); if (!buka) { c.strokeStyle = JAGA[i % 2].skin; c.lineWidth = 15; c.lineCap = 'round'; for (const o of [-1, 1]) { c.beginPath(); c.moveTo(s.x + o * 24, s.y - 46); c.lineTo(s.x + o * 9, s.y - 76); c.stroke(); } } } })), { y: hid ? hid.y + 20 : me.y + 30, f: () => { const bob = me.moving ? Math.abs(Math.sin(t * 15)) * 9 : 0; c.save(); c.translate(hid ? hid.x + 34 : me.x, (hid ? hid.y + 4 : me.y + 30) - bob); if (me.moving) c.rotate(Math.sin(t * 15) * 0.06); orang(c, 0, 0, 0.64, ME, { mood: g.meter > 0.02 ? 0.2 : 0.95, t, look: clamp(Math.cos(me.dir), -1, 1), arms: g.state === 'win' ? 1 : 0, legs: !hid }); c.restore(); } }]; list.sort((a, b) => a.y - b.y).forEach(o => o.f());
+    const list = [
+      ...g.covers.map(o => ({ y: o.y + 46, f: () => benda(c, o) })),
+      { y: TIANG.y + 6, f: () => this.tiang(c, t) },
+      ...g.seekers.map((s, i) => ({ y: s.y + 30, f: () => {
+        orang(c, s.x, s.y + 30, 0.68, JAGA[i % 2], {
+          mood: g.state === 'lose' ? 1 : g.spotter === s && g.meter > 0.02 ? 0.05 : 0.5,
+          look: clamp(Math.cos(s.a) * 1.6, -1.6, 1.6), t,
+          pose: buka ? '' : 'hitung', arms: g.state === 'lose' ? 1 : 0,
+        });
+      } })),
+      { y: hid ? hid.y + 20 : me.y + 30, f: () => {
+        const lari = me.moving && !hid && g.state === 'play';
+        const langkah = lari && !this.calm ? Math.sin(t * 15) : 0;
+        c.save(); c.translate(hid ? hid.x + 34 : me.x, (hid ? hid.y + 4 : me.y + 30) - Math.abs(langkah) * 7);
+        c.rotate(langkah * 0.05);
+        orang(c, 0, 0, 0.64, ME, {
+          mood: g.meter > 0.02 ? 0.2 : 0.95, t, look: Math.cos(me.dir), legs: !hid,
+          arms: g.state === 'win' ? 1 : 0, pose: lari ? 'lari' : '', langkah,
+        });
+        c.restore();
+      } },
+    ];
+    list.sort((a, b) => a.y - b.y).forEach(o => o.f());
     if (!buka && !this.menu) for (const s of g.seekers.slice(0, 1)) tulis(c, String(Math.ceil(g.counting)), TIANG.x, TIANG.y - 210, 96, '#fff'); if (g.meter > 0.02) { c.lineCap = 'round'; c.strokeStyle = '#2a1a52'; c.lineWidth = 20; c.beginPath(); c.arc(me.x, me.y - 140, 27, 0, TAU); c.stroke(); c.strokeStyle = '#ff6b5e'; c.lineWidth = 11; c.beginPath(); c.arc(me.x, me.y - 140, 27, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(g.meter, 0, 1)); c.stroke(); tulis(c, '!', me.x, me.y - 138, 38, '#fff'); }
     if (!wait && g.state === 'play') { const y = goal.y - 128 - pul * 16; c.fillStyle = '#ffe45c'; c.strokeStyle = '#2a1a52'; c.lineWidth = 9; c.lineJoin = 'round'; c.beginPath(); c.moveTo(goal.x, y + 30); c.lineTo(goal.x - 27, y - 6); c.lineTo(goal.x + 27, y - 6); c.closePath(); c.stroke(); c.fill(); } this.selesai(dt);
   }

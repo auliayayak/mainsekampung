@@ -55,13 +55,38 @@ test('latihan mengajarkan kedua arah dan tidak mengurangi nyawa', () => {
   const g = new Sim.Game({ day: 0, seed: 3 }); g.calm = true; lama(g, 25); assert.equal(g.lives, 3); assert.equal(g.state, 'play'); assert.ok(ada(g, 'ancang').length > 2); assert.ok(ada(g, 'ancang').every(e => e.jurus === 'atas'));
   for (let i = 0; i < 1800; i++) { Sim.pilot(g, Alat.STEP, Sim.SKILL.jago); g.step(Alat.STEP); } assert.deepEqual({ ...g.bisa }, { atas: true, datar: true });
 });
-test('gambar memakai ulang jalur yang sama, jadi memori tidak terus bertambah', () => {
-  const vm = require('node:vm'), { readFileSync } = require('node:fs'), { join } = require('node:path'), diam = () => {}; let jalur = 0;
+/** Gambar game di kanvas tiruan, sambil menghitung jalur yang dibuat. */
+const panggung = () => {
+  const vm = require('node:vm'), { readFileSync } = require('node:fs'), { join } = require('node:path'), diam = () => {}, hitung = { jalur: 0 };
   const c = new Proxy({}, { get: (isi, k) => k in isi ? isi[k] : k === 'measureText' ? () => ({ width: 100 }) : /Gradient|Pattern/.test(String(k)) ? () => ({ addColorStop: diam }) : diam, set: (isi, k, v) => (isi[k] = v, true) });
-  const kanvas = () => ({ width: 390, height: 844, style: {}, getContext: () => c }), layar = vm.createContext({ Path2D: class { constructor() { jalur++; } }, document: { createElement: kanvas, getElementById: () => null, documentElement: { lang: 'id' }, fonts: { check: () => true, addEventListener: diam } }, matchMedia: () => ({ matches: false }), devicePixelRatio: 1, addEventListener: diam }); layar.window = layar;
+  const kanvas = () => ({ width: 390, height: 844, style: {}, getContext: () => c }), layar = vm.createContext({ Path2D: class { constructor() { hitung.jalur++; } }, document: { createElement: kanvas, getElementById: () => null, documentElement: { lang: 'id' }, fonts: { check: () => true, addEventListener: diam } }, matchMedia: () => ({ matches: false }), devicePixelRatio: 1, addEventListener: diam }); layar.window = layar;
   for (const f of ['inti/alat.js', 'inti/kampung.js', 'inti/hewan.js', 'gebuk-bantal/sim.js', 'gebuk-bantal/scene.js']) vm.runInContext(readFileSync(join(__dirname, '../../public', f), 'utf8'), layar, { filename: f });
-  const { Sim: S, Scene } = vm.runInContext('({ Sim, Scene })', layar), V = new Scene(kanvas(), { calm: false }); V.resize(390, 844);
+  const { Sim: S, Scene } = vm.runInContext('({ Sim, Scene })', layar), V = new Scene(kanvas(), { calm: false }); V.resize(390, 844); return { S, V, hitung };
+};
+test('gambar memakai ulang jalur yang sama, jadi memori tidak terus bertambah', () => {
+  const { S, V, hitung } = panggung();
   // Hari bambu licin: ikan, bendera, dan tetesan oli semuanya bergerak.
   const putar = () => { const g = new S.Game({ day: 3, seed: 5 }); V.mulaiGame(g); for (let i = 0; i < 1200; i++) { S.pilot(g, Alat.STEP, S.SKILL.biasa); g.step(Alat.STEP); for (const e of g.events.splice(0)) V.handle(e, g); V.draw(g, 1 / 60); } };
-  putar(); const awal = jalur; assert.ok(awal > 0); putar(); assert.equal(jalur - awal, 0);
+  putar(); const awal = hitung.jalur; assert.ok(awal > 0); putar(); assert.equal(hitung.jalur - awal, 0);
+});
+test('setelah kalah, lawan kembali duduk dan tidak terus mengayun', () => {
+  const { S, V } = panggung();
+  for (const fase of ['ayun', 'ancang']) for (const jurus of ['atas', 'datar']) {
+    const g = new S.Game({ day: 1, seed: 5 }); V.mulaiGame(g); lama(g, S.MASUK + 0.1); g.lawan.rangkai = [jurus]; g.ancang(jurus, 1); if (fase === 'ayun') while (g.lawan.fase !== 'ayun') g.step(Alat.STEP);
+    g.finish('lose', 'cebur'); for (let i = 0; i < 180; i++) { g.step(Alat.STEP); V.draw(g, 1 / 60); const r = V.rig.dia; for (const k of ['m', 'a', 'k']) assert.ok(Math.abs(r[k]) < 3, `${fase} ${jurus} ${k} ${r[k]}`); for (const k of ['x', 'y']) assert.ok(Math.abs(r[k]) < 200, `${fase} ${jurus} ${k} ${r[k]}`); } assert.ok(Math.abs(V.rig.dia.m) < 0.1, 'duduk lagi');
+  }
+});
+test('lawan yang kembar dengan pemain diganti, nama dan wajahnya sama-sama ikut', () => { const { V } = panggung(); for (const siapa of [9, 20]) { V.siapa = siapa; const r = V.rupa({ siapa }); assert.notEqual(r, siapa); assert.equal(V.rupa({ siapa: 14 }), 14); } });
+test('asal menggebuk terus tidak bisa menang setelah hari pertama', () => {
+  for (const jeda of [0, 0.3, 0.47, 0.6]) for (let day = 1; day < 7; day++) for (let seed = 1; seed <= 12; seed++) {
+    const g = new Sim.Game({ day, seed: seed * 7919 }); let nanti = 0; while (g.state === 'play') { if (g.t >= nanti) { g.aksi('gebuk'); nanti = g.t + jeda; } g.step(Alat.STEP); g.events.length = 0; } assert.equal(g.state, 'lose', `hari ${day + 1}, tiap ${jeda} detik, undian ${seed}`);
+  }
+});
+test('balasan setelah tangkisan tidak bisa didahului, serangan berikutnya bisa lagi', () => {
+  const g = mulai(); g.aksi('gebuk'); while (g.lawan.fase !== 'ancang') g.step(Alat.STEP); g.lawan.rangkai = [g.lawan.jurus]; g.ubah('siap'); g.events = []; g.aksi('gebuk'); lama(g, 0.2); assert.equal(ada(g, 'gebuk')[0].dahulu, false); assert.equal(g.lawan.fase, 'ancang');
+  while (g.lawan.fase !== 'siap') g.step(Alat.STEP); lama(g, Sim.KENA); g.goyah = 0; g.events = []; serang(g, 'atas'); g.aksi('gebuk'); lama(g, 0.2); assert.equal(ada(g, 'gebuk')[0].dahulu, true);
+});
+test('kena hantaman selalu disertai sebabnya', () => {
+  const sebab = (jurus, gaya, s) => { const g = mulai(); serang(g, jurus); if (gaya) { tunggu(g, s); g.aksi(gaya); } tunggu(g, 0.02); lama(g, 0.1); return ada(g, 'dihantam')[0].sebab; };
+  assert.equal(sebab('atas', 'rebah', Sim.KELIT + 0.12), 'pagi'); assert.equal(sebab('datar', 'nunduk', Sim.KELIT + 0.12), 'pagi'); assert.equal(sebab('atas', 'nunduk', 0.2), 'rebah'); assert.equal(sebab('datar', 'rebah', 0.2), 'nunduk'); assert.equal(sebab('atas'), 'rebah'); assert.equal(sebab('atas', 'nunduk', Sim.KELIT + 0.12), 'rebah');
 });

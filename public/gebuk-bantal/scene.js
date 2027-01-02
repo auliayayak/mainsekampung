@@ -37,12 +37,12 @@ function bantal(c, jenis, sudut, k = 1, gepeng = 0) {
 // Satu sikap: m = condong badan, x dan y = letak tangan dari pinggang, a = arah bantal (0 tegak, positif ke arah lawan), k = panjang bantal yang terlihat.
 const S = (m, x, y, a, k = 1) => ({ m, x, y, a, k });
 const SIKAP = {
-  siap: S(0.03, 42, -20, 1.02), atas: S(-0.17, 6, -168, -0.7), datar: S(-0.24, -58, -46, -1.5), kenaAtas: S(0.44, 84, -58, 1.95), kenaDatar: S(0.24, 86, -112, 1.4),
-  terbuka: S(0.74, 66, -16, 2.5), kena: S(-0.5, 34, -20, 1.25), rebah: S(-0.74, 46, -14, 1.3), nunduk: S(1.24, 40, -8, 0.95), tangkis: S(-0.06, 52, -62, 0.02), kokang: S(-0.24, -12, -128, -0.95),
+  siap: S(0.03, 42, -20, 1.02), atas: S(-0.17, 6, -168, -0.7), datar: S(-0.24, -40, -46, -1.5, 0.72), kenaAtas: S(0.44, 84, -58, 1.95), kenaDatar: S(0.24, 86, -112, 1.4),
+  terbuka: S(0.74, 66, -16, 2.5), kena: S(-0.5, 34, -20, 1.25), rebah: S(-0.74, 46, -14, 1.3), nunduk: S(1.02, 30, -14, 0.56), tangkis: S(-0.06, 52, -62, 0.02), kokang: S(-0.24, -12, -128, -0.95),
 };
 const campur = (a, b, u) => ({ m: antara(a.m, b.m, u), x: antara(a.x, b.x, u), y: antara(a.y, b.y, u), a: antara(a.a, b.a, u), k: antara(a.k, b.k, u) });
 /** Ayunan mendatar lewat di depan badan: bantalnya memendek di tengah, lalu memanjang lagi di sisi lawan. */
-function sapuan(u) { const b = campur(SIKAP.datar, SIKAP.kenaDatar, u); b.a = u < 0.5 ? -1.5 : 1.4; b.k = Math.max(0.42, Math.abs(Math.cos(u * Math.PI))); return b; }
+function sapuan(u) { const b = campur(SIKAP.datar, SIKAP.kenaDatar, u); b.a = u < 0.5 ? -1.5 : 1.4; b.k = Math.max(0.42, Math.abs(Math.cos(u * Math.PI)) * antara(SIKAP.datar.k, 1, u)); return b; }
 
 /** Satu kaki yang menjuntai. depan: sisi yang dekat dengan kita, jadi menutupi bambunya. */
 function tungkai(c, d, depan, ayun) {
@@ -87,9 +87,9 @@ root.Scene = class extends Lapangan {
     if (e.type === 'kelit') { this.seru(e.pas ? Alat.t("Nyaris!") : Alat.t("Luput!"), e.pas ? 70 : 54, e.pas ? '#ffe337' : '#fff'); return; }
     if (e.type === 'gebuk') {
       this.pas = { ...e, at: this.t }; this.sentak.dia = this.t; this.lendut.v += 210 * e.kuat; this.kapuk(DIA - 40, 590, Math.round(8 + 8 * e.kuat)); this.getar(4 + 4 * e.kuat);
-      this.words = this.words.filter(w => w.text[0] !== '+'); this.kata(DIA + 190, 590, '+' + e.poin, '#ffe337', 50 + e.poin * 0.14); if (e.dahulu) this.seru(Alat.t("Keduluan!"), 62); return;
+      this.words = this.words.filter(w => w.text[0] !== '+'); this.kata(DIA + 190, 590, '+' + e.poin, '#ffe337', 50 + e.poin * 0.14); if (e.dahulu) this.seru(Alat.t("Kamu duluan!"), 62); return;
     }
-    if (e.type === 'dihantam') { this.luput = { ...e, at: this.t }; this.sentak.aku = this.t; this.lendut.v += 320; this.kapuk(KITA + 30, 600, 16); this.getar(13); return; }
+    if (e.type === 'dihantam') { this.luput = { ...e, at: this.t }; this.sentak.aku = this.t; this.lendut.v += 320; this.kapuk(KITA + 30, 600, 16); this.getar(13); this.seru(e.sebab === 'pagi' ? Alat.t("Kepagian!") : e.sebab === 'rebah' ? Alat.t("Harusnya rebah!") : Alat.t("Harusnya nunduk!"), 58, '#ffd0de'); return; }
     if (e.type === 'tangkis') { this.sentak.aku = this.t; this.lendut.v += 90; this.kapuk(500, 610, 6); this.seru(Alat.t("Ditangkis!"), 56, '#ffd0de'); return; }
     if (e.type === 'jatuh') { this.seru(Alat.t("Waduh!"), 74, '#ffd0de'); return; }
     if (e.type === 'cebur') { this.seru(Alat.t("Nyemplung!"), 78, '#ffe337'); return; }
@@ -105,8 +105,9 @@ root.Scene = class extends Lapangan {
   }
   sikapDia(g) {
     const f = g.lawan, L = f.lama, habis = f.jurus === 'atas' ? SIKAP.kenaAtas : SIKAP.kenaDatar;
-    if (f.fase === 'ancang') { const b = { ...SIKAP[f.jurus] }, u = L / f.batas; if (!this.calm) b.m -= 0.07 * u + Math.sin(this.t * 58) * 0.014 * u; return b; }
-    if (f.fase === 'ayun') { const u = (L / AYUN) ** 1.5; return f.jurus === 'atas' ? campur(SIKAP.atas, habis, u) : sapuan(u); }
+    // Setelah permainan selesai lama geraknya terus bertambah, jadi semuanya dibatasi lalu kembali duduk.
+    if (f.fase === 'ancang') { if (g.state !== 'play') return SIKAP.siap; const b = { ...SIKAP[f.jurus] }, u = clamp(L / f.batas, 0, 1); if (!this.calm) b.m -= 0.07 * u + Math.sin(this.t * 58) * 0.014 * u; return b; }
+    if (f.fase === 'ayun') { if (L > AYUN) return campur(habis, SIKAP.siap, halus((L - AYUN) / 0.35)); const u = (L / AYUN) ** 1.5; return f.jurus === 'atas' ? campur(SIKAP.atas, habis, u) : sapuan(u); }
     if (f.fase === 'terbuka') { const b = campur(habis, SIKAP.terbuka, keluar(L / 0.2)), pulih = halus((L - f.batas + 0.16) / 0.16); if (!this.calm) b.m += Math.sin(L * 9) * 0.06; return campur(b, SIKAP.siap, pulih); }
     if (f.fase === 'kena') return campur(SIKAP.kena, SIKAP.siap, halus((L - 0.1) / (KENA - 0.1))); return SIKAP.siap;
   }
@@ -147,21 +148,25 @@ root.Scene = class extends Lapangan {
     for (const x of [72, 928]) for (const o of [-14, 0, 14]) { garis(c, x + o - 5, BAMBU - 12, x + o + 5, BAMBU + 52, 13, TINTA); garis(c, x + o - 5, BAMBU - 10, x + o + 5, BAMBU + 50, 7, '#f0ddb0'); }
     if (g.level.licin > 1) for (const [x, n] of [[196, 0.2], [440, 0.7], [548, 0], [806, 0.45]]) { const v = di(x), u = t ? (t * 0.5 + n) % 1 : 0.35; garis(c, x - 32, v - 14, x + 32, v - 14, 9, 'rgba(255,255,255,.88)'); bulat(c, x + 48, v - 13, 5, 'rgba(255,255,255,.88)'); c.globalAlpha = 1 - u * u; c.save(); c.translate(x, v + 22 + u * 90); bentuk(c, 'M0 0 q12 20 0 27 q-12 -7 0 -27Z', '#e8b53a', TINTA, 5); c.restore(); c.globalAlpha = 1; }
   }
-  /** Daerah merah: di sinilah bantal lawan akan lewat. Kolom berarti dari atas, pita berarti mendatar. */
-  daerah(c, f) {
-    if (f.fase !== 'ancang') return; const u = clamp(f.lama / f.batas, 0, 1), [x, y, w, h] = f.jurus === 'atas' ? [292, 398, 186, 352] : [196, 486, 336, 128];
-    c.save(); c.globalAlpha = clamp(u * 5, 0, 1); c.beginPath(); c.roundRect(x, y, w, h, 34); c.fillStyle = 'rgba(240,33,63,.2)'; c.fill(); c.save(); c.clip(); c.fillStyle = 'rgba(240,33,63,.42)'; if (f.jurus === 'atas') c.fillRect(x, y, w, h * u); else c.fillRect(x + w * (1 - u), y, w * u, h); c.restore();
-    c.lineWidth = 13; c.strokeStyle = TINTA; c.stroke(); c.lineWidth = 6; c.strokeStyle = '#fff'; c.setLineDash([24, 17]); c.stroke(); c.setLineDash([]); c.restore();
+  /** Daerah merah: di sinilah bantal lawan akan lewat. Kolom berarti dari atas, pita berarti mendatar. Isinya di belakang orang supaya wajah tetap terlihat, garisnya di depan. */
+  daerah(c, g, depan) {
+    const f = g.lawan; if (f.fase !== 'ancang' || g.state !== 'play' || this.bare) return; const u = clamp(f.lama / f.batas, 0, 1), [x, y, w, h] = f.jurus === 'atas' ? [292, 398, 186, 352] : [196, 486, 336, 128];
+    c.save(); c.globalAlpha = clamp(u * 5, 0, 1); c.beginPath(); c.roundRect(x, y, w, h, 34);
+    if (!depan) { c.fillStyle = 'rgba(240,33,63,.3)'; c.fill(); }
+    c.save(); c.clip(); c.fillStyle = depan ? 'rgba(240,33,63,.2)' : 'rgba(240,33,63,.62)'; if (f.jurus === 'atas') c.fillRect(x, y, w, h * u); else c.fillRect(x + w * (1 - u), y, w * u, h); c.restore(); if (!depan) { c.restore(); return; }
+    c.lineWidth = 16; c.strokeStyle = TINTA; c.stroke(); c.lineWidth = 8; c.strokeStyle = '#fff'; c.setLineDash([24, 17]); c.stroke(); c.setLineDash([]); c.restore();
   }
   /** Jejak ayunan: pita putih yang cepat hilang. */
   jejak(c, g) {
     const f = g.lawan, L = f.fase === 'ayun' ? f.lama / AYUN : f.fase === 'terbuka' ? 1 + f.lama / 0.16 : 9; if (L < 1.9 && L > 0.25) { c.save(); c.globalAlpha = 0.75 * clamp(1.9 - L, 0, 1); c.strokeStyle = '#fff'; c.lineWidth = 30; c.beginPath(); if (f.jurus === 'atas') c.arc(650, 690, 300, -1.75, antara(-1.75, -3.05, clamp(L, 0, 1)), true); else { c.moveTo(690, 612); c.quadraticCurveTo(500, 640, antara(690, 250, clamp(L, 0, 1)), 560); } c.stroke(); c.restore(); }
     if (g.gaya === 'gebuk' && g.lama > 0.06 && g.lama < 0.24) { c.save(); c.globalAlpha = 0.75 * clamp((0.24 - g.lama) / 0.1, 0, 1); c.strokeStyle = '#fff'; c.lineWidth = 26; c.beginPath(); c.arc(350, 690, 290, -1.7, antara(-1.7, -0.2, clamp((g.lama - 0.055) / 0.075, 0, 1))); c.stroke(); c.restore(); }
   }
-  /** Nama dan keseimbangan lawan, di kanan atas arena. */
+  /** Kalau lawannya kembar dengan pemain, yang datang warga lain. Nama dan wajahnya harus ikut. */
+  rupa(f) { return f.siapa !== this.siapa ? f.siapa : this.siapa === 20 ? 21 : 20; }
+  /** Nama dan keseimbangan lawan, di kanan atas arena, tepat di bawah garis waktu. */
   papan(c, g) {
-    const f = g.lawan; if (f.fase === 'masuk' && f.lama < 0.3) return; const sisa = f.fase === 'jatuh' ? 0 : 1 - f.goyah, w = 330, x = 640, y = 84; this.batang = antara(this.batang ?? sisa, sisa, this.calm ? 1 : 0.2); if (f.fase === 'masuk') this.batang = 1;
-    tulis(c, K.namaWarga[f.siapa], x + w, y - 32, 40, '#fff', '#241442', 'right'); kotak(c, x - 7, y - 7, w + 14, 42, 21, TINTA); kotak(c, x, y, w, 28, 14, '#6b4a7e'); if (this.batang > 0.03) kotak(c, x + w * (1 - this.batang), y, w * this.batang, 28, 14, this.batang < 0.35 ? bahaya : kunyit); if (this.batang > 0.1) kotak(c, x + w * (1 - this.batang) + 12, y + 5, w * this.batang - 24, 6, 3, 'rgba(255,255,255,.65)');
+    const f = g.lawan; if (f.fase === 'masuk' && f.lama < 0.3) return; const sisa = f.fase === 'jatuh' ? 0 : 1 - f.goyah, w = 330, x = 640, [lebar, tinggi] = this.layar, sempit = lebar <= 720 && !(tinggi <= 520 && lebar >= 500), y = clamp(((sempit ? 204 : 74) - this.oy) / this.k + 66, 84, 320); this.batang = antara(this.batang ?? sisa, sisa, this.calm ? 1 : 0.2); if (f.fase === 'masuk') this.batang = 1;
+    tulis(c, K.namaWarga[this.rupa(f)], x + w, y - 32, 40, '#fff', '#241442', 'right'); kotak(c, x - 7, y - 7, w + 14, 42, 21, TINTA); kotak(c, x, y, w, 28, 14, '#6b4a7e'); if (this.batang > 0.03) kotak(c, x + w * (1 - this.batang), y, w * this.batang, 28, 14, this.batang < 0.35 ? bahaya : kunyit); if (this.batang > 0.1) kotak(c, x + w * (1 - this.batang) + 12, y + 5, w * this.batang - 24, 6, 3, 'rgba(255,255,255,.65)');
   }
   get tinggiTombol() { return clamp(this.B - (this.bawah || 0) / this.k - 112, 1098, 1330); }
   /** Tiga bantal terapung. Layar di atasnya ikut terbagi tiga, jadi tidak harus tepat kena. */
@@ -185,7 +190,7 @@ root.Scene = class extends Lapangan {
     for (const r of this.riak) { r.t += dt; if (r.t < 0) continue; const u = r.t / 1.15; c.globalAlpha = clamp(1 - u, 0, 1); c.strokeStyle = '#eafff6'; c.lineWidth = 11 * (1 - u) + 1; c.beginPath(); c.ellipse(r.x, AIR + 14, 46 + u * 210, 12 + u * 50, 0, 0, TAU); c.stroke(); } c.globalAlpha = 1; this.riak = this.riak.filter(r => r.t < 1.15);
   }
   ramai(c, g, t) {
-    const raut = this.raut(g), lihat = x => clamp((500 - x) / 380, -0.9, 0.9), jarak = 138, rasa = raut === 'kaget' || raut === 'sedih' ? 'kaget' : raut === 'tawa' ? 'tawa' : '', pakai = [this.siapa, g.lawan.siapa];
+    const raut = this.raut(g), lihat = x => clamp((500 - x) / 380, -0.9, 0.9), jarak = 138, rasa = raut === 'kaget' || raut === 'sedih' ? 'kaget' : raut === 'tawa' ? 'tawa' : '', pakai = [this.siapa, this.rupa(g.lawan)];
     for (let i = Math.floor((this.L - 60) / jarak); i <= Math.ceil((this.R + 60) / jarak); i++) { const x = i * jarak - 26; let who = ((i * 17 + 3) % 60 + 60) % 60; while (pakai.includes(who) || who === 26 || who === 51) who = (who + 5) % 60; penonton(c, x, 484 - (i % 2 ? 9 : 0), 0.74, who, { t: t && t + i * 0.7, look: lihat(x), rasa }); }
     // Umbul-umbul merah putih di atas penonton.
     for (let x = Math.floor((this.L - 40) / 560) * 560 + 220; x < this.R + 560; x += 560) { c.strokeStyle = TINTA; c.lineWidth = 6; c.beginPath(); c.moveTo(x, 246); c.quadraticCurveTo(x + 280, 340, x + 560, 246); c.stroke(); for (let k = 1; k < 10; k++) { const u = k / 10, px = x + 560 * u, py = 246 + 188 * u * (1 - u), q = t ? Math.sin(t * 3.2 + k) * 4 : 0; c.beginPath(); c.moveTo(px - 16, py); c.lineTo(px + 16, py); c.lineTo(px + q, py + 37); c.closePath(); c.fillStyle = k % 2 ? '#e5253c' : '#fff'; c.fill(); c.strokeStyle = TINTA; c.lineWidth = 6; c.stroke(); } garis(c, x, 486, x, 232, 19, TINTA); garis(c, x, 486, x, 234, 10, '#e9bd61'); bulat(c, x, 230, 13, TINTA); bulat(c, x, 230, 8, kunyit); }
@@ -197,11 +202,11 @@ root.Scene = class extends Lapangan {
     const l = this.lendut; l.v += (-l.y * 260 - l.v * 7) * dt; l.y = this.calm ? 0 : clamp(l.y + l.v * dt, -16, 26);
     this.rigging('aku', this.sikapKita(g), dt, g.gaya === 'gebuk'); this.rigging('dia', this.sikapDia(g), dt, f.fase === 'ayun');
     for (const [kunci, jatuh, lama, x] of [['aku' + g.lost, g.gaya === 'jatuh', g.lama, KITA - 70], ['dia' + g.urut, f.fase === 'jatuh', f.lama, DIA + 70]]) if (jatuh && lama > 0.44 && !this.cebur[kunci]) { this.cebur[kunci] = true; this.cipratan(x); }
-    const wajah = f.siapa === this.siapa ? 20 : f.siapa, kena = this.t - (this.luput?.at ?? -9) < 0.8, raut = this.raut(g), dwi = { s: { bocah: 1.66, ibu: 1.78, bapak: 1.96, guling: 1.84, mbah: 1.78 }[f.jenis], orang: K.WARGA[wajah], goyah: f.goyah, bantal: f.jenis, lintas: this.lintasan(f, 'dia', g), pusing: f.fase === 'terbuka' && f.lama > 0.1, gepeng: f.fase === 'terbuka' ? clamp(0.3 - f.lama, 0, 0.3) * 2 : 0, rasa: g.state === 'lose' || kena ? 'tawa' : f.fase === 'terbuka' || f.fase === 'kena' || f.fase === 'jatuh' ? 'kaget' : f.fase === 'ancang' || f.fase === 'ayun' ? 'marah' : 'iseng' };
+    const wajah = this.rupa(f), kena = this.t - (this.luput?.at ?? -9) < 0.8, raut = this.raut(g), dwi = { s: { bocah: 1.66, ibu: 1.78, bapak: 1.96, guling: 1.84, mbah: 1.78 }[f.jenis], orang: K.WARGA[wajah], goyah: f.goyah, bantal: f.jenis, lintas: this.lintasan(f, 'dia', g), pusing: f.fase === 'terbuka' && f.lama > 0.1, gepeng: f.fase === 'terbuka' ? clamp(0.3 - f.lama, 0, 0.3) * 2 : 0, rasa: g.state === 'lose' || kena ? 'tawa' : f.fase === 'terbuka' || f.fase === 'kena' || f.fase === 'jatuh' ? 'kaget' : f.fase === 'ancang' || f.fase === 'ayun' ? 'marah' : 'iseng' };
     const kita = { s: 1.8, orang: typeof aku === 'number' ? K.WARGA[aku] : aku, goyah: g.goyah, bantal: 'aku', lintas: this.lintasan(null, 'aku', g), pusing: false, gepeng: g.gaya === 'gebuk' && g.sudah ? clamp(0.1 - (g.lama - SAMPAI), 0, 0.1) * 7 : 0, rasa: g.state === 'win' ? 'tawa' : g.gaya === 'jatuh' || g.gaya === 'kena' ? 'kaget' : g.goyah > 0.68 ? 'kaget' : raut };
     this.ramai(c, g, t); this.airHidup(c, t, dt); this.petarung(c, 'aku', kita, g, t, 'belakang'); this.petarung(c, 'dia', dwi, g, t, 'belakang'); this.bambu(c, g, t); this.jejak(c, g);
     // Yang menyerang digambar paling depan, kecuali saat kita nunduk: wajahnya harus tetap terlihat.
-    const dulu = (f.fase === 'ayun' || f.fase === 'ancang') && g.gaya !== 'nunduk'; this.petarung(c, dulu ? 'aku' : 'dia', dulu ? kita : dwi, g, t, 'utuh'); this.petarung(c, dulu ? 'dia' : 'aku', dulu ? dwi : kita, g, t, 'utuh'); this.daerah(c, f);
+    this.daerah(c, g, false); const dulu = (f.fase === 'ayun' || f.fase === 'ancang') && g.gaya !== 'nunduk'; this.petarung(c, dulu ? 'aku' : 'dia', dulu ? kita : dwi, g, t, 'utuh'); this.petarung(c, dulu ? 'dia' : 'aku', dulu ? dwi : kita, g, t, 'utuh'); this.daerah(c, g, true);
     if (this.R > 1180) hewan(c, 'kodok', 1232, 762, 1, { t, bayang: false }); if (this.L < -180 && !this.menu) hewan(c, 'bebek', -150, 900, 1.2, { t, aksi: 'renang' });
     if (!this.menu && !this.bare) { this.papan(c, g); this.tombol(c, g, t); }
   }

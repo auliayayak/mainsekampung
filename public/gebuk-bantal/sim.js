@@ -6,7 +6,8 @@ const { Dasar, clamp, random } = root.Alat;
 // Lama tiap gerakan, dalam detik. SAMPAI: dari tombol ditekan sampai bantal kita kena. AYUN: sama, untuk bantal lawan.
 const SAMPAI = 0.13, GEBUK = 0.36, KELIT = 0.48, KENA = 0.34, JATUH = 1.15, NAIK = 0.85, MASUK = 1, AYUN = 0.16;
 // PAS: berkelit paling lama segini sebelum bantalnya lewat. DAHULU: bagian awal ancang-ancang yang masih bisa didahului. SIMPAN: ketukan yang terlalu cepat tetap diingat.
-const PAS = 0.24, DAHULU = 0.38, SIMPAN = 0.18, CEBUR = 200;
+// PAGI: selesai berkelit paling lama segini sebelum kena dihitung terlalu cepat, bukan tidak berkelit.
+const PAS = 0.24, DAHULU = 0.38, SIMPAN = 0.18, PAGI = 0.6, CEBUR = 200;
 const LAWAN_GERAK = { atas: 'rebah', datar: 'nunduk' };
 // tahan: gebukan sampai jatuh. ancang: lama aba-aba. buka: lama terbuka. sakit: seberapa goyah kita kalau kena.
 const JENIS = {
@@ -18,11 +19,11 @@ const JENIS = {
 };
 const LEVELS = [
   ['Belajar duduk', 'Berkelit dulu, baru balas menggebuk. Jangan terburu-buru.', ['bocah', 'bocah'], 60, 1.12, [1], 1],
-  ['Bantal tetangga', 'Makin besar badannya, makin banyak gebukannya.', ['bocah', 'ibu', 'bapak'], 75, 1, [1], 1],
+  ['Bantal tetangga', 'Makin besar badannya, makin susah dijatuhkan.', ['bocah', 'ibu', 'bapak'], 75, 1, [1], 1],
   ['Dua kali ayun', 'Kadang bantalnya datang dua kali. Berkelit dua kali juga.', ['ibu', 'bocah', 'bapak'], 80, 0.96, [1, 2], 1],
   ['Bambu licin', 'Bambunya dilumuri oli. Semua orang lebih gampang goyah.', ['bocah', 'bapak', 'ibu', 'bocah'], 85, 0.92, [1, 2], 1.3],
   ['Pura-pura', 'Ada yang pura-pura mengangkat bantal. Tunggu sampai dia yakin.', ['ibu', 'bocah', 'ibu', 'bapak'], 95, 0.9, [1, 2, 'tipu'], 1],
-  ['Guling panjang', 'Yang bawa guling bisa mengayun tiga kali.', ['guling', 'ibu', 'guling', 'bapak'], 100, 0.88, [1, 2, 3], 1],
+  ['Guling panjang', 'Sekarang bantalnya bisa datang tiga kali.', ['guling', 'ibu', 'guling', 'bapak'], 100, 0.88, [1, 2, 3], 1],
   ['Juara bertahan', 'Abah sudah sepuluh tahun tidak pernah basah.', ['ibu', 'guling', 'bapak', 'mbah'], 110, 0.84, [1, 2, 3, 'tipu'], 1],
 ].map(([title, hint, lawan, time, tempo, pola, licin]) => ({ title, hint, lawan, time, tempo, pola, licin }));
 const HARIAN = { time: 120, lawan: [], tempo: 1, pola: [1], licin: 1 };
@@ -42,11 +43,11 @@ class Game extends Dasar {
     const n = ++this.urut, r = this.undi = random(this.bibit + n * 97); let jenis = this.level.lawan[n];
     if (this.daily) { const ada = ['bocah', 'ibu', 'bapak', 'guling'].slice(0, 1 + Math.ceil(n / 1.5)); jenis = n % 7 === 6 ? 'mbah' : ada[Math.floor(r() * ada.length)]; }
     const j = JENIS[jenis]; let siapa = j.siapa[Math.floor(r() * j.siapa.length)]; if (siapa === this.lawan?.siapa) siapa = j.siapa[(j.siapa.indexOf(siapa) + 1) % j.siapa.length];
-    this.lawan = { ...j, jenis, siapa, goyah: 0, fase: 'masuk', lama: 0, sisa: 0, jurus: '', rangkai: [], awal: false, tipu: '', batas: 0 }; this.emit('datang', { jenis, siapa, n });
+    this.lawan = { ...j, jenis, siapa, goyah: 0, fase: 'masuk', lama: 0, sisa: 0, jurus: '', rangkai: [], awal: false, siaga: false, tipu: '', batas: 0 }; this.emit('datang', { jenis, siapa, n });
   }
   get tempo() { return this.calm ? 1.45 : this.daily ? Math.max(0.66, 1.06 - this.urut * 0.035) : this.level.tempo; }
   get pola() { return !this.daily ? this.level.pola : [1, 2, 'tipu', 3].slice(0, 1 + Math.floor((this.urut + 1) / 2)); }
-  istirahat(kali = 1) { const f = this.lawan; f.fase = 'siap'; f.lama = 0; f.jurus = f.tipu = ''; f.rangkai = []; f.sisa = f.diam * (0.7 + this.undi() * 0.7) * kali; }
+  istirahat(kali = 1) { const f = this.lawan; f.fase = 'siap'; f.lama = 0; f.siaga = false; f.jurus = f.tipu = ''; f.rangkai = []; f.sisa = f.diam * (0.7 + this.undi() * 0.7) * kali; }
   /** Satu serangan: sekali, beberapa kali berurutan, atau diawali gerak tipu. */
   serang() {
     const f = this.lawan, r = this.undi, satu = () => r() < 0.5 ? 'atas' : 'datar';
@@ -64,7 +65,9 @@ class Game extends Dasar {
     if (f.rangkai.length && this.gaya !== 'jatuh' && this.state === 'play') this.ancang(f.rangkai[0], 0.68); else if (this.state === 'play') this.istirahat();
   }
   dihantam(jurus) {
-    const sakit = this.lawan.sakit * this.level.licin; this.combo = 0; this.antre = ''; this.goyah = Math.min(this.calm ? 0.7 : 1, this.goyah + sakit); this.ubah('kena'); this.emit('dihantam', { jurus, sakit });
+    const sakit = this.lawan.sakit * this.level.licin; this.combo = 0; this.antre = ''; this.goyah = Math.min(this.calm ? 0.7 : 1, this.goyah + sakit);
+    // Sebab kenanya ikut dikirim, supaya layar bisa menjelaskan: terlalu cepat, atau gerakan yang seharusnya.
+    const benar = LAWAN_GERAK[jurus], sebab = this.lepas?.gaya === benar && this.t - this.lepas.t < PAGI ? 'pagi' : benar; this.lepas = null; this.ubah('kena'); this.emit('dihantam', { jurus, sakit, sebab });
     if (this.goyah < 1) return; this.ubah('jatuh'); this.emit('jatuh', {}); this.hurt('cebur');
   }
   gerakLawan(dt) {
@@ -92,9 +95,10 @@ class Game extends Dasar {
   pukul() {
     const f = this.lawan; this.sudah = true;
     if (f.fase === 'terbuka') return this.kenai(1);
-    if (f.fase === 'ancang' && f.awal && f.lama <= f.batas * DAHULU) { f.fase = 'kena'; f.lama = 0; f.rangkai = []; f.tipu = ''; return this.kenai(1, true); }
+    // Yang baru menangkis sudah siaga, jadi balasannya tidak bisa didahului. Tanpa ini, asal menggebuk terus bisa menang.
+    if (f.fase === 'ancang' && f.awal && !f.siaga && f.lama <= f.batas * DAHULU) { f.fase = 'kena'; f.lama = 0; f.rangkai = []; f.tipu = ''; return this.kenai(1, true); }
     if (f.fase === 'ancang' || f.fase === 'ayun') return this.kenai(0.5);
-    if (f.fase === 'siap') { this.ubah('kena'); this.combo = 0; this.goyah = Math.min(0.96, this.goyah + 0.1 * this.level.licin); f.sisa = Math.min(f.sisa, 0.2); return this.emit('tangkis', {}); }
+    if (f.fase === 'siap') { this.ubah('kena'); this.combo = 0; this.goyah = Math.min(0.96, this.goyah + 0.1 * this.level.licin); f.sisa = Math.min(f.sisa, 0.2); f.siaga = true; return this.emit('tangkis', {}); }
     this.emit('kosong', {});
   }
   kenai(kuat, dahulu = false) {
@@ -109,6 +113,7 @@ class Game extends Dasar {
     if (g === 'jatuh') { if (this.lama >= JATUH) { this.goyah = 0; this.ubah('naik'); this.emit('naik', {}); } return; }
     if (g === 'naik') { if (this.lama >= NAIK) this.ubah('siap'); return; }
     if (this.sisa > 0) return;
+    if ((g === 'rebah' || g === 'nunduk') && !this.kelit) this.lepas = { gaya: g, t: this.t };
     // Berkelit tanpa ada yang dihindari membuat badan goyah, jadi tidak bisa asal goyang terus.
     if ((g === 'rebah' || g === 'nunduk') && !this.kelit && !this.calm) this.goyah = Math.min(0.96, this.goyah + 0.06 * this.level.licin);
     this.ubah('siap'); if (this.antre) { const a = this.antre; this.antre = ''; this.aksi(a); }

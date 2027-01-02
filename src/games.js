@@ -212,4 +212,10 @@ export default {
         description: 'Tahan untuk mengayun kaki bambu, lepas untuk menapak di tempat kering. Seberangi gang yang tergenang, awas bebek dan angin. Main egrang gratis di browser.',
         limits: { hit: 200, bonus: 100, max_hits: 230, max_bonus: 60, seconds_per_hit: 0.5 },
     },
+    'gebuk-bantal': {
+        name: 'Gebuk Bantal', kind: 'adu bantal',
+        tagline: 'Berkelit dulu, baru balas menggebuk.',
+        description: 'Duduk di atas bambu, hindari ayunan bantal lawan, lalu gebuk sampai dia nyemplung ke empang. Lomba gebuk bantal tujuh belasan, gratis di browser.',
+        limits: { hit: 100, bonus: 200, max_hits: 150, max_bonus: 25, seconds_per_hit: 0.8 },
+    },
 };

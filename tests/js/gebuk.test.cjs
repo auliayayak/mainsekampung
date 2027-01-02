@@ -1,0 +1,57 @@
+// Aturan Gebuk Bantal: berkelit sesuai arah, saat terbuka, tangkisan, gerak tipu, jatuh, dan undian yang sama untuk semua pemain harian.
+const { test } = require('node:test'), assert = require('node:assert/strict');
+const { load } = require('./main.cjs');
+const { Sim, Alat } = load('gebuk-bantal');
+const lama = (g, s) => { for (let i = 0; i < Math.round(s * 60); i++) g.step(Alat.STEP); };
+const ada = (g, type) => g.events.filter(e => e.type === type);
+/** Lawan sudah duduk dan tidak menyerang sampai disuruh. */
+const mulai = (opts = {}) => { const g = new Sim.Game({ day: 0, seed: 5, ...opts }); lama(g, Sim.MASUK + 0.05); g.lawan.sisa = 1e9; g.events = []; return g; };
+const serang = (g, ...rangkai) => { g.lawan.rangkai = rangkai; g.lawan.awal = true; g.ancang(rangkai[0], 1); };
+/** Majukan sampai bantal lawan tinggal `s` detik lagi. */
+const tunggu = (g, s) => { for (let i = 0; i < 300 && !(g.tiba <= s); i++) g.step(Alat.STEP); };
+const buka = g => { serang(g, 'atas'); tunggu(g, 0.15); g.aksi('rebah'); lama(g, 0.2); g.lama = 9; g.step(Alat.STEP); };
+
+test('rebah menghindari bantal dari atas, nunduk menghindari yang mendatar', () => {
+  for (const [jurus, gaya, selamat] of [['atas', 'rebah', true], ['datar', 'nunduk', true], ['atas', 'nunduk', false], ['datar', 'rebah', false]]) {
+    const g = mulai(); serang(g, jurus); tunggu(g, 0.2); g.aksi(gaya); lama(g, 0.3); assert.equal(ada(g, 'kelit').length, selamat ? 1 : 0, jurus + gaya); assert.equal(ada(g, 'dihantam').length, selamat ? 0 : 1, jurus + gaya); assert.equal(g.lawan.fase === 'terbuka', selamat);
+  }
+});
+test('berkelit terlalu cepat tetap kena', () => { const g = mulai(); serang(g, 'atas'); tunggu(g, Sim.KELIT + 0.12); g.aksi('rebah'); tunggu(g, 0.02); lama(g, 0.1); assert.equal(ada(g, 'dihantam').length, 1); });
+test('berkelit di saat terakhir membuat lawan terbuka lebih lama', () => {
+  const batas = s => { const g = mulai(); serang(g, 'datar'); tunggu(g, s); g.aksi('nunduk'); tunggu(g, 0.02); lama(g, 0.1); assert.equal(g.lawan.fase, 'terbuka'); return g.lawan.batas; }; assert.ok(batas(0.12) > batas(0.42));
+});
+test('lawan yang terbuka bisa digebuk beruntun dan poinnya naik', () => {
+  const g = mulai(); buka(g); assert.equal(g.lawan.fase, 'terbuka'); g.aksi('gebuk'); lama(g, Sim.GEBUK + 0.03); g.aksi('gebuk'); lama(g, Sim.SAMPAI + 0.03); assert.deepEqual([g.hits, g.combo, g.score], [2, 2, 105]); assert.ok(Math.abs(g.lawan.goyah - 2 / g.lawan.tahan) < 1e-9); assert.deepEqual([1, 2, 11, 40].map(Sim.poin), [50, 55, 100, 100]);
+});
+test('lawan yang siaga menangkis, kita yang goyah', () => { const g = mulai(); g.aksi('gebuk'); lama(g, 0.2); assert.equal(ada(g, 'tangkis').length, 1); assert.equal(g.hits, 0); assert.ok(g.goyah > 0.05); assert.ok(g.lawan.sisa <= 0.2); });
+test('menggebuk di awal ancang-ancang membatalkan serangan, kalau telat tetap kena', () => {
+  const g = mulai(); serang(g, 'atas', 'datar'); g.aksi('gebuk'); lama(g, 0.2); assert.equal(ada(g, 'gebuk')[0].dahulu, true); assert.equal(g.lawan.fase, 'kena'); lama(g, 0.6); assert.equal(ada(g, 'dihantam').length, 0);
+  const h = mulai(); serang(h, 'atas'); tunggu(h, 0.3); h.aksi('gebuk'); lama(h, 0.5); assert.equal(ada(h, 'gebuk')[0].dahulu, false); assert.equal(ada(h, 'dihantam').length, 1); assert.equal(h.combo, 0);
+});
+test('serangan beruntun baru membuka lawan setelah ayunan terakhir', () => {
+  const g = mulai({ day: 2 }); serang(g, 'atas', 'datar'); tunggu(g, 0.15); g.aksi('rebah'); lama(g, 0.2); assert.equal(g.lawan.fase, 'ancang'); assert.equal(g.lawan.jurus, 'datar'); tunggu(g, 0.15); g.aksi('nunduk'); lama(g, 0.2); assert.equal(g.lawan.fase, 'terbuka'); assert.equal(ada(g, 'kelit').length, 2);
+});
+test('gerak tipu berganti arah dan masih memberi waktu untuk membaca', () => {
+  const g = mulai({ day: 4 }); g.lawan.rangkai = ['datar']; g.lawan.tipu = 'datar'; g.ancang('atas', 1); for (let i = 0; i < 200 && !ada(g, 'tipu').length; i++) g.step(Alat.STEP); assert.equal(g.lawan.jurus, 'datar'); assert.ok(g.tiba > 0.5, `${g.tiba}`); tunggu(g, 0.15); g.aksi('nunduk'); lama(g, 0.2); assert.equal(g.lawan.fase, 'terbuka');
+});
+test('keseimbangan habis berarti nyemplung: nyawa berkurang, lalu naik lagi', () => {
+  const g = mulai(); g.goyah = 0.9; serang(g, 'atas'); tunggu(g, 0.02); lama(g, 0.1); assert.equal(g.gaya, 'jatuh'); assert.equal(g.lives, 2); g.aksi('gebuk'); assert.equal(g.gaya, 'jatuh'); lama(g, Sim.JATUH + Sim.NAIK + 0.1); assert.equal(g.gaya, 'siap'); assert.ok(g.goyah < 0.01);
+  const h = mulai(); h.lives = 1; h.goyah = 0.9; serang(h, 'atas'); tunggu(h, 0.02); lama(h, 0.1); assert.deepEqual([h.state, h.why], ['lose', 'cebur']);
+});
+test('asal goyang membuat badan goyah, tapi tidak langsung jatuh', () => { const g = mulai(); for (let i = 0; i < 60; i++) { g.aksi('rebah'); lama(g, Sim.KELIT + 0.03); } assert.ok(g.goyah > 0.5 && g.goyah < 1); assert.equal(g.lives, 3); });
+test('ketukan yang sedikit terlalu cepat diingat', () => { const g = mulai(); g.aksi('nunduk'); lama(g, Sim.KELIT - 0.1); g.aksi('rebah'); lama(g, 0.15); assert.equal(g.gaya, 'rebah'); });
+test('menceburkan semua lawan berarti menang, kehabisan waktu berarti keburu magrib', () => {
+  const g = mulai(); g.bonus = 1; g.lawan.goyah = 0.9; buka(g); g.aksi('gebuk'); lama(g, 0.2); assert.equal(ada(g, 'cebur').length, 1); assert.equal(g.bonus, 2); assert.equal(g.score, 250); lama(g, Sim.JATUH); assert.equal(g.state, 'win'); assert.equal(g.stars(), 3);
+  const h = mulai(); lama(h, h.level.time); assert.equal(h.why, 'magrib');
+});
+test('lawan dan jurus harian sama untuk semua pemain, apa pun cara mainnya', () => {
+  const urutan = s => { const g = new Sim.Game({ daily: true, seed: 77 }), siapa = [], jurus = {}; while (g.state === 'play' && g.t < 120) { Sim.pilot(g, Alat.STEP, Sim.SKILL[s]); g.step(Alat.STEP); for (const e of g.events.splice(0)) { if (e.type === 'datang') siapa.push(e.siapa); if (e.type === 'ancang') (jurus[g.urut] ||= []).push(e.jurus); } } return { siapa, jurus }; };
+  const a = urutan('jago'), b = urutan('biasa'), n = Math.min(a.siapa.length, b.siapa.length); assert.ok(n > 3); assert.deepEqual(a.siapa.slice(0, n), b.siapa.slice(0, n)); assert.equal(a.jurus[0][0], b.jurus[0][0]);
+});
+test('layar dibagi tiga, panah dan Spasi sama artinya, pengulangan tombol diabaikan', () => {
+  for (const [x, kode, gaya] of [[120, 'ArrowLeft', 'rebah'], [500, 'ArrowDown', 'nunduk'], [880, 'Space', 'gebuk']]) { const g = mulai(); g.point('down', { x, y: 600 }); assert.equal(g.gaya, gaya); const h = mulai(); assert.equal(h.key(kode, true, true), true); assert.equal(h.gaya, 'siap'); h.key(kode, true); assert.equal(h.gaya, gaya); } assert.equal(mulai().key('KeyP', true), false);
+});
+test('latihan mengajarkan kedua arah dan tidak mengurangi nyawa', () => {
+  const g = new Sim.Game({ day: 0, seed: 3 }); g.calm = true; lama(g, 25); assert.equal(g.lives, 3); assert.equal(g.state, 'play'); assert.ok(ada(g, 'ancang').length > 2); assert.ok(ada(g, 'ancang').every(e => e.jurus === 'atas'));
+  for (let i = 0; i < 1800; i++) { Sim.pilot(g, Alat.STEP, Sim.SKILL.jago); g.step(Alat.STEP); } assert.deepEqual({ ...g.bisa }, { atas: true, datar: true });
+});

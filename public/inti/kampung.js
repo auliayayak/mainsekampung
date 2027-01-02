@@ -1187,5 +1187,5 @@ function jajan(c, x, y, i, s = 1) {
   c.restore();
 }
 
-root.Kampung = { TAU, rgb, mix, mix2, along, ease, SKY, FLOOR, WARGA, busana, namaWarga, house, palm, town, cloud, tulis, kotak, bulat, lonjong, baju, kepala, orang, penonton, TUBUH, RAUT, GAYA, PAKAIAN, TINTA, BAYANG, wajah, Panggung, Lapangan, bentuk, garis, jajan };
+root.Kampung = { TAU, rgb, mix, mix2, along, ease, SKY, FLOOR, WARGA, busana, namaWarga, house, palm, town, cloud, tulis, kotak, bulat, lonjong, baju, kepala, orang, penonton, TUBUH, RAUT, GAYA, DEPAN, PAKAIAN, TINTA, BAYANG, wajah, Panggung, Lapangan, bentuk, garis, jajan };
 })(globalThis);

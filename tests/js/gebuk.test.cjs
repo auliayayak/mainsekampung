@@ -55,3 +55,13 @@ test('latihan mengajarkan kedua arah dan tidak mengurangi nyawa', () => {
   const g = new Sim.Game({ day: 0, seed: 3 }); g.calm = true; lama(g, 25); assert.equal(g.lives, 3); assert.equal(g.state, 'play'); assert.ok(ada(g, 'ancang').length > 2); assert.ok(ada(g, 'ancang').every(e => e.jurus === 'atas'));
   for (let i = 0; i < 1800; i++) { Sim.pilot(g, Alat.STEP, Sim.SKILL.jago); g.step(Alat.STEP); } assert.deepEqual({ ...g.bisa }, { atas: true, datar: true });
 });
+test('gambar memakai ulang jalur yang sama, jadi memori tidak terus bertambah', () => {
+  const vm = require('node:vm'), { readFileSync } = require('node:fs'), { join } = require('node:path'), diam = () => {}; let jalur = 0;
+  const c = new Proxy({}, { get: (isi, k) => k in isi ? isi[k] : k === 'measureText' ? () => ({ width: 100 }) : /Gradient|Pattern/.test(String(k)) ? () => ({ addColorStop: diam }) : diam, set: (isi, k, v) => (isi[k] = v, true) });
+  const kanvas = () => ({ width: 390, height: 844, style: {}, getContext: () => c }), layar = vm.createContext({ Path2D: class { constructor() { jalur++; } }, document: { createElement: kanvas, getElementById: () => null, documentElement: { lang: 'id' }, fonts: { check: () => true, addEventListener: diam } }, matchMedia: () => ({ matches: false }), devicePixelRatio: 1, addEventListener: diam }); layar.window = layar;
+  for (const f of ['inti/alat.js', 'inti/kampung.js', 'inti/hewan.js', 'gebuk-bantal/sim.js', 'gebuk-bantal/scene.js']) vm.runInContext(readFileSync(join(__dirname, '../../public', f), 'utf8'), layar, { filename: f });
+  const { Sim: S, Scene } = vm.runInContext('({ Sim, Scene })', layar), V = new Scene(kanvas(), { calm: false }); V.resize(390, 844);
+  // Hari bambu licin: ikan, bendera, dan tetesan oli semuanya bergerak.
+  const putar = () => { const g = new S.Game({ day: 3, seed: 5 }); V.mulaiGame(g); for (let i = 0; i < 1200; i++) { S.pilot(g, Alat.STEP, S.SKILL.biasa); g.step(Alat.STEP); for (const e of g.events.splice(0)) V.handle(e, g); V.draw(g, 1 / 60); } };
+  putar(); const awal = jalur; assert.ok(awal > 0); putar(); assert.equal(jalur - awal, 0);
+});

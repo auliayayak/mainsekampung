@@ -18,10 +18,13 @@ const KAPUK = {
 };
 const BANTAL = 'M-9 2 Q-24 2 -40 -8 Q-50 -13 -46 -24 Q-36 -72 -47 -120 Q-51 -136 -37 -134 Q0 -126 37 -134 Q51 -136 47 -120 Q36 -72 46 -24 Q50 -13 40 -8 Q24 2 9 2Z';
 const GULING = 'M-12 2 Q-31 -4 -31 -22 V-150 Q-31 -166 -14 -168 L-20 -184 Q0 -176 20 -184 L14 -168 Q31 -166 31 -150 V-22 Q31 -4 12 2Z';
+const TOMBOL = 'M-136 -76 Q-156 -84 -151 -64 Q-140 0 -151 64 Q-156 84 -136 76 Q0 64 136 76 Q156 84 151 64 Q140 0 151 -64 Q156 -84 136 -76 Q0 -64 -136 -76Z';
+// Jalur pemotong dibuat sekali. Membuatnya di tiap bingkai membebani HP.
+const POTONG = Object.fromEntries([BANTAL, GULING, TOMBOL].map(p => [p, new Path2D(p)]));
 /** Bantal tegak lurus dari titik pegangnya. k: pendek saat mengarah ke penonton. */
 function bantal(c, jenis, sudut, k = 1, gepeng = 0) {
   const d = KAPUK[jenis], s = d.besar || 1, pola = d.guling ? GULING : BANTAL; c.save(); c.rotate(sudut); c.scale(s * (1 + gepeng * 0.2), s * k * (1 - gepeng * 0.26));
-  bentuk(c, pola, d.kain, TINTA, 9); c.save(); c.clip(new Path2D(pola));
+  bentuk(c, pola, d.kain, TINTA, 9); c.save(); c.clip(POTONG[pola]);
   if (d.guling) for (let y = -14; y > -170; y -= 25) { garis(c, -36, y, 36, y - 9, 8, d.lurik); garis(c, -36, y - 10, 36, y - 19, 2.5, d.tepi); }
   else for (let x = -36; x <= 36; x += 18) { garis(c, x, 6, x, -140, x % 36 ? 7 : 4, d.lurik); }
   if (d.bunga) for (const [x, y] of [[-20, -40], [19, -66], [-17, -98], [20, -116]]) { for (let i = 0; i < 5; i++) bulat(c, x + Math.cos(i * TAU / 5) * 8, y + Math.sin(i * TAU / 5) * 8, 6, '#fff'); bulat(c, x, y, 5, d.tepi); }
@@ -142,7 +145,7 @@ root.Scene = class extends Lapangan {
     c.lineCap = 'round'; lurus(56, TINTA, 0); lurus(42, '#8fbf45', 0); lurus(13, '#c9ea86', -11); lurus(9, '#5f8a2e', 14); c.lineCap = 'butt';
     for (const x of [150, 402, 596, 850]) { const v = di(x); c.save(); c.translate(x, v); kotak(c, -9, -25, 18, 50, 8, '#567f2b'); kotak(c, -5, -23, 6, 44, 3, '#d9f2a0'); c.restore(); } c.lineCap = 'round';
     for (const x of [72, 928]) for (const o of [-14, 0, 14]) { garis(c, x + o - 5, BAMBU - 12, x + o + 5, BAMBU + 52, 13, TINTA); garis(c, x + o - 5, BAMBU - 10, x + o + 5, BAMBU + 50, 7, '#f0ddb0'); }
-    if (g.level.licin > 1) for (const [x, n] of [[196, 0.2], [440, 0.7], [548, 0], [806, 0.45]]) { const v = di(x), u = t ? (t * 0.5 + n) % 1 : 0.35; garis(c, x - 32, v - 14, x + 32, v - 14, 9, 'rgba(255,255,255,.88)'); bulat(c, x + 48, v - 13, 5, 'rgba(255,255,255,.88)'); c.globalAlpha = 1 - u * u; bentuk(c, `M${x} ${v + 22 + u * 90} q12 20 0 27 q-12 -7 0 -27Z`, '#e8b53a', TINTA, 5); c.globalAlpha = 1; }
+    if (g.level.licin > 1) for (const [x, n] of [[196, 0.2], [440, 0.7], [548, 0], [806, 0.45]]) { const v = di(x), u = t ? (t * 0.5 + n) % 1 : 0.35; garis(c, x - 32, v - 14, x + 32, v - 14, 9, 'rgba(255,255,255,.88)'); bulat(c, x + 48, v - 13, 5, 'rgba(255,255,255,.88)'); c.globalAlpha = 1 - u * u; c.save(); c.translate(x, v + 22 + u * 90); bentuk(c, 'M0 0 q12 20 0 27 q-12 -7 0 -27Z', '#e8b53a', TINTA, 5); c.restore(); c.globalAlpha = 1; }
   }
   /** Daerah merah: di sinilah bantal lawan akan lewat. Kolom berarti dari atas, pita berarti mendatar. */
   daerah(c, f) {
@@ -167,8 +170,8 @@ root.Scene = class extends Lapangan {
     for (const [i, nama, teks, warna, lurik, tinta] of [[0, 'rebah', Alat.t("Rebah"), '#3f8cf0', '#2f74d2', '#fff'], [1, 'nunduk', Alat.t("Nunduk"), '#ffc928', '#f2b010', '#fff'], [2, 'gebuk', Alat.t("Gebuk"), jambu, '#d01f5c', '#fff']]) {
       const x = 170 + i * 330, tekan = clamp(1 - (this.t - (this.tekan[nama] ?? -9)) / 0.2, 0, 1), nyala = saran === nama, apung = t ? Math.sin(t * 1.7 + i * 1.4) * 4 : 0;
       c.save(); c.translate(x, y + apung + tekan * 12); lonjong(c, 0, 82 - tekan * 10, 158, 26, 'rgba(6,46,72,.4)'); const k = 1 + (nyala && t ? Math.abs(Math.sin(t * 9)) * 0.05 : 0); c.scale(k * (1 + tekan * 0.03), k * (1 - tekan * 0.13));
-      const P = 'M-136 -76 Q-156 -84 -151 -64 Q-140 0 -151 64 Q-156 84 -136 76 Q0 64 136 76 Q156 84 151 64 Q140 0 151 -64 Q156 -84 136 -76 Q0 -64 -136 -76Z'; if (nyala) { bentuk(c, P, null, TINTA, 34); bentuk(c, P, null, '#fff', 22); } bentuk(c, P, warna, TINTA, 12);
-      c.save(); c.clip(new Path2D(P)); for (let u = -132; u <= 132; u += 44) garis(c, u, -90, u, 90, 9, lurik); bentuk(c, 'M-160 50 Q0 30 160 50 V90 H-160Z', 'rgba(41,28,54,.16)'); c.restore();
+      const P = TOMBOL; if (nyala) { bentuk(c, P, null, TINTA, 34); bentuk(c, P, null, '#fff', 22); } bentuk(c, P, warna, TINTA, 12);
+      c.save(); c.clip(POTONG[P]); for (let u = -132; u <= 132; u += 44) garis(c, u, -90, u, 90, 9, lurik); bentuk(c, 'M-160 50 Q0 30 160 50 V90 H-160Z', 'rgba(41,28,54,.16)'); c.restore();
       c.save(); c.translate(0, -28); c.rotate([Math.PI, Math.PI / 2, 0][i]); bentuk(c, 'M-36 -11 H2 V-29 L38 0 L2 29 V11 H-36Z', tinta, TINTA, 9); c.restore();
       c.font = '800 50px Gabarito, sans-serif'; tulis(c, teks, 0, 36, clamp(46 * 250 / c.measureText(teks).width, 36, 43), tinta, TINTA); if (!bebas && !tekan && g.state === 'play') { c.globalAlpha = 0.26; bentuk(c, P, '#12405e'); } c.restore();
     }
@@ -176,7 +179,7 @@ root.Scene = class extends Lapangan {
   airHidup(c, t, dt) {
     const { L, R, B } = this, lebar = R - L + 300; for (let i = 0; i < 30; i++) { const y = TEPI + 62 + (i * 0.618 % 1) * (B - TEPI - 80), x = L - 150 + (i * 397.3) % lebar + (t ? Math.sin(t * 0.9 + i) * 16 : 0), w = 22 + (i % 5) * 15; garis(c, x - w, y, x + w, y, 5, i % 3 ? 'rgba(214,255,240,.42)' : 'rgba(255,255,255,.62)'); }
     // Ikan mas berputar pelan di bawah permukaan.
-    for (let i = 0; i < 3; i++) { const a = (t || 0) * (0.24 + i * 0.05) + i * 2.3, x = 500 + Math.cos(a) * (250 + i * 120), y = 1012 + Math.sin(a) * 34 + i * 8; c.save(); c.globalAlpha = 0.62; c.translate(x, y); c.scale(Math.sin(a) > 0 ? -1 : 1, 0.72); const k = t ? Math.sin(t * 7 + i) * 7 : 0; bentuk(c, `M34 0 Q14 -20 -18 -5 L-46 ${-18 + k} L-38 ${k} L-46 ${18 + k} L-18 5 Q14 20 34 0Z`, i % 2 ? '#ffd9a0' : '#ff8a3c'); c.restore(); }
+    for (let i = 0; i < 3; i++) { const a = (t || 0) * (0.24 + i * 0.05) + i * 2.3, x = 500 + Math.cos(a) * (250 + i * 120), y = 1012 + Math.sin(a) * 34 + i * 8; c.save(); c.globalAlpha = 0.62; c.translate(x, y); c.scale(Math.sin(a) > 0 ? -1 : 1, 0.72); const k = t ? Math.sin(t * 7 + i) * 7 : 0; c.beginPath(); c.moveTo(34, 0); c.quadraticCurveTo(14, -20, -18, -5); c.lineTo(-46, -18 + k); c.lineTo(-38, k); c.lineTo(-46, 18 + k); c.lineTo(-18, 5); c.quadraticCurveTo(14, 20, 34, 0); c.closePath(); c.fillStyle = i % 2 ? '#ffd9a0' : '#ff8a3c'; c.fill(); c.restore(); }
     // Bayangan bambu dan orangnya di air.
     lonjong(c, 500, AIR + 26, 420, 12, 'rgba(8,60,84,.26)'); for (const x of [KITA, DIA]) lonjong(c, x, AIR + 26, 96, 19, 'rgba(8,60,84,.32)');
     for (const r of this.riak) { r.t += dt; if (r.t < 0) continue; const u = r.t / 1.15; c.globalAlpha = clamp(1 - u, 0, 1); c.strokeStyle = '#eafff6'; c.lineWidth = 11 * (1 - u) + 1; c.beginPath(); c.ellipse(r.x, AIR + 14, 46 + u * 210, 12 + u * 50, 0, 0, TAU); c.stroke(); } c.globalAlpha = 1; this.riak = this.riak.filter(r => r.t < 1.15);
@@ -185,7 +188,7 @@ root.Scene = class extends Lapangan {
     const raut = this.raut(g), lihat = x => clamp((500 - x) / 380, -0.9, 0.9), jarak = 138, rasa = raut === 'kaget' || raut === 'sedih' ? 'kaget' : raut === 'tawa' ? 'tawa' : '', pakai = [this.siapa, g.lawan.siapa];
     for (let i = Math.floor((this.L - 60) / jarak); i <= Math.ceil((this.R + 60) / jarak); i++) { const x = i * jarak - 26; let who = ((i * 17 + 3) % 60 + 60) % 60; while (pakai.includes(who) || who === 26 || who === 51) who = (who + 5) % 60; penonton(c, x, 484 - (i % 2 ? 9 : 0), 0.74, who, { t: t && t + i * 0.7, look: lihat(x), rasa }); }
     // Umbul-umbul merah putih di atas penonton.
-    for (let x = Math.floor((this.L - 40) / 560) * 560 + 220; x < this.R + 560; x += 560) { c.strokeStyle = TINTA; c.lineWidth = 6; c.beginPath(); c.moveTo(x, 246); c.quadraticCurveTo(x + 280, 340, x + 560, 246); c.stroke(); for (let k = 1; k < 10; k++) { const u = k / 10, px = x + 560 * u, py = 246 + 188 * u * (1 - u), q = t ? Math.sin(t * 3.2 + k) * 4 : 0; bentuk(c, `M${px - 16} ${py} H${px + 16} L${px + q} ${py + 37}Z`, k % 2 ? '#e5253c' : '#fff', TINTA, 6); } garis(c, x, 486, x, 232, 19, TINTA); garis(c, x, 486, x, 234, 10, '#e9bd61'); bulat(c, x, 230, 13, TINTA); bulat(c, x, 230, 8, kunyit); }
+    for (let x = Math.floor((this.L - 40) / 560) * 560 + 220; x < this.R + 560; x += 560) { c.strokeStyle = TINTA; c.lineWidth = 6; c.beginPath(); c.moveTo(x, 246); c.quadraticCurveTo(x + 280, 340, x + 560, 246); c.stroke(); for (let k = 1; k < 10; k++) { const u = k / 10, px = x + 560 * u, py = 246 + 188 * u * (1 - u), q = t ? Math.sin(t * 3.2 + k) * 4 : 0; c.beginPath(); c.moveTo(px - 16, py); c.lineTo(px + 16, py); c.lineTo(px + q, py + 37); c.closePath(); c.fillStyle = k % 2 ? '#e5253c' : '#fff'; c.fill(); c.strokeStyle = TINTA; c.lineWidth = 6; c.stroke(); } garis(c, x, 486, x, 232, 19, TINTA); garis(c, x, 486, x, 234, 10, '#e9bd61'); bulat(c, x, 230, 13, TINTA); bulat(c, x, 230, 8, kunyit); }
   }
 
   main(c, g, t) {
